@@ -198,13 +198,28 @@ body.panel-collapsed #panelToggle{right:0;}
 .dfpl-txt{font-family:var(--fm);font-size:9px;line-height:1.6;color:rgba(245,230,218,.72);word-break:break-word;letter-spacing:.02em;}
 
 
-/* BOTTOM-LEFT TOOLBAR */
-.blbar{position:fixed;bottom:14px;left:16px;z-index:30;display:flex;gap:6px;pointer-events:auto;}
-.blbtn{padding:6px 10px;border:1px solid rgba(249,148,32,.35);border-radius:5px;
-  background:rgba(26,10,21,.9);color:rgba(249,148,32,.6);font-family:var(--fm);
-  font-size:9px;letter-spacing:.15em;cursor:pointer;transition:all .18s;}
-.blbtn:hover{border-color:var(--orange);color:var(--orange);}
-.blbtn.on{background:rgba(249,148,32,.15);border-color:var(--orange);color:var(--orange);}
+/* MAP TOOL NAVBAR */
+.blbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;
+  display:flex;align-items:center;gap:4px;max-width:calc(100vw - 28px);padding:6px;
+  border:1px solid rgba(249,148,32,.22);border-radius:14px;background:rgba(20,9,18,.88);
+  box-shadow:0 12px 38px rgba(0,0,0,.42);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  pointer-events:auto;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;}
+.blbar::-webkit-scrollbar{display:none}
+.blbtn{flex:0 0 auto;min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:0 12px;border:1px solid transparent;border-radius:9px;background:transparent;
+  color:rgba(245,230,218,.62);font-family:var(--fm);font-size:9px;letter-spacing:.08em;
+  white-space:nowrap;cursor:pointer;transition:background .18s,border-color .18s,color .18s;}
+.blbtn:hover{background:rgba(249,148,32,.09);color:var(--text);border-color:rgba(249,148,32,.18);}
+.blbtn.on{background:rgba(249,148,32,.14);border-color:rgba(249,148,32,.36);color:var(--orange);}
+.blbtn .nav-ico{font-size:14px;line-height:1}
+.blbtn .nav-label{font-size:8px}
+@media(max-width:700px){
+  .blbar{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));transform:none;max-width:none;
+    justify-content:flex-start;border-radius:13px;gap:2px;padding:5px;}
+  .blbtn{min-width:42px;min-height:40px;padding:0 9px;gap:4px;flex-direction:column;font-size:7px;letter-spacing:.03em;}
+  .blbtn .nav-ico{font-size:15px}
+  .blbtn .nav-label{font-size:7px}
+}
 
 /* DENSITY LEGEND */
 #densLegend{position:fixed;bottom:48px;left:16px;z-index:29;display:none;align-items:center;gap:8px;
@@ -871,14 +886,14 @@ body:not(.panel-collapsed) .rpanel{border-left-color:rgba(85,234,255,.15);box-sh
 
 
 <!-- BOTTOM-LEFT TOOLBAR -->
-<div class="blbar">
-  <button class="blbtn" id="dbgBtn" onclick="toggleDebug()">DEBUG</button>
-  <button class="blbtn" id="densityBtn" onclick="toggleDensity()">⛁ DENSITY</button>
-  <button class="blbtn on" id="routeBtn" onclick="toggleFiledRoute()" title="Draw filed flight-plan routes (airac.net) vs direct arcs">⤳ FILED ROUTE</button>
-  <button class="blbtn" id="opsBtn" onclick="openOps()">▤ OPS REPORT</button>
-  <button class="blbtn" id="hazardBtn" onclick="toggleHazards()">⚠ HAZARDS</button>
-  <button class="blbtn" id="sigmetBtn" onclick="toggleSigmets()" title="Show worldwide active SIGMET boundaries">✦ SIGMET <span id="sigmetCount"></span></button>
-</div>
+<nav class="blbar" aria-label="Map tools">
+  <button class="blbtn" id="dbgBtn" onclick="toggleDebug()" title="Debug panel" aria-label="Debug"><span class="nav-ico">⌘</span><span class="nav-label">DEBUG</span></button>
+  <button class="blbtn" id="densityBtn" onclick="toggleDensity()" title="Density layer" aria-label="Density"><span class="nav-ico">⛁</span><span class="nav-label">DENSITY</span></button>
+  <button class="blbtn on" id="routeBtn" onclick="toggleFiledRoute()" title="Toggle filed flight-plan routes" aria-label="Filed routes"><span class="nav-ico">⤳</span><span class="nav-label">ROUTES</span></button>
+  <button class="blbtn" id="opsBtn" onclick="openOps()" title="Operations report" aria-label="Ops report"><span class="nav-ico">▤</span><span class="nav-label">OPS</span></button>
+  <button class="blbtn" id="hazardBtn" onclick="toggleHazards()" title="Hazard overlays" aria-label="Hazards"><span class="nav-ico">⚠</span><span class="nav-label">HAZARDS</span></button>
+  <button class="blbtn" id="sigmetBtn" onclick="toggleSigmets()" title="Worldwide active SIGMET boundaries" aria-label="SIGMET"><span class="nav-ico">✦</span><span class="nav-label">SIGMET <span id="sigmetCount"></span></span></button>
+</nav>
 
 
 <!-- FLIGHT IDEAS: hybrid destination discovery -->
