@@ -46,8 +46,7 @@ const CARD_CSS=`
 .yr-ph{position:absolute;left:0;top:0;width:100%;height:100%;z-index:-1;background-size:cover;background-position:center}
 .yr-lion{position:absolute;right:21px;top:0;width:46px;height:57px;border-radius:0 0 7px 7px;background:linear-gradient(180deg,#D42C65,#811F5E);display:flex;align-items:center;justify-content:center}
 .yr-lion img{width:30px;height:32px}
-.yr-aj{position:absolute;right:77px;top:8px;width:46px;height:46px}
-.yr-eyebrow{flex:none;display:flex;align-items:center;height:36px;padding-right:112px;font:700 11px ${MONO};letter-spacing:.16em;color:#b8d9eb}
+.yr-eyebrow{flex:none;display:flex;align-items:center;height:36px;padding-right:58px;font:700 11px ${MONO};letter-spacing:.16em;color:#b8d9eb}
 .yr-head{font-size:43px;line-height:1.04;letter-spacing:-.045em;font-weight:800;margin-top:10px;overflow-wrap:anywhere}
 .yr-big{font:900 64px/1.05 "Unbounded",sans-serif;letter-spacing:-.04em;margin-top:10px;white-space:nowrap}
 .yr-big small{font:700 17px ${FONT};letter-spacing:0;margin-left:.3em}
@@ -260,7 +259,7 @@ const TINT='linear-gradient(180deg,rgba(3,12,24,.66) 0%,rgba(3,12,24,.5) 32%,rgb
 // Headline goes at the top and details at the bottom, so the aircraft in the photo stays visible between them.
 function card(photo,label,high,low,foot,cls=''){
  return '<section class="yr-card '+cls+'" aria-label="'+esc(label)+'"><div class="yr-ph" style="background-image:'+(cls==='full'?TINT_FULL:TINT)+',url(\''+ASSETS+'photo-'+String(photo).padStart(2,'0')+'.webp\')"></div>'
-  +'<div class="yr-lion"><img src="'+ASSETS+'lion.svg" alt="Abel Jets"></div><img class="yr-aj" src="./assets/aj-logo.png" alt="Abel Jets lion">'
+  +'<div class="yr-lion"><img src="'+ASSETS+'lion.svg" alt="Abel Jets"></div>'
   +'<div class="yr-eyebrow">'+label+'</div>'+high+'<div class="yr-low">'+low+'</div>'
   +'<div class="yr-foot"><span>'+foot+'</span></div></section>';
 }
