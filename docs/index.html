@@ -54,8 +54,8 @@ body::after{content:'';position:fixed;inset:0;z-index:9;pointer-events:none;
 /* RIGHT PANEL */
 .rpanel{position:fixed;top:90px;right:0;bottom:0;width:320px;z-index:20;
   display:flex;flex-direction:column;pointer-events:auto;
-  background:linear-gradient(180deg,rgba(18,7,16,.96) 0%,rgba(26,10,21,.92) 100%);
-  border-left:1px solid rgba(249,148,32,.1);backdrop-filter:blur(28px);
+  background:linear-gradient(180deg,rgba(18,7,16,.97) 0%,rgba(26,10,21,.95) 100%);
+  border-left:1px solid rgba(249,148,32,.1);
   transition:transform .3s cubic-bezier(.23,1,.32,1);}
 body.panel-collapsed .rpanel{transform:translateX(100%);}
 
@@ -313,16 +313,17 @@ body.panel-collapsed #panelToggle{right:0;}
 #dbgRefresh:hover{background:rgba(249,148,32,.18);}
 
 /* AIRPORT LABELS */
-.albl{position:fixed;z-index:15;font-family:var(--fd);font-size:9px;
+.albl{position:fixed;left:0;top:0;z-index:15;font-family:var(--fd);font-size:9px;
   letter-spacing:.12em;padding:4px 8px;border-radius:4px;
   background:rgba(26,10,21,.88);border:1px solid rgba(249,148,32,.35);
-  color:var(--gold);white-space:nowrap;transform:translate(-50%,-200%);opacity:0;
-  transition:opacity .2s,border-color .2s;font-weight:700;
+  color:var(--gold);white-space:nowrap;transform:translate(-50%,-200%);opacity:0;visibility:hidden;
+  transition:opacity .2s,visibility .2s,border-color .2s;font-weight:700;
   cursor:pointer;pointer-events:none;}
-.albl.show{opacity:1;pointer-events:auto;}
+.albl.show{opacity:1;visibility:visible;pointer-events:auto;will-change:translate;}
 /* Rainbow sweep on airport-code hover: a moving left-to-right HUD sheen */
 .albl{isolation:isolate;overflow:visible;}
-.albl::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;
+/* Only on the hovered label: resolving this gradient for every moving label was the main cost of each frame. */
+.albl:hover::before,.albl:focus-visible::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;opacity:0;
   background:linear-gradient(105deg,transparent 0%,rgba(255,55,150,.28) 20%,rgba(255,190,55,.30) 34%,rgba(90,255,175,.28) 48%,rgba(65,210,255,.32) 62%,rgba(165,105,255,.30) 76%,transparent 100%);
   background-size:240% 100%;background-position:100% 0;transition:opacity .18s ease;}
 .albl:hover::before,.albl:focus-visible::before{opacity:1;animation:airport-rainbow-sweep 1.15s linear infinite;}
@@ -710,6 +711,11 @@ body:not(.panel-collapsed) .rpanel{border-left-color:rgba(85,234,255,.15);box-sh
 @media(max-width:650px){.fi-overlay{padding:6px;align-items:center}.fi-modal{width:100%;height:94vh;height:94dvh;max-height:94vh;max-height:94dvh;border-radius:12px}.fi-head{padding:12px}.fi-body{padding:10px;min-height:0}.fi-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px}.fi-field.wide{grid-column:span 2}.fi-results{grid-template-columns:1fr}.fi-title{font-size:13px}.fi-intro{font-size:10px}}
 
 
+/* No blur on controls that sit over the moving globe: it would be recomputed every frame. */
+.blbar,.ops-nav-btn,.handbook-nav-btn{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+/* Above the toolbar, which used to cover these two buttons. */
+.nav-dock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px)!important}
+@media(max-width:760px){.nav-dock .ops-nav-btn,.nav-dock .handbook-nav-btn{font-size:10px;padding:11px 12px}}
 #opsOverlay .ops-close{position:static!important;min-width:44px!important;min-height:36px!important;padding:6px 10px!important}
 @media(max-width:760px){.zulu-clock{top:104px!important}#dbgBtn{display:none!important}}
 </style>
@@ -1504,7 +1510,6 @@ function rebuildUI() {} // overridden later
 // ═══════════════════════════════════════════════════════
 let arcH=0.10, autoRot=0.00015, trailsOn=true, cloudsOn=true, densityMode=false, filedRoute=true;
 const MAX_GLOBE_FLIGHTS=180, MAX_DENSITY_ROUTES=350;
-let _labelFrame=0;
 let flights=[], pulseRings=[], airportMarkers=[];
 let sunLight, globe, camera, renderer, scene;
 let rotX=0.12, rotY=2.83, trgX=0.12, trgY=2.83;
@@ -2034,10 +2039,11 @@ async function loadHazardEvents(){
 // ═══════════════════════════════════════════════════════
 // DYNAMIC AIRPORT MARKERS
 // ═══════════════════════════════════════════════════════
+const _markerByIcao=new Map();   // refilled by buildAirports
 function buildAirports(){
   // Remove old markers
   airportMarkers.forEach(m=>{globe.remove(m.dot);globe.remove(m.halo);globe.remove(m.ring);if(m.selectedRing)globe.remove(m.selectedRing);if(m.icon){globe.remove(m.icon);if(m.icon.material.map)m.icon.material.map.dispose();m.icon.material.dispose();}});
-  airportMarkers=[]; pulseRings=[];
+  airportMarkers=[]; pulseRings=[]; _markerByIcao.clear();
   document.querySelectorAll('.albl,.wx-map-badge').forEach(el=>el.remove());
 
   // Build markers for the same route groups that the globe actually renders.
@@ -2103,6 +2109,7 @@ function buildAirports(){
     document.body.appendChild(lbl);
 
     airportMarkers.push({icao:ap.icao,lat:Number(ap.lat),lon:Number(ap.lon),name:ap.name||ap.icao,type:apTier,dot,halo,ring,selectedRing,icon:null,pos:v.clone(),lbl,filterVisible:true,hemisphereVisible:true});
+    _markerByIcao.set(ap.icao,airportMarkers[airportMarkers.length-1]);
   });
 
   buildNationLabels(seen);
@@ -2457,14 +2464,30 @@ function updateHemisphereCulling(){
 const AIRPORT_TIER_RANK={large:0,medium:1,small:2};
 const MOBILE_RENDER_MODE=window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 let lastRenderFrame=0;
+// Full-screen windows hide the globe, so there is no point drawing it behind them.
+const COVERS=['yrOverlay','tkOverlay','opsReport','pilotHandbook','flightIdeasOverlay'].map(id=>[id,null]);
+function globeCovered(){
+  return COVERS.some(c=>{c[1]=c[1]||document.getElementById(c[0]);return c[1]&&/\b(open|vis|show)\b/.test(c[1].className);});
+}
+// If this device cannot keep up, draw the globe with fewer pixels instead of dropping frames.
+let _frameCount=0,_slowFrames=0;
+function tuneResolution(dt){
+  const slow=MOBILE_RENDER_MODE?.045:.024;
+  if(dt>slow)_slowFrames++;
+  if(++_frameCount<90)return;
+  const ratio=renderer.getPixelRatio();
+  if(_slowFrames>54&&ratio>1)renderer.setPixelRatio(Math.max(1,ratio-.25));
+  _frameCount=_slowFrames=0;
+}
 function animate(timestamp=0){
   requestAnimationFrame(animate);
   // Keep timers/animation deltas sane while the tab is backgrounded.
-  if(document.hidden){clock.getDelta();return;}
+  if(document.hidden||globeCovered()){clock.getDelta();_slowFrames=0;_frameCount=0;return;}
   // Cap full scene updates to ~30 FPS on touch/mobile devices to reduce GPU/CPU load.
   if(MOBILE_RENDER_MODE&&timestamp-lastRenderFrame<32)return;
   lastRenderFrame=timestamp;
   const dt=clock.getDelta(),t=clock.getElapsedTime();
+  tuneResolution(dt);
   // Camera rotation — lock to selected flight midpoint (spherical) or normal auto-rotate
   if(window.FlightReplay&&FlightReplay.active){ FlightReplay.update(dt); }
   else if(selectedPIREP&&!isDrag){
@@ -2559,36 +2582,30 @@ function animate(timestamp=0){
   updatePlaneHover();
 }
 
-function projectLabel(mk){
-  const world=mk.pos.clone().applyMatrix4(globe.matrixWorld);
-  const proj=world.clone().project(camera);
-  const visible=proj.z<1&&world.clone().normalize().dot(world.clone().sub(camera.position).normalize())<-0.12;
-  mk.lbl.style.left=((proj.x+1)/2*innerWidth)+'px';
-  mk.lbl.style.top=((-proj.y+1)/2*innerHeight)+'px';
-  return visible;
+// Positions use the compositor-friendly "translate" property (left/top forced a repaint of the page on every
+// frame), and only labels that are on screen are touched.
+const _labelWorld=new THREE.Vector3(),_labelView=new THREE.Vector3();
+function placeLabel(mk,wanted){
+  let show=false;
+  if(wanted){
+    _labelWorld.copy(mk.pos).applyMatrix4(globe.matrixWorld);
+    _labelView.copy(_labelWorld).sub(camera.position).normalize();
+    show=_labelView.dot(_labelWorld.normalize())<-0.12;
+    if(show){
+      _labelWorld.copy(mk.pos).applyMatrix4(globe.matrixWorld).project(camera);
+      show=_labelWorld.z<1;
+      mk.lbl.style.translate=((_labelWorld.x+1)/2*innerWidth).toFixed(1)+'px '+((1-_labelWorld.y)/2*innerHeight).toFixed(1)+'px';
+    }
+  }
+  if(mk.labelShown!==show||show!==mk.lbl.classList.contains('show')){mk.labelShown=show;mk.lbl.classList.toggle('show',show);}
 }
 function updateLabels(){
-  if(!globe||!camera)return;
-  if((++_labelFrame%3)!==0)return;
-  const iso=!!selectedPIREP;
-  const band=labelBand();
-  airportMarkers.forEach(mk=>{
-    const visible=projectLabel(mk);
-    mk.lbl.classList.toggle('show',!_globeInteractionHidden&&(iso||band==='airport')&&visible&&mk.dot.visible);
-    
-  });
-  nationMarkers.forEach(nm=>{
-    if(iso){ nm.lbl.classList.remove('show'); return; }
-    const anyVisible=airportMarkers.some(mk=>nm.icaos.includes(mk.icao)&&mk.dot.visible);
-    const visible=projectLabel(nm);
-    nm.lbl.classList.toggle('show',band==='nation'&&visible&&anyVisible);
-  });
-  continentMarkers.forEach(cm=>{
-    if(iso){ cm.lbl.classList.remove('show'); return; }
-    const anyVisible=airportMarkers.some(mk=>cm.icaos.includes(mk.icao)&&mk.dot.visible);
-    const visible=projectLabel(cm);
-    cm.lbl.classList.toggle('show',band==='continent'&&visible&&anyVisible);
-  });
+  if(!globe||!camera||(window.FlightReplay&&FlightReplay.active))return;
+  const iso=!!selectedPIREP,band=labelBand();
+  airportMarkers.forEach(mk=>placeLabel(mk,!_globeInteractionHidden&&(iso||band==='airport')&&mk.dot.visible));
+  const groupVisible=g=>g.icaos.some(code=>{const mk=_markerByIcao.get(code);return mk&&mk.dot.visible;});
+  nationMarkers.forEach(nm=>placeLabel(nm,!iso&&band==='nation'&&groupVisible(nm)));
+  continentMarkers.forEach(cm=>placeLabel(cm,!iso&&band==='continent'&&groupVisible(cm)));
 }
 
 window.addEventListener('resize',()=>{
