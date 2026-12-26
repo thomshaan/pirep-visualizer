@@ -2465,7 +2465,7 @@ const AIRPORT_TIER_RANK={large:0,medium:1,small:2};
 const MOBILE_RENDER_MODE=window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 let lastRenderFrame=0;
 // Full-screen windows hide the globe, so there is no point drawing it behind them.
-const COVERS=['yrOverlay','tkOverlay','opsReport','pilotHandbook','flightIdeasOverlay'].map(id=>[id,null]);
+const COVERS=['yrOverlay','tkOverlay','opsReport','pilotHandbook','flightIdeasOverlay','pirepOverlay'].map(id=>[id,null]);
 function globeCovered(){
   return COVERS.some(c=>{c[1]=c[1]||document.getElementById(c[0]);return c[1]&&/\b(open|vis|show)\b/.test(c[1].className);});
 }
@@ -3444,5 +3444,6 @@ function fiUseRoute(code){const origin=document.getElementById('fiOrigin').value
 <script src="./ticket.js?v=1"></script>
 <script src="./replay.js?v=1"></script>
 <script src="./recap.js?v=24"></script>
+<script src="./report.js?v=1"></script>
 </body>
 </html>
