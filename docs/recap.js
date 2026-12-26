@@ -176,20 +176,21 @@ function makeMusic(ctx,out){
  };
 }
 const sound={
- on:true,ctx:null,
- start(){
+ on:true,ctx:null,live:false,
+ start(level){
+  this.live=true;this.level=level;
   try{this.on=localStorage.getItem('ajRecapSound')!=='off';}catch(e){}
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
   if(!this.ctx){this.ctx=new AC();this.master=this.ctx.createGain();this.master.gain.value=0;this.master.connect(this.ctx.destination);this.music=makeMusic(this.ctx,this.master);}
   this.ctx.resume();this.bar=0;this.next=this.ctx.currentTime+1.1;this.volume();if(this.next)this.music.chime(this.ctx.currentTime+.08);
   clearInterval(this.timer);this.timer=setInterval(()=>this.tick(),90);
  },
- tick(){const c=this.ctx;if(c.state!=='running')return;if(this.next<c.currentTime)this.next=c.currentTime+.05;while(this.next<c.currentTime+.4){this.music.bar(this.bar++,this.next,idx<1?0:idx<2?1:idx<4?2:3);this.next+=BAR;}},
+ tick(){const c=this.ctx;if(c.state!=='running')return;if(this.next<c.currentTime)this.next=c.currentTime+.05;while(this.next<c.currentTime+.4){this.music.bar(this.bar++,this.next,this.level());this.next+=BAR;}},
  volume(){if(!this.ctx)return;this.master.gain.cancelScheduledValues(this.ctx.currentTime);this.master.gain.setTargetAtTime(this.on?1:0,this.ctx.currentTime,.06);},
  fx(n){if(this.ctx&&this.on&&this.ctx.state==='running')this.music[n](this.ctx.currentTime+.01);},
  hold(p){if(this.ctx)p?this.ctx.suspend():this.ctx.resume();},
  toggle(){this.on=!this.on;try{localStorage.setItem('ajRecapSound',this.on?'on':'off');}catch(e){}this.volume();},
- stop(){clearInterval(this.timer);if(this.ctx){this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.08);setTimeout(()=>{if(!playing)this.ctx.suspend();},450);}}
+ stop(){this.live=false;clearInterval(this.timer);if(this.ctx){this.master.gain.setTargetAtTime(0,this.ctx.currentTime,.08);setTimeout(()=>{if(!this.live)this.ctx.suspend();},450);}}
 };
 
 /* ---------- markup ---------- */
@@ -197,11 +198,12 @@ const launch=document.createElement('button');launch.className='blbtn recap-new'
 document.querySelector('.blbar')?.appendChild(launch);
 const ov=document.createElement('div');ov.id='yrOverlay';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Pilot year in review');
 ov.innerHTML='<div class="yr-shell"><div class="yr-bar"><span class="yr-title">PILOT YEAR IN REVIEW</span><button class="yr-btn" id="yrSound"></button><button class="yr-btn" id="yrShare">SHARE</button><button class="yr-btn" id="yrClose">CLOSE</button></div>'
- +'<div class="yr-track" id="yrTrack"><div class="yr-picker" id="yrPicker"><div class="yr-kick">THE GODFATHER ROOM PRESENTS</div><h2>Your year.<br>Your skies.</h2><p>A look back at the flights, routes, aircraft and reports that made your year in the virtual skies.</p><p id="yrStatus" role="status" aria-live="polite"></p><label for="yrPilot">SELECT PILOT</label><select id="yrPilot"></select><label for="yrYear">RECAP YEAR</label><select id="yrYear"></select><button class="yr-start" id="yrStart">GENERATE MY RECAP →</button></div></div>'
+ +'<div class="yr-track" id="yrTrack"><div class="yr-picker" id="yrPicker"><div class="yr-kick">THE GODFATHER ROOM PRESENTS</div><h2>Your year.<br>Your skies.</h2><p>A look back at the flights, routes, aircraft and reports that made your year in the virtual skies.</p><p id="yrStatus" role="status" aria-live="polite"></p><label for="yrPilot">SELECT PILOT OR THE WHOLE GROUP</label><select id="yrPilot"></select><label for="yrYear">RECAP YEAR</label><select id="yrYear"></select><button class="yr-start" id="yrStart">GENERATE MY RECAP →</button></div></div>'
  +'<canvas class="yr-fx" id="yrFx"></canvas><div class="yr-bar"><button class="yr-btn" id="yrPrev">← BACK</button><div class="yr-progress"><span id="yrProgress"></span></div><span id="yrCounter">SELECT</span><button class="yr-btn" id="yrNext">NEXT →</button></div></div>';
 document.body.appendChild(ov);
 
 let cards=[],idx=0,pilot='',year=0,data=[],playing=false,party=0;
+const GROUP='*group*',isGroup=()=>pilot===GROUP,pick=(p,who)=>who===GROUP||p.pilot===who;
 const isOpen=()=>ov.classList.contains('open');
 
 /* ---------- picker ---------- */
@@ -210,12 +212,14 @@ function open(){
  data=typeof PIREPS!=='undefined'&&Array.isArray(PIREPS)?PIREPS:[];
  const names=[...new Set(data.map(p=>p&&p.pilot).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
  $('yrStatus').textContent=names.length?'':'Flight data is still loading. Close this window and try again in a moment.';
- $('yrPilot').innerHTML=names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
- if(typeof activeFilter!=='undefined'&&names.includes(activeFilter))$('yrPilot').value=activeFilter;
+ $('yrPilot').innerHTML=(names.length>1?'<option value="'+GROUP+'">Abel Jets (everyone)</option>':'')+names.map(n=>'<option value="'+esc(n)+'">'+esc(AJ.pilotName(n))+'</option>').join('');
+ const linked=new URLSearchParams(location.search).get('recap');
+ if(linked){if(linked==='all'&&names.length>1)$('yrPilot').value=GROUP;else if(names.includes(linked))$('yrPilot').value=linked;}
+ else if(typeof activeFilter!=='undefined'&&names.includes(activeFilter))$('yrPilot').value=activeFilter;
  years();
 }
 function years(){
- const ys=[...new Set(data.filter(p=>p.pilot===$('yrPilot').value).map(dateYear).filter(Boolean))].sort((a,b)=>b-a);
+ const ys=[...new Set(data.filter(p=>pick(p,$('yrPilot').value)).map(dateYear).filter(Boolean))].sort((a,b)=>b-a);
  $('yrYear').innerHTML=ys.map(y=>'<option>'+y+'</option>').join('');$('yrStart').disabled=!ys.length;
 }
 function close(){playing=false;party++;sound.stop();ov.classList.remove('open');}
@@ -231,7 +235,7 @@ function collect(all){
  all.forEach(p=>{
   const d=typeof routeDistanceKm==='function'?routeDistanceKm(p):0;s.km+=d;s.mins+=typeof airtimeToMinutes==='function'?airtimeToMinutes(p.airtime):0;
   let f=null;try{f=p.reg&&typeof fleetFor==='function'?fleetFor(p.reg):null;}catch(e){}
-  const ac=(f&&(f.model||f.type||f.aircraft))||p.aircraft||'Unknown aircraft';s.fleet[ac]=(s.fleet[ac]||0)+1;
+  const ac=AJ.typeName((f&&(f.model||f.type||f.aircraft))||p.aircraft)||'Unknown aircraft';s.fleet[ac]=(s.fleet[ac]||0)+1;
   const key=(p.origin?.icao||'?')+' → '+(p.dest?.icao||'?');s.routes[key]=(s.routes[key]||0)+1;
   if(d>0&&(!s.longest||d>s.longest.km))s.longest={p,km:d};
   [p.origin,p.dest].forEach(a=>{
@@ -253,6 +257,7 @@ function collect(all){
 /* ---------- cards ---------- */
 const a=(i,html,cls='',tag='div')=>'<'+tag+' class="a '+cls+'" style="--i:'+i+'">'+html+'</'+tag+'>';
 const count=n=>'<span data-n="'+Math.round(n)+'">'+num(n)+'</span>';
+const mi=k=>num(k*.621371)+' mi';
 const bars=rows=>{const max=rows[0][1];return '<div class="yr-panel">'+rows.map(([n,v,label])=>'<div class="yr-row"><b>'+esc(n)+'</b><span>'+label+'</span></div><div class="yr-meter"><i style="width:'+Math.max(4,v/max*100)+'%"></i></div>').join('')+'</div>';};
 // The tint shares a layer with the photo: html2canvas drops it from shared images when it is a separate one.
 const TINT='linear-gradient(180deg,rgba(3,12,24,.66) 0%,rgba(3,12,24,.5) 32%,rgba(3,12,24,.1) 48%,rgba(3,12,24,.5) 64%,rgba(3,12,24,.86) 100%)',TINT_FULL='linear-gradient(180deg,rgba(3,12,24,.66) 0%,rgba(3,12,24,.5) 40%,rgba(3,12,24,.62) 60%,rgba(3,12,24,.86) 100%)';
@@ -265,7 +270,7 @@ function card(photo,label,high,low,foot,cls=''){
 }
 function build(s){
  const n=s.all.length,nc=s.countries.length,na=Object.keys(s.aps).length,nf=s.fleetRank.length,miles=s.km*.621371,laps=s.km/40075,top=s.fleetRank[0],ap=s.apRank[0],won=s.badges.filter(b=>b.ok),h=[];
- const mi=k=>num(k*.621371)+' mi',name=esc(pilot).replace(/[_.-]|[a-z](?=[A-Z])/g,'$&<wbr>');
+ const name=esc(AJ.pilotName(pilot)).replace(/[_.-]|[a-z](?=[A-Z])/g,'$&<wbr>');
  h.push(card(1,'YOUR YEAR IN THE SKIES',a(0,'A year<br>well flown,<br><em>'+name+'</em>.','yr-head'),
   a(1,icon('plane'),'yr-art yr-plane')+a(2,'Your virtual skies, your routes, your stories. Here is what '+year+' looked like from the flight deck.','yr-copy')+a(3,'<span class="yr-pill">'+icon('plane')+plural(n,'LOGGED FLIGHT','LOGGED FLIGHTS')+'</span>'),'ALL FIGURES FROM<br>LOADED PIREP RECORDS'));
  h.push(card(2,'THE BIG PICTURE',a(0,count(n)+'<small>'+(n===1?'flight':'flights')+'</small>','yr-big')+a(1,'You visited <b>'+plural(nc,'country','countries')+'</b>, flew through <b>'+plural(na,'airport')+'</b> and took control of <b>'+plural(nf,'aircraft type')+'</b>.','yr-copy'),
@@ -288,15 +293,60 @@ function build(s){
   a(2,won.length?plural(won.length,'achievement')+' unlocked along the way.':'Keep flying to unlock your first achievement.','yr-copy')+(won.length?a(3,won.slice(0,4).map(b=>'<div><i>'+icon('award')+'</i><b>'+esc(b.name)+'</b><small>'+esc(b.desc||'')+'</small></div>').join(''),'yr-badges'):''),'POINTS USE CURRENT<br>PIREP SCORING RULES'));
  const flags=s.countries.slice(0,14).map(flag).join('')+(nc>14?' +'+(nc-14):'');
  h.push(card(10,'YOUR YEAR, IN NUMBERS',a(0,'That was<br>your year.','yr-head')+a(1,'<strong>'+count(n)+'</strong><span>TOTAL '+(n===1?'FLIGHT':'FLIGHTS')+'</span>','yr-total'),
-  a(2,'<div><b>'+(long?mi(long.km):'--')+'</b><span>LONGEST FLIGHT</span><small>'+esc(long?long.p.airtime||'':'No distance data')+'</small></div><div><b>'+count(miles)+' mi</b><span>TOTAL DISTANCE</span><small>'+num(s.km)+' km travelled</small></div><div><b>'+count(nc)+'</b><span>COUNTRIES VISITED</span><small>'+flags+'</small></div><div><b>'+esc(top[0])+'</b><span>MOST USED AIRCRAFT</span><small>'+plural(top[1],'flight')+'</small></div>','yr-final')+a(3,'SEE YOU IN '+(year+1)+'!','yr-off'),'ABEL JETS<br>'+esc(pilot)));
+  a(2,'<div><b>'+(long?mi(long.km):'--')+'</b><span>LONGEST FLIGHT</span><small>'+esc(long?long.p.airtime||'':'No distance data')+'</small></div><div><b>'+count(miles)+' mi</b><span>TOTAL DISTANCE</span><small>'+num(s.km)+' km travelled</small></div><div><b>'+count(nc)+'</b><span>COUNTRIES VISITED</span><small>'+flags+'</small></div><div><b>'+esc(top[0])+'</b><span>MOST USED AIRCRAFT</span><small>'+plural(top[1],'flight')+'</small></div>','yr-final')+a(3,'SEE YOU IN '+(year+1)+'!','yr-off'),'ABEL JETS<br>'+esc(AJ.pilotName(pilot))));
+ return h;
+}
+// First and last name: long names have to fit next to a number.
+const shortName=n=>{const w=AJ.pilotName(n).split(/\s+/);return w.length>1?w[0]+' '+w[w.length-1]:w[0];};
+function buildGroup(s){
+ const n=s.all.length,nc=s.countries.length,na=Object.keys(s.aps).length,miles=s.km*.621371,laps=s.km/40075,top=s.fleetRank[0],hub=s.apRank[0],long=s.longest,h=[];
+ const crew={},brands={};
+ s.all.forEach(p=>{
+  const c=crew[p.pilot]=crew[p.pilot]||{name:p.pilot,n:0,km:0,mins:0,aps:new Set(),types:new Set(),countries:new Set()};
+  c.n++;c.km+=routeDistanceKm(p)||0;c.mins+=airtimeToMinutes(p.airtime);c.types.add(AJ.typeName(p.aircraft));[p.origin,p.dest].forEach(x=>{c.aps.add(x.icao);if(x.country)c.countries.add(x.country);});
+  if(p.subsidiary)brands[p.subsidiary]=(brands[p.subsidiary]||0)+1;
+ });
+ const list=Object.values(crew).sort((x,y)=>y.n-x.n),brandRank=ranked(brands);
+ h.push(card(1,'OUR YEAR IN THE SKIES',a(0,'A year<br>well flown,<br><em>together</em>.','yr-head'),
+  a(1,icon('plane'),'yr-art yr-plane')+a(2,'<b>'+plural(list.length,'pilot')+'</b>, one group. Here is what '+year+' looked like from every Abel Jets flight deck.','yr-copy')+a(3,'<span class="yr-pill">'+icon('plane')+plural(n,'LOGGED FLIGHT','LOGGED FLIGHTS')+'</span>'),'ALL FIGURES FROM<br>LOADED PIREP RECORDS'));
+ h.push(card(2,'THE BIG PICTURE',a(0,count(n)+'<small>'+(n===1?'flight':'flights')+'</small>','yr-big')+a(1,'Together we reached <b>'+plural(nc,'country','countries')+'</b> and flew <b>'+plural(s.fleetRank.length,'aircraft type')+'</b>.','yr-copy'),
+  a(2,[[count(list.length),'PILOTS'],[count(nc),'COUNTRIES'],[count(na),'AIRPORTS'],[count(s.mins/60)+'h','TIME LOGGED']].map(x=>'<div><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join(''),'yr-kpi'),'OUR YEAR, COUNTED'));
+ h.push(card(8,'THE CREW',a(0,'The people<br>up front.','yr-head'),a(1,bars(list.slice(0,6).map(c=>[shortName(c.name),c.n,plural(c.n,'flight')]))),'FLIGHTS PER PILOT'));
+ if(nc)h.push(card(3,'COUNTRIES ON OUR ROUTES',a(0,'Our world<br>in flight.','yr-head')+a(1,'We touched down in <b>'+plural(nc,'country','countries')+'</b> this year.','yr-copy'),
+  a(2,s.countries.map((c,i)=>flag(c).replace('<span ','<span style="--n:'+i+'" ')).join(''),'yr-panel yr-wall'),'COUNTRY LIST FROM<br>LOGGED AIRPORT DATA'));
+ const options=s.fleetRank.slice(0,3).map(x=>x[0]).sort((x,y)=>x.localeCompare(y));
+ h.push(card(4,'OUR GO-TO AIRCRAFT','<div class="before">'+a(0,'Which one did<br>we fly most?','yr-head')+a(1,'Take a guess.','yr-copy')+'</div><div class="after">'+a(0,'We had<br>a type.','yr-head yr-say')+a(1,'<b class="yr-best">'+esc(top[0])+'</b> with '+plural(top[1],'flight')+'.','yr-copy')+'</div>',
+  '<div class="before">'+a(2,options.map(o=>'<button class="yr-choice" data-ac="'+esc(o)+'"'+(s.fleet[o]===top[1]?' data-ok="1"':'')+'>'+esc(o)+'</button>').join(''))+'</div><div class="after">'+a(2,bars(s.fleetRank.slice(0,5).map(([k,v])=>[k,v,plural(v,'flight')])))+'</div>','THE FLEET THAT<br>GOT US THERE','yr-quiz'+(options.length>1?'':' done')));
+ if(brandRank.length)h.push(card(26,'OUR COLOURS',a(0,'Every livery<br>has a story.','yr-head')+a(1,'We flew for <b>'+plural(brandRank.length,'Abel Jets brand')+'</b>.','yr-copy'),a(2,bars(brandRank.slice(0,5).map(([k,v])=>[k,v,plural(v,'flight')]))),'FLIGHTS PER BRAND'));
+ h.push(card(5,'DISTANCE, DISTANCE, DISTANCE',a(0,count(miles)+'<small>mi</small>','yr-big')+a(1,'About <b>'+num(s.km)+' km</b> of great-circle distance.','yr-copy'),
+  a(2,laps>=1?'Together we flew <b>'+laps.toFixed(1)+' times</b> around the Earth.':'That is <b>'+(laps*100).toFixed(1)+'%</b> of the way around the Earth.','yr-feature yr-quote'),'ESTIMATED FROM<br>AIRPORT COORDINATES'));
+ if(long)h.push(card(16,'THE LONG HAUL',a(0,'Our longest<br>flight.','yr-head')+a(1,mi(long.km),'yr-big'),
+  a(2,'<b>'+esc(AJ.shortAirport(long.p.origin.name))+' ('+esc(long.p.origin.icao)+')</b><br><b>'+esc(AJ.shortAirport(long.p.dest.name))+' ('+esc(long.p.dest.icao)+')</b><br>'+esc(shortName(long.p.pilot))+', '+esc(AJ.typeName(long.p.aircraft))+', '+esc(long.p.airtime||'--'),'yr-feature'),'LONGEST GREAT-CIRCLE<br>DISTANCE'));
+ if(s.highest)h.push(card(6,'THE HIGH GROUND',a(0,'Our highest<br>airport.','yr-head')+a(1,count(s.highest.m)+'<small>m</small>','yr-big'),a(2,'<b>'+esc(s.highest.name)+' ('+esc(s.highest.code)+')</b><br>'+num(s.highest.m/.3048)+' ft above sea level.','yr-feature'),'AIRPORT ELEVATION<br>REFERENCE'));
+ if(hub)h.push(card(7,'OUR HOME TERMINAL',a(0,'We kept<br>coming back.','yr-head')+a(1,'<b>'+esc(hub[1].name)+' ('+esc(hub[0])+')</b>','yr-feature yr-copy'),a(2,bars(s.apRank.slice(0,5).map(([k,v])=>[k+'  '+AJ.shortAirport(v.name),v.n,plural(v.n,'visit')]))),'ARRIVALS AND<br>DEPARTURES'));
+ if(list.length>1){
+  // Every award is a true "best of the group". The six shown are picked so as many pilots as possible get one.
+  const reg=list.filter(c=>c.n>=5),flightBy=f=>s.all.reduce((x,y)=>f(y)>f(x)?y:x),of=(p,t)=>[shortName(p.pilot),t],dist=p=>routeDistanceKm(p)||0;
+  const real=s.all.filter(p=>dist(p)>5),short=real.length?real.reduce((x,y)=>dist(y)<dist(x)?y:x):null,sorted=[...s.all].sort((x,y)=>new Date(x._rawTimestamp)-new Date(y._rawTimestamp));
+  const top1=(f,t,from=list)=>{if(!from.length)return null;const c=[...from].sort((x,y)=>f(y)-f(x))[0];return[shortName(c.name),t(c)];};
+  const route=p=>esc(p.origin.icao)+' → '+esc(p.dest.icao);
+  const tall=flightBy(p=>Math.max(elevation(p.origin.icao)??-999,elevation(p.dest.icao)??-999));
+  const pool=[['Most flights',top1(c=>c.n,c=>plural(c.n,'flight'))],['Long-haul specialist',top1(c=>c.km/c.n,c=>mi(c.km/c.n)+' on average',reg)],['Island hopper',top1(c=>-c.km/c.n,c=>mi(c.km/c.n)+' on average',reg)],
+   ['Always something new',top1(c=>c.types.size/c.n,c=>plural(c.types.size,'type')+' in '+plural(c.n,'flight'),reg)],['Closest to the sky',of(tall,num(Math.max(elevation(tall.origin.icao)??0,elevation(tall.dest.icao)??0))+' m airport')],['First out of the gate',of(sorted[0],route(sorted[0]))],
+   ['Shortest hop',short&&of(short,route(short)+', '+mi(dist(short)))],['Last to land',of(sorted[n-1],route(sorted[n-1]))],['Longest flight',long&&of(long.p,route(long.p))],['Airport explorer',top1(c=>c.aps.size,c=>plural(c.aps.size,'airport'))],['Fleet collector',top1(c=>c.types.size,c=>plural(c.types.size,'aircraft type'))]].filter(x=>x[1]);
+  const w=[],wins={};while(w.length<6&&pool.length){let bi=0;pool.forEach((x,i)=>{if((wins[x[1][0]]||0)<(wins[pool[bi][1][0]]||0))bi=i;});const x=pool.splice(bi,1)[0];w.push(x);wins[x[1][0]]=(wins[x[1][0]]||0)+1;}
+  h.push(card(9,'CREW AWARDS',a(0,'And the<br>winners are.','yr-head'),a(1,w.map(([t,[who,why]])=>'<div><i>'+icon('award')+'</i><small>'+t+'</small><b>'+esc(who)+'</b><small>'+why+'</small></div>').join(''),'yr-badges'),'FROM EVERY<br>LOGGED FLIGHT'));
+ }
+ h.push(card(19,'OUR YEAR, IN NUMBERS',a(0,'That was<br>our year.','yr-head')+a(1,'<strong>'+count(n)+'</strong><span>TOTAL FLIGHTS</span>','yr-total'),
+  a(2,'<div><b>'+count(miles)+' mi</b><span>TOTAL DISTANCE</span><small>'+num(s.km)+' km travelled</small></div><div><b>'+count(s.mins/60)+' h</b><span>IN THE AIR</span><small>'+plural(list.length,'pilot')+'</small></div><div><b>'+count(nc)+'</b><span>COUNTRIES VISITED</span><small>'+s.countries.slice(0,14).map(flag).join('')+(nc>14?' +'+(nc-14):'')+'</small></div><div><b>'+esc(top[0])+'</b><span>MOST USED AIRCRAFT</span><small>'+plural(top[1],'flight')+'</small></div>','yr-final')+a(3,'SEE YOU IN '+(year+1)+'!','yr-off'),'ABEL JETS<br>VIRTUAL GROUP'));
  return h;
 }
 function make(){
  pilot=$('yrPilot').value;year=Number($('yrYear').value);
- const all=data.filter(p=>p.pilot===pilot&&dateYear(p)===year);
+ const all=data.filter(p=>pick(p,pilot)&&dateYear(p)===year);
  if(!all.length){$('yrStatus').textContent='No flights found for this pilot and year.';return;}
- const track=$('yrTrack');$('yrPicker').style.display='none';track.insertAdjacentHTML('beforeend',build(collect(all)).join(''));
- cards=[...track.querySelectorAll('.yr-card')];idx=0;playing=true;sizeCards();track.scrollTop=0;sound.start();nav();enter(0);
+ const track=$('yrTrack');$('yrPicker').style.display='none';track.insertAdjacentHTML('beforeend',(isGroup()?buildGroup:build)(collect(all)).join(''));
+ cards=[...track.querySelectorAll('.yr-card')];idx=0;playing=true;sizeCards();track.scrollTop=0;sound.start(()=>idx<1?0:idx<2?1:idx<4?2:3);nav();enter(0);
  document.fonts?.ready.then(()=>{if(cards.length)sizeCards();});
 }
 
@@ -360,9 +410,9 @@ async function share(){
   await Promise.all([...clone.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
   const c=await html2canvas(clone,{scale:2,width:540,height:960,windowWidth:540,windowHeight:960,scrollX:0,scrollY:0,backgroundColor:null,useCORS:true,logging:false});
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw Error('image capture failed');
-  const file=new File([blob],'pilot-recap-'+year+'-'+(n+1)+'.png',{type:'image/png'});
+  const file=new File([blob],(isGroup()?'abel-jets-recap-':'pilot-recap-')+year+'-'+(n+1)+'.png',{type:'image/png'});
   const save=()=>{const url=URL.createObjectURL(blob),l=document.createElement('a');l.href=url;l.download=file.name;l.click();setTimeout(()=>URL.revokeObjectURL(url),1500);done='SAVED ✓';};
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:pilot+' · '+year+' Flight Recap'});}catch(e){if(e.name!=='AbortError')save();}}else save();
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:(isGroup()?'Abel Jets':AJ.pilotName(pilot))+' · '+year+' Flight Recap'});}catch(e){if(e.name!=='AbortError')save();}}else save();
  }catch(e){console.warn('[Yearly Recap]',e);done='TRY AGAIN';}
  finally{box?.remove();b.disabled=false;b.textContent=done;setTimeout(()=>{if(!b.disabled)b.textContent='SHARE';},1800);}
 }
@@ -381,4 +431,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();go(idx+1);}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();go(idx-1);}
 });
 window.__openPilotYearlyRecap=open;
+window.AJMusic={start:l=>sound.start(l),stop:()=>sound.stop(),hold:p=>sound.hold(p),isOn:()=>sound.on,toggle(){sound.toggle();soundUi();}};
+// ?recap=all or ?recap=<pilot> opens the start screen as soon as flight data is in.
+if(new URLSearchParams(location.search).has('recap')){const t=setInterval(()=>{if(typeof _dbgFallback!=='undefined'&&!_dbgFallback){clearInterval(t);open();}},400);}
 })();

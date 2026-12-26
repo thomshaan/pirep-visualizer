@@ -437,7 +437,7 @@ body.panel-collapsed #panelToggle{right:0;}
 /* PILOT JOURNEY HEADER — centered, stacked layout */
 .ops-top{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;gap:16px!important;align-items:center!important;margin-bottom:22px!important}
 .ops-heading{grid-column:1!important;grid-row:1!important;text-align:center!important;padding:0 125px!important;width:100%}
-.ops-close{position:absolute!important;top:0!important;right:0!important;z-index:3!important}
+#opsReport .ops-close{position:absolute!important;top:0!important;right:0!important;z-index:3!important}
 .ops-select-wrap{grid-column:1!important;grid-row:2!important;justify-self:center!important;align-self:center!important;display:flex!important;justify-content:center!important;align-items:center!important;gap:10px!important;width:min(100%,520px)!important;max-width:520px!important;margin:0!important;flex-wrap:wrap!important}
 .ops-select-wrap label{white-space:nowrap}
 .ops-select-wrap select{flex:1 1 260px!important;width:auto!important;min-width:0!important;max-width:100%!important}
@@ -450,7 +450,7 @@ body.panel-collapsed #panelToggle{right:0;}
 @media(max-width:760px){
  .ops-top{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important;gap:14px!important}
  .ops-heading{grid-column:1!important;grid-row:1!important;text-align:center!important;padding:0 84px!important}
- .ops-close{top:0!important;right:0!important;min-width:76px!important;min-height:42px!important;padding:10px!important;font-size:9px!important}
+ #opsReport .ops-close{top:0!important;right:0!important;min-width:76px!important;min-height:42px!important;padding:10px!important;font-size:9px!important}
  .ops-select-wrap{grid-column:1!important;grid-row:2!important;width:100%!important;max-width:520px!important;flex-direction:column!important;gap:8px!important}
  .ops-select-wrap select{width:100%!important;flex:0 1 auto!important}
  .ops-header-reward{grid-column:1!important;grid-row:3!important;width:min(100%,520px)!important}
@@ -708,6 +708,9 @@ body:not(.panel-collapsed) .rpanel{border-left-color:rgba(85,234,255,.15);box-sh
 .fi-body{flex:1 1 auto;min-height:0;padding:16px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-gutter:stable;position:relative;pointer-events:auto}.fi-intro{font-size:11px;line-height:1.6;color:var(--dim);margin-bottom:13px}.fi-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:12px;background:rgba(249,148,32,.035);border:1px solid var(--border);border-radius:10px}.fi-field{display:flex;flex-direction:column;gap:5px;min-width:0}.fi-field.wide{grid-column:span 2}.fi-field label{font:8px var(--fm);letter-spacing:.12em;color:var(--dim)}.fi-field input,.fi-field select{width:100%;min-width:0;background:#24101f;border:1px solid rgba(249,148,32,.25);border-radius:6px;color:var(--text);font:11px var(--fb);padding:9px;outline:none}.fi-field input:focus,.fi-field select:focus{border-color:var(--orange)}.fi-hint{font:9px/1.4 var(--fm);color:var(--dim);opacity:.85}.fi-check{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--dim);grid-column:span 2}.fi-check input{accent-color:var(--orange)}.fi-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}.fi-primary,.fi-secondary{border-radius:6px;padding:9px 13px;cursor:pointer;font:9px var(--fm);letter-spacing:.1em}.fi-primary{background:rgba(249,148,32,.16);border:1px solid var(--orange);color:var(--gold)}.fi-secondary{background:transparent;border:1px solid var(--border);color:var(--dim)}.fi-status{font:9px var(--fm);color:var(--dim);line-height:1.5}.fi-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fi-card{border:1px solid var(--border);border-radius:10px;background:rgba(42,15,34,.55);padding:13px;min-width:0}.fi-airport-image{display:block;width:100%;height:118px;object-fit:cover;border-radius:7px;margin:0 0 10px;border:1px solid rgba(249,148,32,.16);background:linear-gradient(135deg,rgba(249,148,32,.12),rgba(101,229,202,.08));color:var(--dim);font:9px var(--fm)}.fi-airport-image-link{display:block;text-decoration:none}.fi-image-credit{font:8px var(--fm);color:var(--dim);margin:-5px 0 9px;opacity:.8}.fi-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.fi-code{font:700 19px var(--fd);color:var(--gold)}.fi-name{font-size:10px;color:var(--dim);margin-top:4px;line-height:1.45}.fi-score{font:700 10px var(--fm);color:var(--orange);white-space:nowrap}.fi-tags{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.fi-tag{font:8px var(--fm);padding:4px 6px;border:1px solid rgba(249,148,32,.22);border-radius:4px;color:var(--dim)}.fi-reason{font-size:10px;line-height:1.65;color:rgba(245,230,218,.8)}.fi-weather{font:9px var(--fm);line-height:1.6;color:var(--dim);margin-top:8px;padding-top:8px;border-top:1px solid rgba(249,148,32,.1)}.fi-card-actions{display:flex;gap:7px;margin-top:10px}.fi-card-actions button{flex:1}.fi-empty{grid-column:1/-1;padding:25px;text-align:center;border:1px dashed var(--border);border-radius:8px;color:var(--dim);font-size:11px;line-height:1.7}.fi-caveat{font:8px var(--fm);color:rgba(245,230,218,.38);line-height:1.6;margin-top:12px}
 @media(max-width:650px){.fi-overlay{padding:6px;align-items:center}.fi-modal{width:100%;height:94vh;height:94dvh;max-height:94vh;max-height:94dvh;border-radius:12px}.fi-head{padding:12px}.fi-body{padding:10px;min-height:0}.fi-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px}.fi-field.wide{grid-column:span 2}.fi-results{grid-template-columns:1fr}.fi-title{font-size:13px}.fi-intro{font-size:10px}}
 
+
+#opsOverlay .ops-close{position:static!important;min-width:44px!important;min-height:36px!important;padding:6px 10px!important}
+@media(max-width:760px){.zulu-clock{top:104px!important}#dbgBtn{display:none!important}}
 </style>
 </head>
 <body>
@@ -772,7 +775,7 @@ body:not(.panel-collapsed) .rpanel{border-left-color:rgba(85,234,255,.15);box-sh
   <nav class="ph-nav" aria-label="Pilot Handbook sections">
    <button class="ph-tab on" id="phTabDeck" onclick="showHandbookSection('deck')">01 · FLIGHT DECK<span>Callsign & live flight data</span></button>
    <button class="ph-tab" id="phTabNotepad" onclick="showHandbookSection('notepad')">02 · ATC NOTEPAD<span>Departure · cruise · arrival</span></button>
-   <button class="ph-tab" id="phTabLinks" onclick="showHandbookSection('links')">04 · QUICK LINKS<span>External resources</span></button>
+   <button class="ph-tab" id="phTabLinks" onclick="showHandbookSection('links')">03 · QUICK LINKS<span>External resources</span></button>
   </nav>
 
   <section class="ph-section" id="phSectionDeck">
@@ -1085,6 +1088,7 @@ async function fetchAirportDB() {
       const local = clean(idx.local_code);
       if (local.length === 4 && !AIRPORT_COORDS[local]) AIRPORT_COORDS[local] = entry;
     }
+    if(!AIRPORT_COORDS.VHHX)AIRPORT_COORDS.VHHX={lat:22.3203,lon:114.1981,name:'Hong Kong Kai Tak',type:'large_airport',elev:'28',continent:'AS',country:'HK',region:'HK-KLN',muni:'Kowloon City'};
     _dbgAirports=Object.keys(AIRPORT_COORDS).length;
     console.info('[AirportDB] Loaded', _dbgAirports, 'airports');
   } catch(err) {
@@ -1167,7 +1171,7 @@ async function fetchFleetDB(){
     const rows=grid.slice(1).map(cells=>{
       const o={};
       headers.forEach((h,i)=>{ if(h) o[h]=cells[i]||''; });
-      return o;
+      return cleanRow(o);
     });
     const map={};
     rows.forEach(row=>{
@@ -1230,6 +1234,7 @@ let lastFetched = 0;
 function extractICAO(str) {
   if (!str) return null;
   str = str.trim();
+  if (/^HK-0099$/i.test(str)) return 'VHHX';   // Kai Tak: closed, so OurAirports lists it without its ICAO code
   // Pure 4-letter code
   if (/^[A-Za-z]{4}$/.test(str)) return str.toUpperCase();
   // "(ICAO)" or "(ICAO/...)"
@@ -1265,7 +1270,9 @@ function fmtAirtime(str) {
   }
   const m = raw.match(/(\d+):(\d+)/);
   if (!m) return raw;
-  return `${parseInt(m[1])}h ${m[2]}m`;
+  // The old sheet stores durations as clock times, so 0h 48m arrives as "12:48:00 AM".
+  const hours=/am/i.test(raw)&&parseInt(m[1])===12?0:parseInt(m[1]);
+  return `${hours}h ${m[2]}m`;
 }
 function fmtDate(str) {
   if (!str) return '';
@@ -1332,7 +1339,20 @@ function getSubsidiaryFromCallsign(callsign) {
   return SUBSIDIARY_MAP[prefix] || _ICAO_SUB_MAP[prefix] || '';
 }
 
+// Sheet text is typed by pilots and shown as HTML in many places. Swap the characters that could
+// form HTML for look-alikes once, on the way in, so nothing typed in a PIREP can run as code.
+function cleanRow(row){
+  const out={};
+  Object.keys(row||{}).forEach(k=>{const v=row[k];out[k]=typeof v==='string'?v.replace(/</g,'‹').replace(/>/g,'›').replace(/"/g,'”'):v;});
+  return out;
+}
+// The newer sheet logs only the ICAO code, so use the airport database for the name.
+function airportName(logged,icao,record){
+  const name=cleanAirportName(logged);
+  return name&&name.toUpperCase()!==icao?name:(record.name||icao);
+}
 function parseRow(row) {
+  row=cleanRow(row);
   const originICAO = extractICAO(row['Departure Airport']);
   const destICAO   = extractICAO(row['Arrival Airport']);
   const originC    = AIRPORT_COORDS[originICAO];
@@ -1351,8 +1371,8 @@ function parseRow(row) {
     reg:        row['Aircraft Registration'] || '',
     network:    'VATSIM',
     subsidiary: getSubsidiaryFromCallsign(callsign),
-    origin:     { icao: originICAO, name: cleanAirportName(row['Departure Airport']) || originC.name, lat: originC.lat, lon: originC.lon, country: originC.country || '' },
-    dest:       { icao: destICAO,   name: cleanAirportName(row['Arrival Airport'])   || destC.name,   lat: destC.lat, lon: destC.lon, country: destC.country || '' },
+    origin:     { icao: originICAO, name: airportName(row['Departure Airport'],originICAO,originC), lat: originC.lat, lon: originC.lon, country: originC.country || '' },
+    dest:       { icao: destICAO,   name: airportName(row['Arrival Airport'],destICAO,destC),   lat: destC.lat, lon: destC.lon, country: destC.country || '' },
     dep:        fmtTime(row['Departure Time (UTC)']),
     arr:        fmtTime(row['Arrival Time (UTC)']),
     airtime:    fmtAirtime(row['Block Time (min)']),
@@ -1364,6 +1384,7 @@ function parseRow(row) {
 }
 
 function parseOldRow(row) {
+  row=cleanRow(row);
   const originICAO = extractICAO(row['Origin Airport']);
   const destICAO   = extractICAO(row['Destination Airport']);
   const originC    = AIRPORT_COORDS[originICAO];
@@ -1381,8 +1402,8 @@ function parseOldRow(row) {
     reg:        row['Aircraft Registration'] || '',
     network:    row['Network Name'] || 'Unavailable — Older PIREP',
     subsidiary: getSubsidiaryFromCallsign(row['ICAO Flight Number'] || ''),
-    origin:     { icao: originICAO, name: cleanAirportName(row['Origin Airport']) || originC.name, lat: originC.lat, lon: originC.lon, country: originC.country || '' },
-    dest:       { icao: destICAO,   name: cleanAirportName(row['Destination Airport']) || destC.name, lat: destC.lat, lon: destC.lon, country: destC.country || '' },
+    origin:     { icao: originICAO, name: airportName(row['Origin Airport'],originICAO,originC), lat: originC.lat, lon: originC.lon, country: originC.country || '' },
+    dest:       { icao: destICAO,   name: airportName(row['Destination Airport'],destICAO,destC), lat: destC.lat, lon: destC.lon, country: destC.country || '' },
     dep:        fmtTime(row['Off-Block Time']),
     arr:        fmtTime(row['On-Block Time']),
     airtime:    fmtAirtime(row['Air Time']),
@@ -1399,51 +1420,57 @@ function assignPilotColors(pireps) {
   pireps.forEach(p => { p.color = BRAND_COLORS[pilotMap[p.pilot] % BRAND_COLORS.length]; });
 }
 
-async function fetchPIREPs() {
-  try {
-    setLdTxt('FETCHING FLIGHT DATA…');
-    const [newRes, oldRes] = await Promise.allSettled([fetch(API_URL), fetch(OLD_API_URL)]);
-
-    let newParsed = [], oldParsed = [];
-
-    if (newRes.status === 'fulfilled') {
-      const rows = await newRes.value.json();
-      _dbgRawKeys = rows[0] ? Object.keys(rows[0]) : [];
-      newParsed = rows.map(parseRow).filter(Boolean);
-      console.info('[PIREP API] New sheet:', newParsed.length, 'flights');
-    } else {
-      console.warn('[PIREP API] New sheet failed:', newRes.reason);
-    }
-
-    if (oldRes.status === 'fulfilled') {
-      const rows = await oldRes.value.json();
-      oldParsed = rows.map(parseOldRow).filter(Boolean);
-      console.info('[PIREP API] Old sheet:', oldParsed.length, 'flights');
-    } else {
-      console.warn('[PIREP API] Old sheet failed:', oldRes.reason);
-    }
-
-    const combined = [...newParsed, ...oldParsed];
-    if (!combined.length) throw new Error('No flights parsed from either sheet');
-
-    combined.sort((a,b) => new Date(b._rawTimestamp) - new Date(a._rawTimestamp));
-    assignPilotColors(combined);
-
-    PIREPS = combined;
-    _dbgLastFetch = new Date().toISOString();
-    _dbgPireps = combined.length; _dbgFallback = false; _dbgErr = null;
-    lastFetched = Date.now(); _nextRefreshAt = Date.now()+60000;
-    console.info('[PIREP API] Total loaded:', combined.length, 'flights');
-  } catch(err) {
-    _dbgErr = err.message; _dbgFallback = true;
-    console.warn('[PIREP API] Using fallback data:', err.message);
-    PIREPS = [...FALLBACK_PIREPS];
-    _nextRefreshAt = Date.now()+60000;
+// Last good rows of each sheet, so one failed request never empties or shrinks the flight log.
+const _sheetRows={};
+let _dataSignature='',_refreshPending=false;
+async function fetchSheet(name,url){
+  try{
+    const res=await fetch(url);
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const rows=await res.json();
+    if(!Array.isArray(rows)) throw new Error('Unexpected response');
+    _sheetRows[name]=rows;
+    return null;
+  }catch(err){
+    console.warn('[PIREP API] '+name+' sheet failed:',err.message);
+    return name+' sheet: '+err.message;
   }
 }
+// Resolves to true when the flight data changed.
+async function fetchPIREPs() {
+  setLdTxt('FETCHING FLIGHT DATA…');
+  const errors=(await Promise.all([fetchSheet('new',API_URL),fetchSheet('old',OLD_API_URL)])).filter(Boolean);
+  _dbgErr=errors.length?errors.join(' · '):null;
+  _nextRefreshAt=Date.now()+60000;
+  const newRows=_sheetRows.new||[],oldRows=_sheetRows.old||[];
+  if(!errors.length) lastFetched=Date.now();
+  const signature=JSON.stringify([newRows,oldRows,Object.keys(AIRPORT_COORDS).length]);
+  if(signature===_dataSignature) return false;
+  _dbgRawKeys=newRows[0]?Object.keys(newRows[0]):[];
+  const combined=[...newRows.map(parseRow),...oldRows.map(parseOldRow)].filter(Boolean);
+  if(!combined.length){
+    if(_dbgFallback) PIREPS=[...FALLBACK_PIREPS];
+    if(!_dbgErr) _dbgErr='No flights parsed from either sheet';
+    return _dbgFallback;
+  }
+  combined.sort((a,b)=>new Date(b._rawTimestamp)-new Date(a._rawTimestamp));
+  assignPilotColors(combined);
+  PIREPS=combined;_dataSignature=signature;
+  _dbgLastFetch=new Date().toISOString();
+  _dbgPireps=combined.length;_dbgFallback=false;
+  console.info('[PIREP API] Total loaded:',combined.length,'flights');
+  return true;
+}
 
-// Auto-refresh every minute
-setInterval(() => { if (Date.now() - lastFetched > 60_000) fetchPIREPs().then(rebuildUI); }, 60_000);
+// Auto-refresh every minute. New data waits while someone is reading a flight or watching a replay.
+setInterval(async()=>{
+  if(document.hidden||Date.now()-lastFetched<=60_000||selectedPIREP||(window.FlightReplay&&FlightReplay.active)) return;
+  if(await fetchPIREPs()){_refreshPending=true;flushPendingRefresh();}
+},60_000);
+function flushPendingRefresh(){
+  if(!_refreshPending||selectedPIREP||(window.FlightReplay&&FlightReplay.active)) return;
+  _refreshPending=false;rebuildUI();
+}
 
 // ═══════════════════════════════════════════════════════
 // HELPER STUBS (filled in next steps)
@@ -1464,7 +1491,7 @@ let flights=[], pulseRings=[], airportMarkers=[];
 let sunLight, globe, camera, renderer, scene;
 let rotX=0.12, rotY=2.83, trgX=0.12, trgY=2.83;
 let isDrag=false, px=0, py=0;
-let camZ=2.8, trgZ=2.8;
+let camZ=innerWidth<=760?4.1:2.8, trgZ=camZ;   // phones start further out, with country labels instead of every airport
 const CAM_MIN=1.4, CAM_MAX=5.5;
 let selectedPIREP=null, selectedAirport=null, _savedAutoRot=0.00015, _lastBuildZ=2.8, _savedTrgZ=2.8;
 // Route labels are created only for a selected flight; keep the collection initialized before any navigation action.
@@ -1808,6 +1835,7 @@ window.addEventListener('load',async function(){
       updateStats();
       animate();
       resolveAllRoutes();   // upgrade arcs to filed routes in the background
+      applyLinkParams();
     },600);
   }
 });
@@ -2354,7 +2382,7 @@ window.addEventListener('mousemove',e=>{
 
 // Scroll-wheel zoom (skip if over panel UI)
 window.addEventListener('wheel',e=>{
-  if(e.target.closest('.rpanel')||e.target.closest('#dbgPanel')||e.target.closest('#apPopup')||e.target.closest('.ops-modal')||e.target.closest('#opsReport')) return;
+  if(e.target.tagName!=='CANVAS'||e.target.closest('#tkOverlay')){if(!e.target.closest('.albl')) return;}
   e.preventDefault();
   trgZ=Math.max(CAM_MIN,Math.min(CAM_MAX,trgZ+e.deltaY*0.003));
 },{passive:false});
@@ -2419,7 +2447,8 @@ function animate(timestamp=0){
   lastRenderFrame=timestamp;
   const dt=clock.getDelta(),t=clock.getElapsedTime();
   // Camera rotation — lock to selected flight midpoint (spherical) or normal auto-rotate
-  if(selectedPIREP&&!isDrag){
+  if(window.FlightReplay&&FlightReplay.active){ FlightReplay.update(dt); }
+  else if(selectedPIREP&&!isDrag){
     const va=ll2v(selectedPIREP.origin.lat,selectedPIREP.origin.lon);
     const vb=ll2v(selectedPIREP.dest.lat,selectedPIREP.dest.lon);
     const mid=va.clone().add(vb).normalize();
@@ -2552,6 +2581,7 @@ window.addEventListener('resize',()=>{
 // ═══════════════════════════════════════════════════════
 // PANEL TOGGLE
 // ═══════════════════════════════════════════════════════
+if(innerWidth<=760){document.body.classList.add('panel-collapsed');document.getElementById('panelToggle').textContent='▶';}
 function togglePanel(){
   const collapsed=document.body.classList.toggle('panel-collapsed');
   document.getElementById('panelToggle').textContent=collapsed?'▶':'◀';
@@ -2656,16 +2686,18 @@ function renderBottomBar(){
 // PILOT CHIPS
 // ═══════════════════════════════════════════════════════
 let activeFilter='';
-function shortName(n){ const w=n.trim().split(/\s+/); return w.length>1?w[0]+' '+w[w.length-1][0]+'.':w[0]; }
+function shortName(n){ const w=(window.AJ?AJ.pilotName(n):n).trim().split(/\s+/); return w.length>1?w[0]+' '+w[w.length-1][0]+'.':w[0]; }
 function renderPilotChips(){
   const pilots=['All',...new Set(PIREPS.map(p=>p.pilot))];
   document.getElementById('pilotChips').innerHTML=pilots.map(name=>{
     const label=name==='All'?'All':shortName(name);
     return `<div class="pchip${name==='All'&&!activeFilter||activeFilter===name?' active':''}"
-         title="${name}" onclick="setPilotFilter('${name==='All'?'':name}')">${label}</div>`;
+         title="${name}" data-pilot="${name==='All'?'':name}">${label}</div>`;
   }).join('');
 }
+document.getElementById('pilotChips').addEventListener('click',e=>{const chip=e.target.closest('.pchip');if(chip)setPilotFilter(chip.dataset.pilot);});
 function applyFlightVisibility(){
+  if(window.FlightReplay&&FlightReplay.active){FlightReplay.applyVisibility();return;}
   // Isolation: when a flight is selected, show only it and its two airports.
   if(selectedPIREP){
     const keep=new Set([selectedPIREP.origin.icao,selectedPIREP.dest.icao]);
@@ -2832,6 +2864,7 @@ function openDetail(i){
     </div>
     ${p.route?`<div class="dfpl"><div class="dfpl-lbl">✈ Filed Route${p._routePts?` · ${p._routePts.length-2} fixes plotted`:''}</div><div class="dfpl-txt">${p.route}</div></div>`:''}
     <div class="deval"><div class="devlbl">⚠ Self-Evaluation</div><div class="devtxt">"${p.eval}"</div></div>`;
+  if(window.Ticket)Ticket.mount(document.getElementById('detContent'),p);
   document.body.classList.remove('panel-collapsed');
   document.getElementById('panelToggle').textContent='◀';
   document.getElementById('flightList').style.display='none';
@@ -2868,6 +2901,7 @@ function closeDetail(){
   autoRot=_savedAutoRot; trgZ=_savedTrgZ;
   flights.forEach(fl=>{if(fl.mat)fl.mat.opacity=fl.baseOpacity??0.85;});
   if(globe)applyFlightVisibility();
+  flushPendingRefresh();
 }
 
 // ═══════════════════════════════════════════════════════
@@ -2922,6 +2956,19 @@ function handleLabelClick(icao,lblEl){
 // REBUILD UI (called after data refresh)
 // ═══════════════════════════════════════════════════════
 let _urlPilotApplied=false;
+// Links: ?pilot=<name> filters the log, ?f=<flight id> (ticket QR codes) opens one flight.
+function applyLinkParams(){
+  if(!_urlPilotApplied){
+    _urlPilotApplied=true;
+    const params=new URLSearchParams(location.search),pilot=params.get('pilot'),flight=params.get('f');
+    if(pilot) setPilotFilter(pilot);
+    // ?f=<flight id> comes from a ticket's QR code or copied link
+    if(flight&&window.AJ){
+      const i=PIREPS.findIndex(p=>AJ.flightId(p)===flight);
+      if(i>=0){ openDetail(i); Ticket.open(PIREPS[i]); }
+    }
+  }
+}
 rebuildUI=function(){
   renderFlightList();
   renderBottomBar();
@@ -2930,11 +2977,7 @@ rebuildUI=function(){
   if(document.getElementById('opsOverlay').classList.contains('vis')) renderOps();
   closeDetail();
   resolveAllRoutes();   // resolve routes for any newly-fetched flights
-  if(!_urlPilotApplied){
-    _urlPilotApplied=true;
-    const pilot=new URLSearchParams(location.search).get('pilot');
-    if(pilot) setPilotFilter(pilot);
-  }
+  applyLinkParams();
 };
 
 // ═══════════════════════════════════════════════════════
@@ -3362,6 +3405,8 @@ function fiUseRoute(code){const origin=document.getElementById('fiOrigin').value
 <div id="sigmetNotice" class="sigmet-notice" role="status" aria-live="polite"></div>
 
 
-<script src="./recap.js?v=23"></script>
+<script src="./ticket.js?v=1"></script>
+<script src="./replay.js?v=1"></script>
+<script src="./recap.js?v=24"></script>
 </body>
 </html>
