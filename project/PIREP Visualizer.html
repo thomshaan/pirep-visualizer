@@ -373,7 +373,8 @@ body.panel-collapsed #panelToggle{right:0;}
 
 /* LOADING */
 #loading{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;isolation:isolate;will-change:transform,opacity;backface-visibility:hidden;
-  background:linear-gradient(180deg,#1A0A15 0%,#3E1530 100%);flex-direction:column;gap:18px;transition:none;}
+  background:#000;flex-direction:column;gap:18px;transition:none;}
+#loading::before{content:'';position:absolute;z-index:-1;left:0;right:0;bottom:0;height:34%;background:radial-gradient(ellipse at 50% 100%,rgba(122,31,74,.55),transparent 70%);}
 #loading.hide{opacity:1;pointer-events:none;animation:liquid-screen-release 1s cubic-bezier(.76,0,.24,1) forwards;}
 /* A single compositor-friendly lift: a gentle settle, then a clean upward reveal. */
 @keyframes liquid-screen-release{
@@ -383,13 +384,13 @@ body.panel-collapsed #panelToggle{right:0;}
   100%{opacity:0;transform:translate3d(0,-105%,0) scale(1.012);}
 }
 @media(prefers-reduced-motion:reduce){#loading.hide{animation-duration:.01ms!important;}}
-#loading img{width:80px;height:80px;filter:drop-shadow(0 0 24px rgba(249,148,32,.6));animation:pulse 2.2s ease-in-out infinite;}
-@keyframes pulse{0%,100%{opacity:.85;transform:scale(1);}50%{opacity:1;transform:scale(1.04);}}
-.ld-logo{font-family:var(--fd);font-size:12px;font-weight:700;color:var(--gold);
-  letter-spacing:.35em;text-shadow:0 0 18px rgba(245,198,36,.55);}
+.ld-intro{width:min(92vw,760px);aspect-ratio:1524/400;background:#000 center/contain no-repeat;}
+.ld-intro video{display:block;width:100%;height:100%;}
+.ld-intro.still{background-image:url("./assets/intro/intro-end.webp");}
+.ld-intro.still video{display:none;}
 .ld-bar{width:200px;height:2px;background:rgba(249,148,32,.12);border-radius:2px;}
 .ld-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--gold));border-radius:2px;width:0%;transition:width .4s;}
-.ld-txt{font-size:10px;color:var(--dim);letter-spacing:.2em;font-weight:500;}
+.ld-txt{font-size:12px;color:rgba(245,230,218,.7);letter-spacing:.14em;font-weight:500;}
 
 /* TWEAKS */
 .tweaks{position:fixed;bottom:16px;right:330px;width:215px;
@@ -717,11 +718,28 @@ body:not(.panel-collapsed) .rpanel{border-left-color:rgba(85,234,255,.15);box-sh
 
 <!-- LOADING SCREEN -->
 <div id="loading">
-  <img src="assets/aj-logo.png" alt="Abel Jets">
-  <div class="ld-logo">ABEL JETS VIRTUAL GROUP</div>
+  <div class="ld-intro" id="ldIntro" role="img" aria-label="The GodFather Room, Worldwide Operation Center">
+    <video id="ldVideo" src="./assets/intro/intro.mp4" muted playsinline preload="auto" disablepictureinpicture aria-hidden="true"></video>
+  </div>
   <div class="ld-bar"><div class="ld-fill" id="ldFill"></div></div>
   <div class="ld-txt" id="ldTxt">LOADING EARTH TEXTURE…</div>
 </div>
+<script>
+// Opening: the logo film plays once, then holds its last frame until the globe is ready.
+// introDone resolves when the site may be revealed.
+const introDone=new Promise(done=>{
+  const box=document.getElementById('ldIntro'),video=document.getElementById('ldVideo');
+  const still=()=>{box.classList.add('still');done();};              // finished logo, no film
+  let seen=false;try{seen=sessionStorage.getItem('introSeen')==='1';sessionStorage.setItem('introSeen','1');}catch(e){}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){video.remove();still();return;}
+  video.addEventListener('ended',done);video.addEventListener('error',still);
+  document.getElementById('loading').addEventListener('click',done);  // tap to skip the wait
+  if(seen)done();                                                     // later visits in this tab never wait for the film
+  const start=setTimeout(()=>{if(!video.currentTime)still();},4000);  // slow connection: show the logo instead
+  video.addEventListener('playing',()=>clearTimeout(start),{once:true});
+  const p=video.play();if(p)p.catch(still);                           // e.g. low power mode on iPhone
+});
+</script>
 
 <!-- ZULU CLOCK -->
 <div class="zulu-clock">
@@ -1827,14 +1845,15 @@ window.addEventListener('load',async function(){
     buildAirports();
     buildFlights();
     setProgress(100,'READY');
-    setTimeout(()=>{
-      document.getElementById('loading').classList.add('hide');
-      setTimeout(()=>document.body.classList.add('map-ready'),1020);
+    setTimeout(async()=>{
       renderFlightList();
       renderBottomBar();
       updateStats();
       animate();
       resolveAllRoutes();   // upgrade arcs to filed routes in the background
+      await introDone;
+      document.getElementById('loading').classList.add('hide');
+      setTimeout(()=>document.body.classList.add('map-ready'),1020);
       applyLinkParams();
     },600);
   }
