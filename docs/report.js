@@ -28,10 +28,7 @@ document.head.appendChild(Object.assign(document.createElement('style'),{textCon
 .pr-btn.main{flex:1;border:0;background:linear-gradient(95deg,#E23661,#D9560B)}
 .pr-btn:disabled{opacity:.55;cursor:default}
 .pr-box a{color:#ffc76a;font-size:14px}
-.nav-dock .file-nav-btn{padding:10px 13px;border:0;border-radius:7px;background:linear-gradient(95deg,#E23661,#D9560B);color:#fff;font:700 9px var(--fm);letter-spacing:.12em;cursor:pointer;white-space:nowrap;box-shadow:0 4px 18px #0008}
-.nav-dock .file-nav-btn:hover{filter:brightness(1.12)}
-@media(max-width:760px){.nav-dock .file-nav-btn{font-size:10px;padding:12px}.pr-box{padding:20px}}
-@media(max-width:420px){.nav-dock :is(.ops-nav-btn,.handbook-nav-btn,.file-nav-btn){letter-spacing:.02em!important;padding:11px 9px!important}}
+@media(max-width:760px){.pr-box{padding:20px}}
 `}));
 const ov=document.createElement('div');ov.id='pirepOverlay';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','prTitle');
 ov.innerHTML=`<div class="pr-box"><div class="pr-head"><h2 id="prTitle">File a PIREP</h2><button class="pr-btn" id="prClose" type="button">Close</button></div>
@@ -122,6 +119,6 @@ form.addEventListener('submit',send);form.addEventListener('input',()=>{saveDraf
 f.callsign.addEventListener('change',()=>{if(callsign()!==checked)check();});
 $('prClose').addEventListener('click',close);$('prNew').addEventListener('click',()=>{clearTimeout(watch);reset();f.callsign.focus();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('open')){e.stopImmediatePropagation();close();}},true);
-const btn=document.createElement('button');btn.className='file-nav-btn';btn.textContent='+ FILE PIREP';btn.addEventListener('click',open);document.querySelector('.nav-dock')?.prepend(btn);
+$('pirepBtn').addEventListener('click',open);
 window.FilePirep={open,close};
 })();

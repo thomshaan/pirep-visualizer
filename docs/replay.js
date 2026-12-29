@@ -5,7 +5,7 @@ const DRAW=1.5,$=id=>document.getElementById(id);
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
 #rpUi{position:fixed;inset:0;z-index:95;display:none;pointer-events:none;color:#fff;font-family:var(--fb)}
 body.replaying #rpUi{display:block}
-body.replaying :is(.hdr,.rpanel,#panelToggle,.blbar,#wxToggle,#wxPanel,.fi-quick-toggle,#apPopup,.albl,#densLegend,#dbgPanel,.plane-tooltip,.zulu-clock,.waypoint-label){visibility:hidden!important}
+body.replaying :is(.hdr,.rpanel,#panelToggle,.menu,#wxPanel,#apPopup,.albl,#densLegend,#dbgPanel,.plane-tooltip,.zulu-clock,.waypoint-label){visibility:hidden!important}
 .rp-top{position:absolute;left:0;right:0;top:0;padding:max(22px,env(safe-area-inset-top)) 26px 60px;background:linear-gradient(#1a0a15e6,transparent)}
 .rp-year{font:900 clamp(34px,7vw,64px)/1 var(--fd);color:var(--gold)}
 .rp-who{margin-top:8px;font-weight:700;font-size:16px}
@@ -102,6 +102,6 @@ $('rpMusic').addEventListener('click',()=>{window.AJMusic?.toggle();musicUi();})
 $('rpClean').addEventListener('click',e=>{e.stopPropagation();ui.classList.add('clean');document.activeElement.blur();});
 window.addEventListener('click',()=>ui.classList.remove('clean'));
 document.addEventListener('keydown',e=>{if(!R.active)return;if(e.key==='Escape')ui.classList.contains('clean')?ui.classList.remove('clean'):close();else if(e.key===' '&&!/^(BUTTON|SELECT|INPUT)$/.test(e.target.tagName)){e.preventDefault();$('rpPlay').click();}});
-const btn=document.createElement('button');btn.className='blbtn';btn.innerHTML='<span class="nav-ico">▶</span><span class="nav-label">REPLAY</span>';btn.title='Replay a year of flights';btn.setAttribute('aria-label','Flight replay');btn.addEventListener('click',open);document.querySelector('.blbar')?.appendChild(btn);
+$('replayBtn').addEventListener('click',open);
 R.update=update;R.applyVisibility=applyVisibility;R.open=open;R.close=close;window.FlightReplay=R;
 })();

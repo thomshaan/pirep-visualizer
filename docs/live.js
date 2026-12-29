@@ -88,7 +88,7 @@ window.addEventListener('click',e=>{
 
 /* ---------- card and toolbar button ---------- */
 const card=document.createElement('section');card.id='liveCard';card.className='lv-card';card.setAttribute('aria-label','Live now');$('leftStack').appendChild(card);
-const btn=document.createElement('button');btn.className='blbtn';btn.id='liveBtn';btn.title='Aircraft flying on VATSIM right now';btn.setAttribute('aria-label','Live now');btn.innerHTML='<span class="nav-ico">◉</span><span class="nav-label">LIVE</span>';document.querySelector('.blbar').prepend(btn);
+const btn=$('liveBtn');
 function paint(){
  btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on);card.hidden=!on;if(!on)return;
  const list=[...craft.values()].sort((a,b)=>a.ground-b.ground||a.callsign.localeCompare(b.callsign,'en',{numeric:true})),fly=list.filter(a=>!a.ground).length;
