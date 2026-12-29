@@ -26,14 +26,10 @@ function score(m){
  all.forEach(([k,p])=>{if(k===m)t.items(p,before).forEach(([id,name])=>{if(!id||got.has(id))return;got.set(id,{name,pilot:p.pilot});pilots.set(p.pilot,(pilots.get(p.pilot)||0)+1);});});
  return{type:t,month:m,n:got.size,goal:t.goal,got:[...got.values()],pilots:[...pilots].sort((a,b)=>b[1]-a[1]),done:got.size>=t.goal};
 }
-// One brand gradient across the whole bar, pink to orange.
-const STOPS=[[193,35,107],[226,54,97],[240,79,88],[243,110,77],[255,126,0]];
-function shade(t){const x=t*(STOPS.length-1),i=Math.min(STOPS.length-2,Math.floor(x));return 'rgb('+STOPS[i].map((v,k)=>Math.round(v+(STOPS[i+1][k]-v)*(x-i))).join()+')';}
 let open=false;
 function render(){
  if(_dbgFallback){box.hidden=true;return;}
  const now=new Date(),m=now.toISOString().slice(0,7),s=score(m),end=Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,1),days=Math.ceil((end-now)/864e5),left=s.goal-s.n,u=k=>k===1?s.type.unit:s.type.units;
- const status=s.done?'Done! '+s.n+' '+u(s.n):s.n+' of '+s.goal+', '+(days===1?'last day':days+' days left');
  box.classList.toggle('won',s.done);box.hidden=false;
  let more='';
  if(open){
@@ -43,8 +39,8 @@ function render(){
    +(past.length?'<h3>Earlier challenges</h3><ul>'+past.map(x=>'<li>'+label(x.month)+'<span>'+x.n+' of '+x.goal+' '+x.type.units+(x.done?', completed':'')+'</span></li>').join('')+'</ul>':'')
    +'<h3>Next month</h3><ul><li>'+esc(TYPES[keyFor(step(m,1))].title(TYPES[keyFor(step(m,1))].goal))+'<span>'+label(step(m,1))+'</span></li></ul></div>';
  }
- const steps=Math.min(s.goal,24),on=Math.min(steps,Math.floor(s.n/s.goal*steps));
- box.innerHTML='<button class="chal-bar" aria-expanded="'+open+'"><span class="chal-line">'+esc(s.type.title(s.goal))+'<span>'+status+'</span></span><span class="chal-steps" aria-hidden="true">'+Array.from({length:steps},(_,i)=>'<i'+(i<on?' class="on" style="background:'+shade(i/Math.max(1,steps-1))+'"':'')+'></i>').join('')+'</span></button>'+more;
+ const pc=Math.min(100,Math.round(s.n/s.goal*100)),R=40,L=2*Math.PI*R;
+ box.innerHTML='<button class="chal-bar" aria-expanded="'+open+'"><span class="chal-line">'+esc(s.type.title(s.goal))+'<small>'+label(m)+' challenge</small></span><span class="chal-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#E23661"/><stop offset="1" stop-color="#FF9A2E"/></linearGradient></defs><circle cx="50" cy="50" r="'+R+'"/><circle class="v" cx="50" cy="50" r="'+R+'" stroke-dasharray="'+(L*pc/100).toFixed(1)+' '+L.toFixed(1)+'"/></svg><b>'+pc+'%</b></span><span class="chal-facts"><span><b>'+s.n+'</b> of '+s.goal+' '+s.type.units+'</span><span><b>'+(s.done?'Done':left)+'</b> '+(s.done?'well flown!':'to go')+'</span><span><b>'+days+'</b> '+(days===1?'day':'days')+' left</span></span></button>'+more;
 }
 box.addEventListener('click',e=>{if(e.target.closest('.chal-bar')){open=!open;render();box.querySelector('.chal-bar').focus({preventScroll:true});}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open&&box.contains(document.activeElement)){open=false;render();box.querySelector('.chal-bar').focus();}});

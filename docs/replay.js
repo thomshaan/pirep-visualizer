@@ -5,7 +5,7 @@ const DRAW=1.5,$=id=>document.getElementById(id);
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
 #rpUi{position:fixed;inset:0;z-index:95;display:none;pointer-events:none;color:#fff;font-family:var(--fb)}
 body.replaying #rpUi{display:block}
-body.replaying :is(.bar,.rpanel,#panelToggle,.layers,.chal,#wxPanel,#apPopup,.albl,#densLegend,#dbgPanel,.plane-tooltip,.waypoint-label){visibility:hidden!important}
+body.replaying :is(.bar,.dock,.rpanel,#panelToggle,.layers,.chal,#wxPanel,#apPopup,.albl,#densLegend,#dbgPanel,.plane-tooltip,.waypoint-label){visibility:hidden!important}
 .rp-top{position:absolute;left:0;right:0;top:0;padding:max(22px,env(safe-area-inset-top)) 26px 60px;background:linear-gradient(#1a0a15e6,transparent)}
 .rp-year{font:800 clamp(38px,8vw,84px)/1 var(--fd);letter-spacing:-.035em;color:#fff}
 .rp-who{margin-top:8px;font-weight:700;font-size:16px}
