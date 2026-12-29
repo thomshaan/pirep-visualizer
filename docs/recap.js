@@ -10,8 +10,6 @@ const FONT='"Eina 01","Eina01","Eina 03","Eina03","Eina","Plus Jakarta Sans",san
 
 const SHELL_CSS=`
 @font-face{font-family:"Twemoji Country Flags";src:url("./assets/TwemojiCountryFlags.woff2") format("woff2");unicode-range:U+1F1E6-1F1FF}
-.blbtn.recap-new{position:relative;isolation:isolate;overflow:visible;background:linear-gradient(135deg,rgba(255,190,83,.24),rgba(239,83,112,.22));border-color:rgba(255,190,83,.72);color:#ffe2a5;box-shadow:0 0 18px rgba(255,119,91,.24);font-weight:900}
-.blbtn.recap-new:after{content:'NEW';position:absolute;top:-9px;right:-7px;padding:3px 5px;border-radius:5px;background:#ffbd55;color:#351728;font:900 7px ${MONO}}
 #yrOverlay,#yrOverlay *,.yr-export *{box-sizing:border-box}
 #yrOverlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:12px;overflow:hidden;background:radial-gradient(circle at 50% 5%,#713b8a77,transparent 45%),#080712ed;backdrop-filter:blur(18px);color:#fff;font-family:${FONT}}
 #yrOverlay.open{display:flex}
@@ -194,8 +192,7 @@ const sound={
 };
 
 /* ---------- markup ---------- */
-const launch=document.createElement('button');launch.className='blbtn recap-new';launch.innerHTML='<span class="nav-ico">'+icon('plane')+'</span><span class="nav-label">RECAP</span>';launch.title='Your pilot year in review';launch.setAttribute('aria-label','Yearly recap');
-document.querySelector('.blbar')?.appendChild(launch);
+const launch=$('navRecap');
 const ov=document.createElement('div');ov.id='yrOverlay';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Pilot year in review');
 ov.innerHTML='<div class="yr-shell"><div class="yr-bar"><span class="yr-title">PILOT YEAR IN REVIEW</span><button class="yr-btn" id="yrSound"></button><button class="yr-btn" id="yrShare">SHARE</button><button class="yr-btn" id="yrClose">CLOSE</button></div>'
  +'<div class="yr-track" id="yrTrack"><div class="yr-picker" id="yrPicker"><div class="yr-kick">THE GODFATHER ROOM PRESENTS</div><h2>Your year.<br>Your skies.</h2><p>A look back at the flights, routes, aircraft and reports that made your year in the virtual skies.</p><p id="yrStatus" role="status" aria-live="polite"></p><label for="yrPilot">SELECT PILOT OR THE WHOLE GROUP</label><select id="yrPilot"></select><label for="yrYear">RECAP YEAR</label><select id="yrYear"></select><button class="yr-start" id="yrStart">GENERATE MY RECAP →</button></div></div>'

@@ -5,19 +5,19 @@ const DRAW=1.5,$=id=>document.getElementById(id);
 document.head.appendChild(Object.assign(document.createElement('style'),{textContent:`
 #rpUi{position:fixed;inset:0;z-index:95;display:none;pointer-events:none;color:#fff;font-family:var(--fb)}
 body.replaying #rpUi{display:block}
-body.replaying :is(.hdr,.rpanel,#panelToggle,.blbar,#wxToggle,#wxPanel,.fi-quick-toggle,#apPopup,.albl,#densLegend,#dbgPanel,.plane-tooltip,.zulu-clock,.waypoint-label){visibility:hidden!important}
+body.replaying :is(.bar,.rpanel,#panelToggle,.layers,.chal,#wxPanel,#apPopup,.albl,#densLegend,#dbgPanel,.plane-tooltip,.waypoint-label){visibility:hidden!important}
 .rp-top{position:absolute;left:0;right:0;top:0;padding:max(22px,env(safe-area-inset-top)) 26px 60px;background:linear-gradient(#1a0a15e6,transparent)}
-.rp-year{font:900 clamp(34px,7vw,64px)/1 var(--fd);color:var(--gold)}
+.rp-year{font:800 clamp(38px,8vw,84px)/1 var(--fd);letter-spacing:-.035em;color:#fff}
 .rp-who{margin-top:8px;font-weight:700;font-size:16px}
 .rp-stats{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:14px}
-.rp-stats b{display:block;font:700 22px/1.1 var(--fd);color:var(--orange);font-variant-numeric:tabular-nums}
+.rp-stats b{display:block;font:700 22px/1.1 var(--fd);color:#fff;font-variant-numeric:tabular-nums}
 .rp-stats span{font-size:13px;color:#f5e6dacc}
 .rp-low{position:absolute;left:0;right:0;bottom:0;padding:70px 20px max(18px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#1a0a15f2);display:grid;justify-items:center;gap:12px}
 .rp-now{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;min-height:26px;font-weight:700;font-size:18px;text-align:center}
 .rp-now small{font-size:14px;font-weight:500;color:#f5e6dacc;align-self:center}
 .rp-bar{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;width:min(100%,760px)}
 .rp-bar input{flex:1 1 100%;height:26px;margin:0;accent-color:#F99420;cursor:pointer}
-.rp-btn,.rp-bar select{height:42px;padding:0 15px;border:1px solid #ffffff4d;border-radius:99px;background:#3e1530e6;color:#fff;font:700 13px var(--fb);cursor:pointer;max-width:200px}
+.rp-btn,.rp-bar select{height:42px;padding:0 15px;border:1px solid #ffffff4d;border-radius:6px;background:#5c1343;color:#fff;font:700 13px var(--fb);cursor:pointer;max-width:200px}
 .rp-btn.main{background:#fff;color:#811F5E;min-width:92px}
 .rp-btn:hover{border-color:#fff}.rp-btn:focus-visible,.rp-bar :focus-visible{outline:3px solid #ffc76a;outline-offset:2px}
 #rpUi.clean .rp-bar{opacity:0}#rpUi.clean .rp-bar:focus-within{opacity:1}
@@ -71,7 +71,7 @@ function update(dt){
 function hud(i){
  const it=R.items[i],y=$('rpYear').value;$('rpN').textContent=i+1;$('rpKm').textContent=fmt(it?it.km:0);$('rpAp').textContent=it?it.airports:0;
  if(!it){$('rpDate').textContent=y;$('rpNow').textContent=R.items.length?'':'No flights for this pilot and year.';return;}
- $('rpDate').textContent=new Date(it.p._rawTimestamp).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'}).toUpperCase();
+ $('rpDate').textContent=new Date(it.p._rawTimestamp).toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
  $('rpNow').innerHTML='<span>'+esc(it.p.flight)+'</span><span>'+esc(it.p.origin.icao)+' → '+esc(it.p.dest.icao)+'</span><small>'+esc(AJ.pilotName(it.p.pilot))+', '+esc(AJ.typeName(it.p.aircraft))+'</small>';
 }
 function applyVisibility(){
@@ -102,6 +102,6 @@ $('rpMusic').addEventListener('click',()=>{window.AJMusic?.toggle();musicUi();})
 $('rpClean').addEventListener('click',e=>{e.stopPropagation();ui.classList.add('clean');document.activeElement.blur();});
 window.addEventListener('click',()=>ui.classList.remove('clean'));
 document.addEventListener('keydown',e=>{if(!R.active)return;if(e.key==='Escape')ui.classList.contains('clean')?ui.classList.remove('clean'):close();else if(e.key===' '&&!/^(BUTTON|SELECT|INPUT)$/.test(e.target.tagName)){e.preventDefault();$('rpPlay').click();}});
-const btn=document.createElement('button');btn.className='blbtn';btn.innerHTML='<span class="nav-ico">▶</span><span class="nav-label">REPLAY</span>';btn.title='Replay a year of flights';btn.setAttribute('aria-label','Flight replay');btn.addEventListener('click',open);document.querySelector('.blbar')?.appendChild(btn);
+$('navReplay').addEventListener('click',open);
 R.update=update;R.applyVisibility=applyVisibility;R.open=open;R.close=close;window.FlightReplay=R;
 })();

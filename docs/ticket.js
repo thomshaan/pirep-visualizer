@@ -124,7 +124,7 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
 }
 // Small ticket at the top of the flight details panel.
 function mount(host,p){
- const b=document.createElement('button');b.type='button';b.className='tk-mini';b.innerHTML='<canvas></canvas><span>VIEW BOARDING PASS</span>';b.addEventListener('click',()=>open(p));host.prepend(b);
+ const b=document.createElement('button');b.type='button';b.className='tk-mini';b.innerHTML='<canvas></canvas><span>View boarding pass</span>';b.addEventListener('click',()=>open(p));host.prepend(b);
  draw(b.firstChild,p,false,900).catch(e=>{console.warn('[Ticket]',e);b.remove();});
 }
 window.Ticket={open,close,mount,draw};
