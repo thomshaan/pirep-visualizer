@@ -11,7 +11,7 @@ const FONT='"Eina 01","Eina01","Eina 03","Eina03","Eina","Plus Jakarta Sans",san
 const SHELL_CSS=`
 @font-face{font-family:"Twemoji Country Flags";src:url("./assets/TwemojiCountryFlags.woff2") format("woff2");unicode-range:U+1F1E6-1F1FF}
 #yrOverlay,#yrOverlay *,.yr-export *{box-sizing:border-box}
-#yrOverlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:12px;overflow:hidden;background:radial-gradient(circle at 50% 5%,#713b8a77,transparent 45%),#080712ed;backdrop-filter:blur(18px);color:#fff;font-family:${FONT}}
+#yrOverlay{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:12px;overflow:hidden;background:radial-gradient(circle at 50% 5%,#811f5e99,transparent 50%),#12040ced;backdrop-filter:blur(18px);color:#fff;font-family:${FONT}}
 #yrOverlay.open{display:flex}
 .yr-shell{position:relative;width:min(100%,460px);height:min(94dvh,900px);max-height:100%;min-height:0;display:flex;flex-direction:column;gap:9px}
 .yr-bar{display:flex;align-items:center;justify-content:space-between;gap:7px}
@@ -21,21 +21,21 @@ const SHELL_CSS=`
 .yr-btn:hover{background:#ffffff2b}
 .yr-btn:focus-visible,.yr-start:focus-visible,.yr-choice:focus-visible{outline:3px solid #ffc76a;outline-offset:2px}
 .yr-btn:disabled{opacity:.3;cursor:default}
-.yr-btn.on{background:linear-gradient(95deg,#D83064,#BF8E11);border-color:transparent}
+.yr-btn.on{background:linear-gradient(95deg,#c1236b,#f36e4d);border-color:transparent}
 .yr-progress{height:3px;background:#ffffff2b;border-radius:9px;overflow:hidden;flex:1}
 .yr-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#E23661,#FF7E00);transition:width .4s}
 #yrCounter{font-size:13px;white-space:nowrap}
 .yr-track{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:12px;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;border-radius:21px}
 .yr-track::-webkit-scrollbar{display:none}
 .yr-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-.yr-picker{width:min(100%,390px);margin:auto;padding:28px;border:1px solid #ffffff35;border-radius:22px;background:linear-gradient(145deg,#21153e,#502653 62%,#9d496a);box-shadow:0 30px 100px #0009}
+.yr-picker{width:min(100%,390px);margin:auto;padding:28px;border:1px solid #ffffff35;border-radius:22px;background:linear-gradient(150deg,#2f0b23,#5a1543 55%,#811f5e);box-shadow:0 30px 100px #0009}
 .yr-picker h2{font:800 28px "Unbounded",sans-serif;line-height:1.1;margin:12px 0}
 .yr-picker p{font-size:13px;line-height:1.6;color:#ffffffd0;margin:0 0 18px}
 .yr-picker p:empty{display:none}
 .yr-picker .yr-kick,.yr-picker label{display:block;font:700 11px ${MONO};letter-spacing:.12em;color:#ffffffd0}
 .yr-picker label{margin:14px 0 7px}
-.yr-picker select{width:100%;padding:13px;border:1px solid #ffffff45;border-radius:10px;background:#241b3e;color:#fff;font:600 16px ${FONT}}
-.yr-start{width:100%;margin-top:18px;padding:15px;border:0;border-radius:11px;background:linear-gradient(90deg,#ffc76a,#ff7c91);color:#301b38;font:900 12px ${MONO};letter-spacing:.12em;cursor:pointer}
+.yr-picker select{width:100%;padding:13px;border:1px solid #ffffff45;border-radius:10px;background:#2a0a1f;color:#fff;font:600 16px ${FONT}}
+.yr-start{width:100%;margin-top:18px;padding:15px;border:0;border-radius:11px;background:linear-gradient(90deg,#c1236b,#e23661 70%,#f36e4d);color:#fff;font:900 12px ${MONO};letter-spacing:.12em;cursor:pointer}
 .yr-start:disabled{opacity:.45}
 @media(max-width:600px){#yrOverlay{padding:7px}.yr-shell{height:calc(100dvh - 14px)}}
 `;

@@ -26,6 +26,9 @@ function score(m){
  all.forEach(([k,p])=>{if(k===m)t.items(p,before).forEach(([id,name])=>{if(!id||got.has(id))return;got.set(id,{name,pilot:p.pilot});pilots.set(p.pilot,(pilots.get(p.pilot)||0)+1);});});
  return{type:t,month:m,n:got.size,goal:t.goal,got:[...got.values()],pilots:[...pilots].sort((a,b)=>b[1]-a[1]),done:got.size>=t.goal};
 }
+// One brand gradient across the whole bar, pink to orange.
+const STOPS=[[193,35,107],[226,54,97],[240,79,88],[243,110,77],[255,126,0]];
+function shade(t){const x=t*(STOPS.length-1),i=Math.min(STOPS.length-2,Math.floor(x));return 'rgb('+STOPS[i].map((v,k)=>Math.round(v+(STOPS[i+1][k]-v)*(x-i))).join()+')';}
 let open=false;
 function render(){
  if(_dbgFallback){box.hidden=true;return;}
@@ -41,7 +44,7 @@ function render(){
    +'<h3>Next month</h3><ul><li>'+esc(TYPES[keyFor(step(m,1))].title(TYPES[keyFor(step(m,1))].goal))+'<span>'+label(step(m,1))+'</span></li></ul></div>';
  }
  const steps=Math.min(s.goal,24),on=Math.min(steps,Math.floor(s.n/s.goal*steps));
- box.innerHTML='<button class="chal-bar" aria-expanded="'+open+'"><span class="chal-line">'+esc(s.type.title(s.goal))+'<span>'+status+'</span></span><span class="chal-steps" aria-hidden="true">'+Array.from({length:steps},(_,i)=>'<i'+(i<on?' class="on"':'')+'></i>').join('')+'</span></button>'+more;
+ box.innerHTML='<button class="chal-bar" aria-expanded="'+open+'"><span class="chal-line">'+esc(s.type.title(s.goal))+'<span>'+status+'</span></span><span class="chal-steps" aria-hidden="true">'+Array.from({length:steps},(_,i)=>'<i'+(i<on?' class="on" style="background:'+shade(i/Math.max(1,steps-1))+'"':'')+'></i>').join('')+'</span></button>'+more;
 }
 box.addEventListener('click',e=>{if(e.target.closest('.chal-bar')){open=!open;render();box.querySelector('.chal-bar').focus({preventScroll:true});}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open&&box.contains(document.activeElement)){open=false;render();box.querySelector('.chal-bar').focus();}});
