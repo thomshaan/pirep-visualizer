@@ -712,7 +712,7 @@ body:not(.panel-collapsed) .rpanel{border-left-color:rgba(85,234,255,.15);box-sh
 #opsOverlay .ops-close{position:static!important;min-width:44px!important;min-height:36px!important;padding:6px 10px!important}
 @media(max-width:760px){.zulu-clock{top:104px!important}}
 </style>
-<link rel="stylesheet" href="./features.css?v=2">
+<link rel="stylesheet" href="./features.css?v=3">
 </head>
 <body>
 
@@ -908,37 +908,37 @@ const introDone=new Promise(done=>{
 
 
 <!-- MAIN MENU: three groups that open upwards, then the three things used most -->
-<nav class="menu" id="menu" aria-label="Main menu">
+<nav class="blbar menu" id="menu" aria-label="Main menu">
   <div class="mn-group">
-    <button class="mn-btn" id="mnFilter" aria-expanded="false" aria-controls="mnFilterList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filter</span></button>
+    <button class="blbtn mn-btn" id="mnFilter" aria-expanded="false" aria-controls="mnFilterList"><span class="nav-ico">≡</span><span class="nav-label">FILTER</span></button>
     <div class="mn-list" id="mnFilterList" role="group" aria-label="Filter">
-      <button class="mn-row mn-switch" id="liveBtn"><span><b>Live now</b><small>Aircraft on VATSIM</small></span><i aria-hidden="true"></i></button>
-      <button class="mn-row mn-switch on" id="routeBtn" onclick="toggleFiledRoute()"><span><b>Filed routes</b><small>Follow the flight plan</small></span><i aria-hidden="true"></i></button>
-      <button class="mn-row mn-switch" id="densityBtn" onclick="toggleDensity()"><span><b>Density</b><small>Busiest routes stand out</small></span><i aria-hidden="true"></i></button>
-      <button class="mn-row mn-switch" id="dbgBtn" onclick="toggleDebug()"><span><b>Debug</b><small>Data and connection status</small></span><i aria-hidden="true"></i></button>
+      <button class="blbtn mn-row mn-switch" id="liveBtn" title="Aircraft flying on VATSIM right now"><span class="nav-ico">◉</span><span class="nav-label">LIVE</span></button>
+      <button class="blbtn mn-row mn-switch on" id="routeBtn" onclick="toggleFiledRoute()" title="Toggle filed flight-plan routes"><span class="nav-ico">⤳</span><span class="nav-label">ROUTES</span></button>
+      <button class="blbtn mn-row mn-switch" id="densityBtn" onclick="toggleDensity()" title="Density layer"><span class="nav-ico">⛁</span><span class="nav-label">DENSITY</span></button>
+      <button class="blbtn mn-row mn-switch" id="dbgBtn" onclick="toggleDebug()" title="Debug panel"><span class="nav-ico">⌘</span><span class="nav-label">DEBUG</span></button>
     </div>
   </div>
   <div class="mn-group">
-    <button class="mn-btn" id="mnOps" aria-expanded="false" aria-controls="mnOpsList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></svg><span>Operations</span></button>
+    <button class="blbtn mn-btn" id="mnOps" aria-expanded="false" aria-controls="mnOpsList"><span class="nav-ico">▤</span><span class="nav-label">OPERATIONS</span></button>
     <div class="mn-list" id="mnOpsList" role="group" aria-label="Operations">
-      <button class="mn-row" id="opsBtn" onclick="openOps()"><span><b>Ops report</b><small>Month by month</small></span></button>
-      <button class="mn-row" id="replayBtn"><span><b>Replay</b><small>Watch a year of flights</small></span></button>
-      <button class="mn-row" id="flightIdeasBtn" onclick="openFlightIdeas()"><span><b>Flight ideas</b><small>Find your next destination</small></span></button>
-      <button class="mn-row" id="wxToggle" onclick="toggleWeatherPanel()"><span><b>METAR check</b><small>Weather at an airport</small></span></button>
-      <button class="mn-row mn-switch" id="hazardBtn" onclick="toggleHazards()"><span><b>Hazards</b><small>Storms, quakes and more</small></span><i aria-hidden="true"></i></button>
-      <button class="mn-row mn-switch" id="sigmetBtn" onclick="toggleSigmets()"><span><b>SIGMET <em id="sigmetCount"></em></b><small>Active warnings worldwide</small></span><i aria-hidden="true"></i></button>
+      <button class="blbtn mn-row" id="opsBtn" onclick="openOps()" title="Operations report"><span class="nav-ico">▤</span><span class="nav-label">OPS</span></button>
+      <button class="blbtn mn-row mn-switch" id="hazardBtn" onclick="toggleHazards()" title="Hazard overlays"><span class="nav-ico">⚠</span><span class="nav-label">HAZARDS</span></button>
+      <button class="blbtn mn-row mn-switch" id="sigmetBtn" onclick="toggleSigmets()" title="Worldwide active SIGMET boundaries"><span class="nav-ico">✦</span><span class="nav-label">SIGMET <span id="sigmetCount"></span></span></button>
+      <button class="blbtn mn-row" id="replayBtn" title="Replay a year of flights"><span class="nav-ico">▶</span><span class="nav-label">REPLAY</span></button>
+      <button class="blbtn mn-row" id="wxToggle" onclick="toggleWeatherPanel()" title="Weather at an airport"><span class="nav-ico">☁</span><span class="nav-label">METAR CHECK</span></button>
+      <button class="blbtn mn-row" id="flightIdeasBtn" onclick="openFlightIdeas()" title="Find an interesting next flight"><span class="nav-ico">✈</span><span class="nav-label">FLIGHT IDEAS</span></button>
     </div>
   </div>
   <div class="mn-group">
-    <button class="mn-btn" id="mnPilot" aria-expanded="false" aria-controls="mnPilotList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg><span>Pilot</span></button>
+    <button class="blbtn mn-btn" id="mnPilot" aria-expanded="false" aria-controls="mnPilotList"><span class="nav-ico">✦</span><span class="nav-label">PILOT</span></button>
     <div class="mn-list" id="mnPilotList" role="group" aria-label="Pilot">
-      <button class="mn-row" id="journeyBtn" onclick="openOpsReport()"><span><b>Pilot journey</b><small>Stats, ranks and badges</small></span></button>
-      <button class="mn-row" id="handbookBtn" onclick="openPilotHandbook()"><span><b>Pilot handbook</b><small>Flight plan, notes and links</small></span></button>
+      <button class="blbtn mn-row" id="handbookBtn" onclick="openPilotHandbook()" title="Flight plan, notes and links"><span class="nav-ico">✦</span><span class="nav-label">PILOT HANDBOOK</span></button>
+      <button class="blbtn mn-row" id="journeyBtn" onclick="openOpsReport()" title="Stats, ranks and badges"><span class="nav-ico">✦</span><span class="nav-label">PILOT JOURNEY</span></button>
     </div>
   </div>
-  <button class="mn-btn mn-pirep" id="pirepBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>PIREP</span></button>
-  <button class="mn-btn" id="hangarBtn" onclick="Hangar.open()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V10l9-6 9 6v10M7 20v-7h10v7M7 16.500h10"/></svg><span>Hangar</span></button>
-  <button class="mn-btn" id="recapBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3L3 11l7 3 3 7z"/></svg><span>Recap</span><em class="mn-new">NEW</em></button>
+  <button class="blbtn mn-btn mn-pirep" id="pirepBtn" title="File a PIREP"><span class="nav-ico">+</span><span class="nav-label">PIREP</span></button>
+  <button class="blbtn mn-btn" id="hangarBtn" onclick="Hangar.open()" title="Every aircraft, its photo and where it is parked"><span class="nav-ico">⌂</span><span class="nav-label">HANGAR</span></button>
+  <button class="blbtn mn-btn recap-new" id="recapBtn" title="Your pilot year in review"><span class="nav-ico" id="recapIco"></span><span class="nav-label">RECAP</span></button>
 </nav>
 
 
