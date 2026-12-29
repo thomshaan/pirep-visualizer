@@ -719,6 +719,7 @@ body:not(.panel-collapsed) .rpanel{border-left-color:rgba(85,234,255,.15);box-sh
 #opsOverlay .ops-close{position:static!important;min-width:44px!important;min-height:36px!important;padding:6px 10px!important}
 @media(max-width:760px){.zulu-clock{top:104px!important}#dbgBtn{display:none!important}}
 </style>
+<link rel="stylesheet" href="./features.css?v=1">
 </head>
 <body>
 
@@ -765,6 +766,9 @@ const introDone=new Promise(done=>{
    <div class="metar-check-result" id="metarCheckResult" aria-live="polite"></div>
    <div class="wx-note">Live METAR lookup via Cloudflare Worker · Results are fetched only when you press CHECK.</div>
  </section>
+
+<!-- LEFT SIDE: monthly challenge (challenge.js) and Live now (live.js) -->
+<div id="leftStack"><div class="chal" id="challenge" hidden></div></div>
 
 <!-- HEADER -->
 <div class="hdr">
@@ -918,6 +922,7 @@ const introDone=new Promise(done=>{
   <button class="blbtn" id="dbgBtn" onclick="toggleDebug()" title="Debug panel" aria-label="Debug"><span class="nav-ico">⌘</span><span class="nav-label">DEBUG</span></button>
   <button class="blbtn" id="densityBtn" onclick="toggleDensity()" title="Density layer" aria-label="Density"><span class="nav-ico">⛁</span><span class="nav-label">DENSITY</span></button>
   <button class="blbtn on" id="routeBtn" onclick="toggleFiledRoute()" title="Toggle filed flight-plan routes" aria-label="Filed routes"><span class="nav-ico">⤳</span><span class="nav-label">ROUTES</span></button>
+  <button class="blbtn" id="hangarBtn" onclick="Hangar.open()" title="Every aircraft, its photo and where it is parked" aria-label="Hangar"><span class="nav-ico">⌂</span><span class="nav-label">HANGAR</span></button>
   <button class="blbtn" id="opsBtn" onclick="openOps()" title="Operations report" aria-label="Ops report"><span class="nav-ico">▤</span><span class="nav-label">OPS</span></button>
   <button class="blbtn" id="hazardBtn" onclick="toggleHazards()" title="Hazard overlays" aria-label="Hazards"><span class="nav-ico">⚠</span><span class="nav-label">HAZARDS</span></button>
   <button class="blbtn" id="sigmetBtn" onclick="toggleSigmets()" title="Worldwide active SIGMET boundaries" aria-label="SIGMET"><span class="nav-ico">✦</span><span class="nav-label">SIGMET <span id="sigmetCount"></span></span></button>
@@ -955,8 +960,8 @@ const introDone=new Promise(done=>{
     <div class="ops-head">
       <div class="ops-title">Operations Report</div>
       <div class="ops-tabs">
-        <button class="ops-tab on" id="opsTabM" onclick="setOpsTab('month')">MONTHLY OPS</button>
-        <button class="ops-tab" id="opsTabT" onclick="setOpsTab('fleet')">FLEET TIMELINE</button>
+        <button class="ops-tab on" id="opsTabM">MONTHLY OPS</button>
+        <button class="ops-tab" id="opsTabT" onclick="closeOps();Hangar.open()">FLEET HANGAR</button>
       </div>
       <button class="ops-close" onclick="closeOps()">✕</button>
     </div>
@@ -1856,6 +1861,7 @@ window.addEventListener('load',async function(){
       updateStats();
       animate();
       resolveAllRoutes();   // upgrade arcs to filed routes in the background
+      document.dispatchEvent(new Event('flightdata'));
       await introDone;
       document.getElementById('loading').classList.add('hide');
       setTimeout(()=>document.body.classList.add('map-ready'),1020);
@@ -2465,7 +2471,7 @@ const AIRPORT_TIER_RANK={large:0,medium:1,small:2};
 const MOBILE_RENDER_MODE=window.matchMedia('(max-width: 760px), (pointer: coarse)').matches;
 let lastRenderFrame=0;
 // Full-screen windows hide the globe, so there is no point drawing it behind them.
-const COVERS=['yrOverlay','tkOverlay','opsReport','pilotHandbook','flightIdeasOverlay','pirepOverlay'].map(id=>[id,null]);
+const COVERS=['yrOverlay','tkOverlay','opsReport','pilotHandbook','flightIdeasOverlay','pirepOverlay','hangar'].map(id=>[id,null]);
 function globeCovered(){
   return COVERS.some(c=>{c[1]=c[1]||document.getElementById(c[0]);return c[1]&&/\b(open|vis|show)\b/.test(c[1].className);});
 }
@@ -2509,6 +2515,7 @@ function animate(timestamp=0){
   camZ+=(trgZ-camZ)*.08; camera.position.z=camZ;
   if(globe){globe.rotation.x=rotX;globe.rotation.y=rotY;}
   updateHemisphereCulling();
+  if(window.LiveNow)LiveNow.update(dt);
   if(window._cloudMesh) window._cloudMesh.rotation.y+=dt*.008;
   if(eventMarkers.length&&hazardsOn){const camLocal=globe.worldToLocal(camera.position.clone()).normalize();eventMarkers.forEach(m=>{const local=m.position.clone().normalize();m.visible=hazardsOn&&frontDot(local,camLocal)>0.015;});}
   if(window._earthMat&&window._earthMat.userData.shader){
@@ -3011,6 +3018,7 @@ rebuildUI=function(){
   updateStats();
   if(globe){ buildAirports(); buildFlights(); applyFlightVisibility(); }
   if(document.getElementById('opsOverlay').classList.contains('vis')) renderOps();
+  document.dispatchEvent(new Event('flightdata'));
   closeDetail();
   resolveAllRoutes();   // resolve routes for any newly-fetched flights
   applyLinkParams();
@@ -3019,7 +3027,7 @@ rebuildUI=function(){
 // ═══════════════════════════════════════════════════════
 // OPERATIONS REPORT (monthly stats + fleet timeline)
 // ═══════════════════════════════════════════════════════
-let opsTab='month', opsMonthIdx=-1; // -1 = latest month with data
+let opsMonthIdx=-1; // -1 = latest month with data
 
 function pirepDate(p){
   if(p._rawTimestamp){const d=new Date(p._rawTimestamp);if(!isNaN(d))return d;}
@@ -3036,12 +3044,6 @@ function openOps(){
   renderOps();
 }
 function closeOps(){document.getElementById('opsOverlay').classList.remove('vis');}
-function setOpsTab(t){
-  opsTab=t;
-  document.getElementById('opsTabM').classList.toggle('on',t==='month');
-  document.getElementById('opsTabT').classList.toggle('on',t==='fleet');
-  renderOps();
-}
 function opsNav(dir){
   const ms=opsMonths();
   if(!ms.length) return;
@@ -3050,7 +3052,7 @@ function opsNav(dir){
   renderOps();
 }
 function renderOps(){
-  if(opsTab==='month') renderMonthlyOps(); else renderFleetTimeline();
+  renderMonthlyOps();
 }
 
 function renderMonthlyOps(){
@@ -3104,55 +3106,6 @@ function renderMonthlyOps(){
     <div class="ops-sec">Flights per week</div>
     <div class="wk-chart">${weeks.map(n=>`<div class="wk-col"><span class="wk-n">${n||''}</span><div class="wk-bar" style="height:${n/maxW*100}%"></div></div>`).join('')}</div>
     <div class="wk-lbl">${weeks.map((n,i)=>`<span class="wk-l">W${i+1}<br>${minutesToHM(wMins[i])}</span>`).join('')}</div>`;
-}
-
-function renderFleetTimeline(){
-  const body=document.getElementById('opsBody');
-  const dated=PIREPS.filter(p=>pirepDate(p));
-  if(!dated.length){body.innerHTML='<div class="no-flights">No dated flights available.</div>';return;}
-  const times=dated.map(p=>pirepDate(p).getTime());
-  const min=Math.min(...times), max=Math.max(...times), span=Math.max(1,max-min);
-  const maxAir=Math.max(1,...dated.map(p=>airtimeToMinutes(p.airtime)));
-  const byReg={};
-  dated.forEach(p=>{
-    const k=p.reg||'—';
-    (byReg[k]=byReg[k]||{mins:0,list:[],types:new Set()});
-    byReg[k].mins+=airtimeToMinutes(p.airtime);
-    byReg[k].list.push(p);
-    if(p.aircraft) byReg[k].types.add(p.aircraft);
-  });
-  const rows=Object.entries(byReg).sort((a,b)=>b[1].mins-a[1].mins);
-  const fmtD=t=>new Date(t).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'}).toUpperCase();
-  body.innerHTML=`
-    <div class="tl-axis"><span>${fmtD(min)}</span><span>AIRCRAFT UTILIZATION · ${rows.length} AIRFRAME${rows.length>1?'S':''}</span><span>${fmtD(max)}</span></div>
-    <div class="tl-grid">`
-    +rows.map(([reg,r])=>{
-      const dots=r.list.map(p=>{
-        const left=3+(pirepDate(p).getTime()-min)/span*94;
-        const sz=6+Math.round(airtimeToMinutes(p.airtime)/maxAir*8);
-        const i=PIREPS.indexOf(p);
-        return `<div class="tl-dot" style="left:${left.toFixed(2)}%;width:${sz}px;height:${sz}px;background:${p.color};color:${p.color}"
-          title="${p.flight} · ${p.origin.icao}→${p.dest.icao} · ${p.date} · ${p.airtime}"
-          onclick="closeOps();openDetail(${i})"></div>`;
-      }).join('');
-      const fleet=fleetFor(reg);
-      const img=fleet&&fleet.image
-        ?`<div class="tl-img-wrap"><img class="tl-img" src="${driveThumb(fleet.image,600)||fleet.image}" alt="${reg}" loading="lazy" referrerpolicy="no-referrer" onload="this.parentElement.classList.add('ok')" onerror="this.parentElement.outerHTML='<div class=\\'tl-noimg\\'>NO IMAGE</div>'"></div>`
-        :`<div class="tl-noimg">NO IMAGE</div>`;
-      const sub=`${fleet&&fleet.nosename?`<span class="tl-nose">✦ ${fleet.nosename}</span> · `:''}${[...r.types].join(' / ')||'—'}`;
-      return `<div class="tl-card">
-        ${img}
-        <div class="tl-body">
-          <div class="tl-head">
-            <span class="tl-reg">${reg}</span>
-            <span class="tl-hours">${minutesToHM(r.mins)} <span>· ${r.list.length} FLT${r.list.length>1?'S':''}</span></span>
-          </div>
-          <div class="tl-sub">${sub}</div>
-          <div class="tl-track">${dots}</div>
-        </div>
-      </div>`;
-    }).join('')
-    +`</div>`;
 }
 
 document.getElementById('opsOverlay').addEventListener('click',e=>{if(e.target.id==='opsOverlay')closeOps();});
@@ -3442,6 +3395,9 @@ function fiUseRoute(code){const origin=document.getElementById('fiOrigin').value
 
 
 <script src="./ticket.js?v=1"></script>
+<script src="./hangar.js?v=1"></script>
+<script src="./challenge.js?v=1"></script>
+<script src="./live.js?v=1"></script>
 <script src="./replay.js?v=1"></script>
 <script src="./recap.js?v=24"></script>
 <script src="./report.js?v=1"></script>
