@@ -6,7 +6,7 @@ const FONT='"Eina 01","Eina","Plus Jakarta Sans",sans-serif',forced=new URLSearc
 const overlay=()=>(forced||IFE.state.look)!=='full';   // off hides either look
 let W=1920,H=1080,TOP=104,LOW=188,CX=W/2,CY=TOP+(H-TOP-LOW)/2,Z=1;   // size of the map picture and its lettering
 function dress(){
- const o=overlay();document.documentElement.classList.toggle('overlay',o);document.documentElement.classList.toggle('left',IFE.state.side==='left');document.documentElement.classList.toggle('off',IFE.state.look==='off');document.documentElement.classList.toggle('nobar',!IFE.state.bar);
+ const o=overlay();document.documentElement.classList.toggle('overlay',o);document.documentElement.classList.toggle('left',IFE.state.side==='left');document.documentElement.classList.toggle('off',IFE.state.look==='off');for(const b of['top','bottom','off'])document.documentElement.classList.toggle('bar-'+b,IFE.state.bar===b);document.documentElement.classList.toggle('nopanel',!IFE.state.panel);
  if((W===1920)===!o)return false;
  [W,H,TOP,LOW,Z]=o?[660,430,0,64,.8]:[1920,1080,104,188,1];CX=W/2;CY=TOP+(H-TOP-LOW)/2;for(const c of['mapA','mapB']){$(c).width=W;$(c).height=H;}return true;
 }
@@ -109,6 +109,22 @@ function roll(fresh){
   if(from!==to&&on==='info')(function f(){const t=Math.min(1,(performance.now()-t0)/1500);put(from+(to-from)*(1-Math.pow(1-t,4)));if(t<1&&e.isConnected)requestAnimationFrame(f);})();else put(to);
  });
 }
+/* ---------- the bar along the top ---------- */
+const shown={};let minute='';
+function cell(k,v){const e=document.querySelector('#top [data-c='+k+']');if(e.textContent!==v)e.textContent=v;}
+function count(k,to,put){
+ const from=shown[k];shown[k]=to;if(from===undefined||from===to){cell(k,put(to));return;}
+ const t0=performance.now();(function f(){if(shown[k]!==to)return;const t=Math.min(1,(performance.now()-t0)/2200);cell(k,put(from+(to-from)*(1-Math.pow(1-t,3))));if(t<1)requestAnimationFrame(f);})();
+}
+function topBar(){
+ const f=me,none='–',pc=!f||!f.from||!f.to||f.phase==='boarding'?0:f.phase==='arrived'?100:Math.max(0,Math.min(100,f.done/(f.done+f.left)*100));
+ cell('callsign',f?f.callsign:(IFE.state.callsign||none).toUpperCase());cell('type',f&&f.type||'Not connected');cell('from',f&&f.fromCode||none);cell('to',f&&f.toCode||none);
+ cell('fromCity',f&&f.from?f.from.city:'Departure');cell('toCity',f&&f.to?f.to.city:'Arrival');
+ if(f){count('alt',Math.round(f.alt/10)*10,v=>(Math.round(v/10)*10).toLocaleString('en-US')+' ft');count('gs',f.speed,v=>Math.round(v)+' kt');cell('hdg',String(Math.round(f.heading)%360||360).padStart(3,'0')+'°');}else for(const k of['alt','gs','hdg']){delete shown[k];cell(k,none);}
+ cell('eta',f&&f.to&&f.minutes!==null?IFE.localTime(f.to,Date.now()+f.minutes*6e4):none);cell('left',f&&f.minutes!==null?span(f.minutes)+' to go':f&&f.phase==='arrived'?'Landed':f&&f.phase==='boarding'?'Boarding':'');minute='';clock();
+ for(const q of['i','svg'])$('top').querySelector('.track '+q).style[q==='i'?'width':'left']=pc+'%';
+}
+function clock(){const m=me?Math.floor(Date.now()/6e4)+'':'x';if(m===minute)return;minute=m;cell('local',me?IFE.localTime(me):'–');}
 let ticketKey='';
 function ticket(){
  if(!me||!me.from||!me.to)return;const pilot=IFE.state.captain||'Abel Jets',k=[me.callsign,me.fromCode,me.toCode,pilot,me.type].join();if(k===ticketKey)return;ticketKey=k;
@@ -177,15 +193,16 @@ function show(k){
 function tick(){
  const s=IFE.state,list=IFE.SCREENS.map(x=>x[0]).filter(k=>s.screens[k]&&ready[k]()),want=s.spot&&mates.some(m=>m.id===s.spot)?'crew':s.pin&&ready[s.pin]&&ready[s.pin]()?s.pin:'';
  if(want){if(on!==want||want==='crew'&&s.spot&&s.spot!==spotted)show(want);}
+ else if(!starting&&!IFE.SCREENS.some(x=>s.screens[x[0]])){if(on!=='none')show('none');}
  else if(!list.length||starting){if(on!=='wait'||!starting)show('wait');}
  else if(!list.includes(on))show(list[0]);
  else if(Date.now()-since>s.seconds*1000){if(list.length>1)show(list[(list.indexOf(on)+1)%list.length]);else{since=Date.now();}}
  if(on==='map'){const b=(Date.now()-since)/1000%(s.seconds)>s.seconds/2;if(b!==half){half=b;$('mapB').classList.toggle('on',b);if(b)flyIn('mapB');}}
- spotted=s.spot;
+ spotted=s.spot;clock();
  const a=s.away,e=$('away');e.hidden=!a;if(a){const t=Math.ceil((a.until-Date.now())/1000);e.textContent=t>0?'Captain back in '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'Captain is on the way back';}
  const m=s.message||(me&&me.toDescent!==null&&me.toDescent<5&&me.left>120?'We will begin our descent in about '+Math.max(1,Math.round(me.toDescent))+' min':'');$('message').hidden=!m;$('message').textContent=m;document.documentElement.classList.toggle('away',!!a);document.documentElement.classList.toggle('told',!$('message').hidden);
 }
-function words(){mates=IFE.state.team.filter(m=>m.name).map(m=>({...m,f:IFE.find(pilots,m.callsign)}));head();look();info();outside();if(me)dest();ticket();crew();watch();}
+function words(){mates=IFE.state.team.filter(m=>m.name).map(m=>({...m,f:IFE.find(pilots,m.callsign)}));head();look();info();outside();if(me)dest();ticket();crew();topBar();watch();}
 
 /* ---------- moments: a short banner when something happens ---------- */
 const queue=[],told=new Set(),before=new Map();let playing=false,manual=Date.now()-15000;

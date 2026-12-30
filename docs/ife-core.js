@@ -3,10 +3,10 @@
 (()=>{'use strict';
 const KEY='ajIfe',FEED='https://data.vatsim.net/v3/vatsim-data.json',RAD=Math.PI/180;
 const SCREENS=[['map','Moving map'],['info','Flight info'],['ticket','Ticket'],['dest','Destination'],['window','Out of the window'],['crew','Flying with us']];
-const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:true,moments:true,moment:null};
+const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:'top',panel:true,moments:true,moment:null};
 
 /* ---------- settings: localStorage + BroadcastChannel (an OBS dock and an OBS source share both), newest wins ---------- */
-const clean=s=>({...DEFAULTS,...s,screens:{...DEFAULTS.screens,...(s&&s.screens)},team:Array.isArray(s&&s.team)?s.team.slice(0,24):[]});
+const clean=s=>({...DEFAULTS,...s,screens:{...DEFAULTS.screens,...(s&&s.screens)},bar:s&&typeof s.bar==='string'?s.bar:s&&s.bar===false?'off':'top',team:Array.isArray(s&&s.team)?s.team.slice(0,24):[]});
 const encode=s=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const decode=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 let state=clean({}),listeners=[];

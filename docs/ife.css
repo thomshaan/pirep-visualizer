@@ -91,8 +91,21 @@ footer>div:last-child{text-align:right}
 /* the old screen stays until the new one has wiped over it; small panels differ in height, so there it fades */
 .screen{transition:opacity 0s .95s,visibility 0s .95s,translate .6s cubic-bezier(.3,0,.2,1)}.screen.on{transition:translate .6s cubic-bezier(.3,0,.2,1)}
 .overlay .screen:not(.on){transition:opacity .3s,visibility .3s,translate .6s}.off,.off body{background:transparent}.off #stage{opacity:0;transition:opacity .15s .55s}.off.overlay :is(footer,header,.screen){translate:0 170px}
-/* without the flight bar the panel sits at the bottom */
-.overlay.nobar footer{display:none}.overlay.nobar .screen{bottom:28px}.overlay.nobar header{bottom:28px}.overlay.nobar.away .screen,.overlay.nobar.told .screen{bottom:110px}
+/* where the flight information sits: a bar on top, a bar at the bottom, or nowhere */
+.overlay:not(.bar-bottom) footer{display:none}
+.overlay:not(.bar-bottom) :is(.screen,header){bottom:56px}.overlay:not(.bar-bottom):is(.away,.told) .screen{bottom:138px}
+.overlay.nopanel .screen:not(#s-crew:has(.solo)){display:none}
+
+#top{display:none;position:absolute;left:36px;right:36px;top:28px;height:108px;padding:0 30px;border-radius:18px;background:#1c0815eb;z-index:4;align-items:center;gap:34px;transition:translate .7s cubic-bezier(.3,0,.2,1)}
+.overlay.bar-top #top{display:flex}.off #top{translate:0 -170px}
+#top img{height:66px;margin-right:-10px}
+#top .v{flex:none}#top .v b,#top .v small{display:block;white-space:nowrap}
+#top .v b{font-size:36px;line-height:42px;font-weight:800;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+#top .v small{max-width:190px;font-size:26px;line-height:32px;color:#efd5e2;overflow:hidden;text-overflow:ellipsis}
+#top .end{text-align:right}
+#top .track{flex:1;min-width:0;height:108px;margin:0 -4px}#top .track::before,#top .track i{top:70px}#top .track svg{top:48px}#top .track span{top:16px;font-size:28px;white-space:nowrap}
+
+.overlay #moment{top:168px!important}
 
 /* ---- motion: plays when something changes, then everything rests ---- */
 :root{--ease:cubic-bezier(.16,.84,.24,1);--brand:linear-gradient(90deg,#811f5e,#c1236b,#e23661,#f36e4d,#ff7e00)}

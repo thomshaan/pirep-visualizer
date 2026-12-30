@@ -6,7 +6,7 @@
 <title>Abel Jets in-flight entertainment</title>
 <link rel="icon" href="./occ-favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="./ife.css?v=3">
+<link rel="stylesheet" href="./ife.css?v=4">
 </head>
 <body>
 <div id="stage">
@@ -19,12 +19,21 @@
   <section class="screen" id="s-wait"><div id="wait"></div></section>
   <header><img src="./assets/recap/lion.svg" alt=""><span id="head"></span><strong id="message" hidden></strong><em id="away" hidden></em></header>
   <footer id="journey" hidden></footer>
+  <div id="top">
+    <img src="./assets/recap/lion.svg" alt="">
+    <div class="v"><b data-c="callsign">–</b><small data-c="type"></small></div>
+    <div class="v"><b data-c="local">–</b><small>Local time</small></div>
+    <div class="v end"><b data-c="from">–</b><small data-c="fromCity">Departure</small></div>
+    <div class="track"><span data-c="left"></span><i></i><svg viewBox="0 0 64 64"><path transform="rotate(90 32 32)" d="M32 2l4 9v14l23 15v6L36 39l-1 12 7 6v4l-10-3-10 3v-4l7-6-1-12L5 46v-6l23-15V11z"/></svg></div>
+    <div class="v"><b data-c="to">–</b><small data-c="toCity">Arrival</small></div>
+    <div class="v"><b data-c="eta">–</b><small>ETA</small></div><div class="v"><b data-c="alt">–</b><small>Altitude</small></div><div class="v"><b data-c="gs">–</b><small>Ground speed</small></div><div class="v"><b data-c="hdg">–</b><small>Heading</small></div>
+  </div>
   <div id="moment" aria-live="polite"><i></i><i></i><i></i><p><img src="./assets/recap/lion.svg" alt=""><span><b></b><small></small></span></p></div>
 </div>
 <script src="./vendor/tz-lookup.js?v=1"></script>
 <script src="./ticket.js?v=2"></script>
-<script src="./ife-core.js?v=3"></script>
+<script src="./ife-core.js?v=4"></script>
 <script src="./ife-link.js?v=1"></script>
-<script src="./ife.js?v=3"></script>
+<script src="./ife.js?v=4"></script>
 </body>
 </html>
