@@ -31,6 +31,7 @@ function draw(){
  const s=S();for(const k of['callsign','captain','message'])if(document.activeElement!==$(k))$(k).value=s[k];$('seconds').value=s.seconds;
  $('mins').innerHTML=s.away?'<button class="go" data-back>I\'m back</button><button data-more>5 more minutes</button>':[5,10,15,20,30].map(m=>'<button data-min="'+m+'">'+m+' min</button>').join('');
  $('chime').textContent=s.chime?'Chime is on':'Chime is off';$('chime').setAttribute('aria-pressed',s.chime);$('everyone').setAttribute('aria-pressed',s.pin==='crew'&&!s.spot);$('everyone').hidden=!mates().length;
+ document.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed',s.look===b.dataset.look));document.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',s.side===b.dataset.side));
  $('screens').innerHTML=IFE.SCREENS.map(([k,n])=>'<div class="scr"><input type="checkbox" id="c-'+k+'" data-screen="'+k+'"'+(s.screens[k]?' checked':'')+'><label for="c-'+k+'">'+n+'</label><button data-pin="'+k+'" aria-pressed="'+(s.pin===k&&!s.spot)+'">'+(s.pin===k?'Staying on':'Stay on')+'</button></div>').join('');
  if(!$('team').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')$('team').innerHTML=mates().map(m=>'<div class="mate" data-id="'+m.id+'"><div class="two"><input data-f="name" aria-label="Name" placeholder="Name" value="'+esc(m.name)+'"><input data-f="callsign" aria-label="Callsign" placeholder="Callsign (optional)" autocapitalize="characters" value="'+esc(m.callsign)+'"></div><input data-f="note" aria-label="Something to say about them" placeholder="Something to say about them (optional)" maxlength="90" value="'+esc(m.note)+'"><div class="row"><button data-spot aria-pressed="'+(s.spot===m.id)+'">'+(s.spot===m.id?'On screen now':'Show on screen')+'</button><button data-del>Remove</button></div></div>').join('')||'<p>Add the people flying with you. With a callsign, the screen also shows where they are.</p>';
  online();status();stayAwake();
@@ -42,7 +43,9 @@ function online(){
 const id=()=>Math.random().toString(36).slice(2,9);
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=S(),row=b.closest('.mate');
- if(d.min){const n=Date.now();IFE.set({away:{start:n,until:n+d.min*6e4}});}
+ if(d.look)IFE.set({look:d.look});
+ else if(d.side)IFE.set({side:d.side});
+ else if(d.min){const n=Date.now();IFE.set({away:{start:n,until:n+d.min*6e4}});}
  else if('back' in d)IFE.set({away:null});
  else if('more' in d)IFE.set({away:{...s.away,until:Math.min(s.away.start+18e5,Math.max(Date.now(),s.away.until)+3e5)}});
  else if(d.pin)IFE.set({pin:s.pin===d.pin&&!s.spot?'':d.pin,spot:''});

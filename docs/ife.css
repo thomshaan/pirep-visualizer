@@ -34,7 +34,7 @@ footer>div:last-child{text-align:right}
 #dest{display:flex;flex-direction:column;justify-content:center;max-width:900px}
 #dest h1,#wait h1{font-size:104px;line-height:1.02;font-weight:800;letter-spacing:-.04em}#dest h2{font-size:42px;color:#ffc77f}
 #dest p{margin-top:22px;font-size:32px;line-height:1.45}
-.facts{display:flex;gap:54px;margin-top:30px}.facts small{display:block;font-size:28px;color:#efd5e2}.facts b{font-size:46px;font-weight:800;line-height:1.2}
+.facts{display:flex;gap:54px;margin-top:30px}.facts small{display:block;font-size:28px;color:#efd5e2}.facts b{display:block;font-size:46px;font-weight:800;line-height:1.2;white-space:nowrap}
 .credit{position:absolute;right:48px;bottom:204px;font-size:26px;text-shadow:0 1px 5px #000}
 
 .cabin{position:absolute;left:48px;right:48px;top:140px;height:470px;display:grid;grid-template-columns:repeat(3,1fr);gap:0 96px;padding:0 96px}
@@ -57,3 +57,31 @@ footer>div:last-child{text-align:right}
 .solo{height:100%;display:flex;flex-direction:column;justify-content:center}
 #crew .solo h1{font-size:170px;line-height:1.02;letter-spacing:-.045em}.solo>p{margin-top:18px;font-size:46px;max-width:1500px}.solo .facts{margin-top:44px;gap:80px}.solo .facts b{font-size:62px}
 #wait{display:flex;flex-direction:column;justify-content:center;bottom:100px}#wait p{margin-top:20px;font-size:42px;max-width:1300px}
+
+/* ---- overlay: see-through, with a flight bar and one rotating panel over the cockpit ---- */
+.overlay,.overlay body,.overlay #stage{background:transparent}
+.overlay header{left:36px;right:36px;top:auto;bottom:140px;height:auto;gap:12px;padding:0;background:none;justify-content:flex-end;z-index:3}
+.overlay :is(header img,header b,#head){display:none!important}
+.overlay header em{margin:0;padding:12px 24px;border-radius:14px;background:#1c0815f0;font-size:30px}
+.overlay #message{order:-1;margin:0;padding:12px 24px;border-radius:14px;font-size:28px;flex:0 1 auto;min-width:0}.overlay header em{flex:none}
+.overlay footer{left:36px;right:36px;bottom:28px;height:96px;grid-template-columns:auto 1fr auto;gap:36px;padding:0 30px;border-radius:18px;background:#1c0815eb}
+.overlay footer b{display:inline;font-size:38px}.overlay footer small{display:inline;margin-left:14px;font-size:27px}
+.overlay .track{height:96px}.overlay .track::before,.overlay .track i{top:64px;height:8px}.overlay .track svg{top:42px;width:52px;height:52px;margin-left:-26px}.overlay .track span{top:4px;font-size:28px}
+.overlay .screen{inset:auto 36px 140px auto;width:660px;border-radius:18px;background:#1c0815eb;overflow:hidden}
+.overlay.away .screen,.overlay.told .screen{bottom:222px}
+.overlay.left .screen{right:auto;left:36px}.overlay.left header{justify-content:flex-start}
+.overlay #s-map{height:430px}
+.overlay .over{left:0;right:0;top:auto;bottom:0;max-width:none;height:64px;display:flex;align-items:center;gap:12px;padding:0 24px;border-radius:0;background:#1c0815f2;white-space:nowrap}.overlay .over small{font-size:26px}.overlay .over b{font-size:30px;overflow:hidden;text-overflow:ellipsis}
+.overlay :is(#info,#dest,#outside,#crew,#wait){position:static;padding:24px 28px}
+.overlay #info{display:block}.overlay .big small{font-size:27px}.overlay .big b{font-size:76px}.overlay .big p{font-size:28px}
+.overlay .nums{gap:8px 28px;margin-top:16px}.overlay .nums div{padding-bottom:6px}.overlay .nums small{font-size:26px}.overlay .nums b{font-size:36px}.overlay .profile{display:none}
+.overlay #s-ticket{width:900px;background:none}.overlay #ticket{position:static;display:block;width:900px;border-radius:16px;box-shadow:none}
+.overlay #s-dest{height:400px}.overlay #s-dest .photo{inset:0}.overlay #s-dest .photo::after{background:linear-gradient(0deg,#1c0815f7 8%,#1c0815b8 52%,#1c081540)}
+.overlay #dest{position:absolute;inset:0;justify-content:flex-end;padding-bottom:20px}.overlay #dest h1{font-size:68px}.overlay #dest h2{font-size:28px}.overlay #dest h2:first-child,.overlay #dest p{display:none}
+.overlay .facts{gap:36px;margin-top:12px}.overlay .facts small{font-size:26px}.overlay .facts b{font-size:32px}
+.overlay .credit{right:24px;left:24px;top:14px;bottom:auto;font-size:20px;text-align:right}
+.overlay #s-window{display:grid;grid-template-columns:200px 1fr;align-items:center;padding:24px 0 24px 26px}.overlay .cabin{position:static;display:block;height:256px;padding:0}.overlay .pane{height:256px;border-width:15px;border-radius:86px/98px;box-shadow:inset 0 0 24px #0006}.overlay .pane::before{border-radius:71px/83px}.overlay .pane:nth-child(n+2){display:none}
+.overlay #outside{display:block;padding:0 26px}.overlay #outside small{font-size:26px}.overlay #outside b,.overlay #outside div+div b{font-size:40px}.overlay #outside p{font-size:26px;line-height:1.3}.overlay #outside div+div{margin-top:12px}
+.overlay #crew h1{font-size:38px}.overlay .mates{display:block;margin-top:10px}.overlay .mate{padding:9px 0}.overlay .mate b{font-size:34px}.overlay .mate em{font-size:27px}.overlay .mate p{font-size:26px}
+.overlay #s-crew:has(.solo){width:max-content;min-width:660px;max-width:1500px}.overlay .solo{height:auto}.overlay #crew .solo h1{font-size:92px}.overlay .solo>p{margin-top:6px;font-size:33px}.overlay .solo .facts{margin-top:14px;gap:44px}.overlay .solo .facts b{font-size:36px}
+.overlay #wait h1{font-size:46px}.overlay #wait p{margin-top:6px;font-size:28px}

@@ -54,6 +54,10 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 <div class="row"><button class="go" id="add">Add a person</button><button id="everyone">Show everyone</button></div>
 <div id="online"></div>
 
+<h2>Look</h2>
+<div class="row"><button data-look="full">Full screen</button><button data-look="overlay">Overlay on the cockpit</button></div>
+<div class="row" id="sides"><button data-side="left">Panel on the left</button><button data-side="right">Panel on the right</button></div>
+
 <h2>Screens</h2>
 <div id="screens"></div>
 <label>Seconds per screen<select id="seconds"><option>15</option><option>20</option><option>25</option><option>30</option><option>45</option><option>60</option></select></label>
@@ -61,8 +65,9 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 
 <h2>Put it in OBS</h2>
 <ol>
- <li>Add a <b>Browser</b> source, 1920 by 1080, with this address:<br><code id="plain"></code></li>
+ <li>Add a <b>Browser</b> source, 1920 by 1080, with this address:<br><code id="plain"></code><br>Put it above your simulator in the source list. The overlay is see-through.</li>
  <li>Untick "Shutdown source when not visible" and "Refresh browser when scene becomes active".</li>
+ <li>Want both? Add a second source with <code>?look=overlay</code> after the address, and give the first one <code>?look=full</code>. Then switch scenes when you leave.</li>
  <li>In Docks, Custom Browser Docks, add this page:<br><code id="dock"></code></li>
 </ol>
 <div class="row"><button id="open">Open the screen</button><button id="copy">Copy a link with these settings</button></div>

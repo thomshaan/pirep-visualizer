@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const KEY='ajIfe',FEED='https://data.vatsim.net/v3/vatsim-data.json',RAD=Math.PI/180;
 const SCREENS=[['map','Moving map'],['info','Flight info'],['ticket','Ticket'],['dest','Destination'],['window','Out of the window'],['crew','Flying with us']];
-const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:''};
+const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'full',side:'right'};
 
 /* ---------- settings: localStorage + BroadcastChannel (an OBS dock and an OBS source share both), newest wins ---------- */
 const clean=s=>({...DEFAULTS,...s,screens:{...DEFAULTS.screens,...(s&&s.screens)},team:Array.isArray(s&&s.team)?s.team.slice(0,24):[]});

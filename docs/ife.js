@@ -1,9 +1,18 @@
 /* In-flight entertainment: the picture that goes into OBS. Settings come from ife-control.html. */
 (()=>{'use strict';
-const $=id=>document.getElementById(id),{esc,vec,dot,norm,angle,along,km,span,level}=IFE,RAD=Math.PI/180,W=1920,H=1080,TOP=104,LOW=188;
-const FONT='"Eina 01","Eina","Plus Jakarta Sans",sans-serif',CX=W/2,CY=TOP+(H-TOP-LOW)/2;
+const $=id=>document.getElementById(id),{esc,vec,dot,norm,angle,along,km,span,level}=IFE,RAD=Math.PI/180;
+const FONT='"Eina 01","Eina","Plus Jakarta Sans",sans-serif',forced=new URLSearchParams(location.search).get('look');
+// ?look=overlay or ?look=full fixes the look of one source; otherwise the control panel decides.
+const overlay=()=>(forced||IFE.state.look)==='overlay';
+let W=1920,H=1080,TOP=104,LOW=188,CX=W/2,CY=TOP+(H-TOP-LOW)/2,Z=1;   // size of the map picture and its lettering
+function dress(){
+ const o=overlay();document.documentElement.classList.toggle('overlay',o);document.documentElement.classList.toggle('left',IFE.state.side==='left');
+ if((W===1920)===!o)return false;
+ [W,H,TOP,LOW,Z]=o?[660,430,0,64,.8]:[1920,1080,104,188,1];CX=W/2;CY=TOP+(H-TOP-LOW)/2;for(const c of['mapA','mapB']){$(c).width=W;$(c).height=H;}return true;
+}
+dress();
 let me=null,mates=[],pilots=[],reached=false,world=null,place=null,next=null;
-const fit=()=>{const k=Math.min(innerWidth/W,innerHeight/H);$('stage').style.transform='scale('+k+') translate(-50%,-50%)';};fit();addEventListener('resize',fit);
+const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+k+') translate(-50%,-50%)';};fit();addEventListener('resize',fit);
 
 /* ---------- world: outlines, names of what is below ---------- */
 function open(r){const lat=[],lon=[];let x=r[0],y=r[1];lon.push(x/50);lat.push(y/50);for(let i=2;i<r.length;i+=2){x+=r[i];y+=r[i+1];lon.push(x/50);lat.push(y/50);}
@@ -44,21 +53,22 @@ function drawMap(cv,centre,R){
  g.lineJoin=g.lineCap='round';g.strokeStyle='#ffffffa6';g.lineWidth=1.6;g.beginPath();
  world.countries.forEach(c=>c.rings.forEach(r=>{let pen=false;for(const v of r.v){if(dot(v,C)<.02){pen=false;continue;}const x=CX+dot(v,E)*R,y=CY-dot(v,N)*R;if(x<-90||x>W+90||y<-90||y>H+90){pen=false;continue;}pen?g.lineTo(x,y):g.moveTo(x,y);pen=true;}}));g.stroke();
  const line=(a,b,width,color,dash)=>{const n=90;g.strokeStyle=color;g.lineWidth=width;g.setLineDash(dash||[]);g.beginPath();let pen=false;for(let i=0;i<=n;i++){const p=pt(along(a,b,i/n));if(p[2]<0){pen=false;continue;}pen?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]);pen=true;}g.stroke();g.setLineDash([]);};
- const boxes=[[0,0,W,TOP+8],[0,H-LOW-8,W,LOW+8],[40,130,800,190]],free=(x,y,w,h)=>x>10&&x+w<W-10&&!boxes.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]);
- function label(txt,p,size,opt={}){g.font=(opt.weight||700)+' '+size+'px '+FONT;const w=g.measureText(txt).width+(opt.fill?28:8),h=size*1.45;for(const[dx,dy]of[[20,-h/2],[-w-20,-h/2],[-w/2,-h-20],[-w/2,20],[34,-h-26],[34,26],...(opt.far?[[-w-34,-h-26],[-w-34,26],[-w/2,-h-74],[-w/2,74],[70,-h-70],[-w-70,70]]:[])]){const x=p[0]+dx,y=p[1]+dy;if(free(x,y,w,h)){boxes.push([x-4,y-2,w+8,h+4]);if(opt.fill){g.fillStyle=opt.fill;g.beginPath();g.roundRect(x,y,w,h,8);g.fill();}g.textBaseline='middle';g.fillStyle=opt.color||'#fff';if(!opt.fill){g.strokeStyle='#14050fcc';g.lineWidth=6;g.strokeText(txt,x+4,y+h/2+1);}g.fillText(txt,x+(opt.fill?14:4),y+h/2+1);return true;}}return false;}
- const plane=(f,size,color)=>{const p=pt(f);if(p[2]<.03)return null;const q=pt(along(f,{lat:Math.max(-89,Math.min(89,f.lat+Math.cos(f.heading*RAD))),lon:f.lon+Math.sin(f.heading*RAD)/Math.max(.05,Math.cos(f.lat*RAD))},.5));g.save();g.translate(p[0],p[1]);g.rotate(Math.atan2(q[1]-p[1],q[0]-p[0])+Math.PI/2);g.scale(size/64,size/64);g.beginPath();[[0,-30],[4,-21],[4,-7],[27,8],[27,14],[4,7],[3,19],[10,25],[10,29],[0,26],[-10,29],[-10,25],[-3,19],[-4,7],[-27,14],[-27,8],[-4,-7],[-4,-21]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.lineWidth=7;g.strokeStyle='#2a0a1f';g.stroke();g.fillStyle=color;g.fill();g.restore();boxes.push([p[0]-size/2,p[1]-size/2,size,size]);return p;};
- if(me.from){line(me.from,me,13,'#2a0a1fb0');line(me.from,me,7,'#ff8a1f');}if(me.to){line(me,me.to,12,'#2a0a1f90');line(me,me.to,6,'#ffffff',[4,18]);}
- [me.from,me.to].forEach(a=>{if(!a)return;const p=pt(a);if(p[2]<.03)return;g.beginPath();g.arc(p[0],p[1],11,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=6;g.strokeStyle='#c1236b';g.stroke();label(a.city,p,34,{fill:'#fff',color:'#2a0a1f',weight:800});});
+ const boxes=[[0,0,W,TOP+8],[0,H-LOW-8,W,LOW+8],...(TOP?[[40,130,800,190]]:[])],free=(x,y,w,h)=>x>10&&x+w<W-10&&!boxes.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1]);
+ function label(txt,p,size,opt={}){size*=Z;g.font=(opt.weight||700)+' '+size+'px '+FONT;const w=g.measureText(txt).width+(opt.fill?28:8),h=size*1.45;for(const[dx,dy]of[[20,-h/2],[-w-20,-h/2],[-w/2,-h-20],[-w/2,20],[34,-h-26],[34,26],...(opt.far?[[-w-34,-h-26],[-w-34,26],[-w/2,-h-74],[-w/2,74],[70,-h-70],[-w-70,70]]:[])]){const x=p[0]+dx,y=p[1]+dy;if(free(x,y,w,h)){boxes.push([x-4,y-2,w+8,h+4]);if(opt.fill){g.fillStyle=opt.fill;g.beginPath();g.roundRect(x,y,w,h,8);g.fill();}g.textBaseline='middle';g.fillStyle=opt.color||'#fff';if(!opt.fill){g.strokeStyle='#14050fcc';g.lineWidth=6;g.strokeText(txt,x+4,y+h/2+1);}g.fillText(txt,x+(opt.fill?14:4),y+h/2+1);return true;}}return false;}
+ const plane=(f,size,color)=>{size*=TOP?1:.72;const p=pt(f);if(p[2]<.03)return null;const q=pt(along(f,{lat:Math.max(-89,Math.min(89,f.lat+Math.cos(f.heading*RAD))),lon:f.lon+Math.sin(f.heading*RAD)/Math.max(.05,Math.cos(f.lat*RAD))},.5));g.save();g.translate(p[0],p[1]);g.rotate(Math.atan2(q[1]-p[1],q[0]-p[0])+Math.PI/2);g.scale(size/64,size/64);g.beginPath();[[0,-30],[4,-21],[4,-7],[27,8],[27,14],[4,7],[3,19],[10,25],[10,29],[0,26],[-10,29],[-10,25],[-3,19],[-4,7],[-27,14],[-27,8],[-4,-7],[-4,-21]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.lineWidth=7;g.strokeStyle='#2a0a1f';g.stroke();g.fillStyle=color;g.fill();g.restore();boxes.push([p[0]-size/2,p[1]-size/2,size,size]);return p;};
+ if(me.from){line(me.from,me,13*Z,'#2a0a1fb0');line(me.from,me,7*Z,'#ff8a1f');}if(me.to){line(me,me.to,12,'#2a0a1f90');line(me,me.to,6,'#ffffff',[4,18]);}
+ const crew=mates.filter(m=>m.f&&m.f.callsign!==me.callsign).map(m=>[m,plane(m.f,64,'#8ff0cf')]).filter(x=>x[1]);
+ [me.from,me.to].forEach(a=>{if(!a)return;const p=pt(a);if(p[2]<.03)return;g.beginPath();g.arc(p[0],p[1],11*Z,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=6;g.strokeStyle='#c1236b';g.stroke();label(a.city,p,34,{fill:'#fff',color:'#2a0a1f',weight:800});});
  const mine=plane(me,92,'#ffc02e');
- const crew=mates.filter(m=>m.f&&m.f.callsign!==me.callsign).map(m=>[m,plane(m.f,64,'#8ff0cf')]).filter(x=>x[1]);crew.forEach(([m,p])=>label(m.name,p,32,{fill:'#0d4a3a',weight:800,far:true}));
- let n=0;for(const c of world.cities){if(n>=16||c[3]<(R>1500?150:900))break;const p=pt({lat:c[1],lon:c[2]});if(p[2]<.12||p[0]<30||p[0]>W-30||p[1]<TOP||p[1]>H-LOW)continue;if(c[0]===(me.to&&me.to.city)||c[0]===(me.from&&me.from.city))continue;if(label(c[0],p,27,{weight:600})){g.beginPath();g.arc(p[0],p[1],5,0,7);g.fillStyle='#fff';g.fill();n++;}}
+ crew.forEach(([m,p])=>label(m.name,p,32,{fill:'#0d4a3a',weight:800,far:true}));
+ let n=0;for(const c of world.cities){if(n>=(TOP?16:7)||c[3]<(R>800?150:900))break;const p=pt({lat:c[1],lon:c[2]});if(p[2]<.12||p[0]<20||p[0]>W-20||p[1]<TOP||p[1]>H-LOW)continue;if(c[0]===(me.to&&me.to.city)||c[0]===(me.from&&me.from.city))continue;if(label(c[0],p,27,{weight:600})){g.beginPath();g.arc(p[0],p[1],5,0,7);g.fillStyle='#fff';g.fill();n++;}}
 }
 function drawMaps(){
  if(!world||!me)return;
  const pts=[me.from,me,me.to].filter(Boolean).map(p=>vec(p.lat,p.lon));let c=norm(pts.reduce((a,b)=>a.map((x,i)=>x+b[i]),[0,0,0]));if(me.from&&me.to){const m=along(me.from,me.to,.5);c=vec(m.lat,m.lon);}
  const far=Math.max(.06,...pts.map(p=>angle(p,c))),mid=IFE.geo(c);
- drawMap($('mapA'),{lat:mid[0],lon:mid[1]},far>1.35?380:Math.min(3400,Math.max(385,355/Math.sin(far))));
- const ahead=me.to&&me.left>300?along(me,me.to,Math.min(.45,420/me.left)):me;drawMap($('mapB'),ahead,2300);
+ drawMap($('mapA'),{lat:mid[0],lon:mid[1]},(q=>far>1.35?q*1.06:Math.min(q*9,Math.max(q*1.08,q/Math.sin(far))))((H-TOP-LOW)*.45));
+ const ahead=me.to&&me.left>300?along(me,me.to,Math.min(.45,420/me.left)):me;drawMap($('mapB'),ahead,TOP?2300:900);
 }
 
 /* ---------- words on the screens ---------- */
@@ -133,7 +143,7 @@ function crew(){
  if(s){const f=s.f,x=f?[['Flight',f.callsign],['Aircraft',AJ.typeName(f.type)||'Not filed'],...(f.ground?[]:[['Altitude',level(f)],['Speed',Math.round(f.speed*1.852)+' km/h']])]:s.callsign?[['Flight',s.callsign]]:[];
   $('crew').innerHTML='<div class="solo"><h1>'+esc(s.name)+'</h1>'+(s.note?'<p>'+esc(s.note)+'</p>':'')+(f?'<p>'+esc(trip(f))+'. '+esc(doing(f))+'.</p>':'')+'<div class="facts">'+x.map(y=>'<div><small>'+y[0]+'</small><b>'+esc(y[1])+'</b></div>').join('')+'</div></div>';return;}
  const order={landing:0,descent:0,cruise:0,climb:0,arrived:-1,boarding:1},l=[...mates].sort((a,b)=>(a.f?order[a.f.phase]:2)-(b.f?order[b.f.phase]:2)||(a.f?.minutes??0)-(b.f?.minutes??0));
- $('crew').innerHTML='<h1>'+(me&&me.to&&l.filter(m=>m.f&&m.f.toCode===me.toCode).length>1?'Flying to '+esc(me.to.city)+' together':'Flying with us today')+'</h1><div class="mates'+(l.length<5?' few':'')+'">'+l.slice(0,8).map(m=>'<div class="mate"><div><b>'+esc(m.name)+'</b><em>'+esc(doing(m.f))+'</em></div><p>'+esc([m.f?m.f.callsign:m.callsign,m.f&&m.f.type?AJ.typeName(m.f.type):'',m.f&&(!me||m.f.toCode!==me.toCode||m.f.fromCode!==me.fromCode)?trip(m.f):'',m.note].filter(Boolean).join(', '))+'</p></div>').join('')+'</div>';
+ $('crew').innerHTML='<h1>'+(me&&me.to&&l.filter(m=>m.f&&m.f.toCode===me.toCode).length>1?'Flying to '+esc(me.to.city)+' together':'Flying with us today')+'</h1><div class="mates'+(l.length<5?' few':'')+'">'+l.slice(0,8).map(m=>'<div class="mate"><div><b>'+esc(m.name)+'</b><em>'+esc(doing(m.f))+'</em></div><p>'+esc([m.f?m.f.callsign:m.callsign,m.f&&m.f.type&&!overlay()?AJ.typeName(m.f.type):'',m.f&&(!me||m.f.toCode!==me.toCode||m.f.fromCode!==me.fromCode)?(overlay()?m.f.fromCode+' to '+m.f.toCode:trip(m.f)):'',m.note].filter(Boolean).join(', '))+'</p></div>').join('')+'</div>';
 }
 
 /* ---------- which screen is on ---------- */
@@ -151,7 +161,7 @@ function tick(){
  else if(Date.now()-since>s.seconds*1000){if(list.length>1)show(list[(list.indexOf(on)+1)%list.length]);else{since=Date.now();}}
  if(on==='map'){const b=(Date.now()-since)/1000%(s.seconds)>s.seconds/2;if(b!==half){half=b;$('mapB').classList.toggle('on',b);}}
  const a=s.away,e=$('away');e.hidden=!a;if(a){const t=Math.ceil((a.until-Date.now())/1000);e.textContent=t>0?'Captain back in '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'Captain is on the way back';}
- const m=s.message||(me&&me.toDescent!==null&&me.toDescent<5&&me.left>120?'We will begin our descent in about '+Math.max(1,Math.round(me.toDescent))+' min':'');$('message').hidden=!m||on==='wait';$('message').textContent=m;
+ const m=s.message||(me&&me.toDescent!==null&&me.toDescent<5&&me.left>120?'We will begin our descent in about '+Math.max(1,Math.round(me.toDescent))+' min':'');$('message').hidden=!m||on==='wait';$('message').textContent=m;document.documentElement.classList.toggle('away',!!a);document.documentElement.classList.toggle('told',!$('message').hidden);
 }
 function words(){mates=IFE.state.team.filter(m=>m.name).map(m=>({...m,f:IFE.find(pilots,m.callsign)}));head();look();info();outside();if(me)dest();ticket();crew();}
 let drawn=0,busy=false;
@@ -163,7 +173,7 @@ async function refresh(){
  if(world&&me&&on!=='map'||Date.now()-drawn>45e3){drawn=Date.now();try{drawMaps();}catch(e){console.warn('[IFE] map',e);}}
 }
 let last='';
-IFE.on(s=>{const k=JSON.stringify([s.callsign,s.team,s.captain]);if(k!==last){last=k;drawn=0;if(s.callsign!==(me&&me.callsign))me=null;refresh();}else crew();tick();});
+IFE.on(s=>{if(dress()&&world&&me)drawMaps();const k=JSON.stringify([s.callsign,s.team,s.captain]);if(k!==last){last=k;drawn=0;if(s.callsign!==(me&&me.callsign))me=null;refresh();}else crew();tick();});
 (async()=>{
  tick();await IFE.loadAirports().catch(e=>console.warn('[IFE]',e));last=JSON.stringify([IFE.state.callsign,IFE.state.team,IFE.state.captain]);await refresh();tick();
  await loadWorld().catch(e=>{console.warn('[IFE] world',e);world=null;});if(document.fonts)await document.fonts.ready;words();if(world&&me){drawn=Date.now();drawMaps();}starting=false;tick();
