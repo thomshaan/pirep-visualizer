@@ -42,6 +42,7 @@ function draw(){
  $('chime').textContent=s.chime?'Chime is on':'Chime is off';$('chime').setAttribute('aria-pressed',s.chime);$('everyone').setAttribute('aria-pressed',s.pin==='crew'&&!s.spot);$('everyone').hidden=!mates().length;
  document.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed',s.look===b.dataset.look));document.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',s.side===b.dataset.side));
  $('sides').hidden=s.look!=='overlay';$('bar').textContent=s.bar?'Flight bar is on':'Flight bar is off';$('bar').setAttribute('aria-pressed',s.bar);
+ $('moments').textContent=s.moments?'Automatic moments are on':'Automatic moments are off';$('moments').setAttribute('aria-pressed',s.moments);
  $('lookNote').textContent={off:'Nothing is on your stream. The chime still works.',overlay:'A small panel and flight bar over your own stream.',full:'Covers the whole picture, for when you are away.'}[s.look];
  $('screens').innerHTML=IFE.SCREENS.map(([k,n])=>'<div class="scr"><input type="checkbox" id="c-'+k+'" data-screen="'+k+'"'+(s.screens[k]?' checked':'')+'><label for="c-'+k+'">'+n+'</label><button data-pin="'+k+'" aria-pressed="'+(s.pin===k&&!s.spot)+'">'+(s.pin===k?'Staying on':'Stay on')+'</button></div>').join('');
  if(!$('team').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')$('team').innerHTML=mates().map(m=>'<div class="mate" data-id="'+m.id+'"><div class="two"><input data-f="name" aria-label="Name" placeholder="Name" value="'+esc(m.name)+'"><input data-f="callsign" aria-label="Callsign" placeholder="Callsign (optional)" autocapitalize="characters" value="'+esc(m.callsign)+'"></div><input data-f="note" aria-label="Something to say about them" placeholder="Something to say about them (optional)" maxlength="90" value="'+esc(m.note)+'"><div class="row"><button data-spot aria-pressed="'+(s.spot===m.id)+'">'+(s.spot===m.id?'On screen now':'Show on screen')+'</button><button data-del>Remove</button></div></div>').join('')||'<p>Add the people flying with you. With a callsign, the screen also shows where they are.</p>';
@@ -56,6 +57,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=S(),row=b.closest('.mate');
  if(d.look)IFE.set({look:d.look});
  else if(d.side)IFE.set({side:d.side});
+ else if(b.id==='moments')IFE.set({moments:!s.moments});
+ else if(b.id==='play')IFE.set({moment:{at:Date.now(),title:$('mTitle').value.trim()||'Hello from the flight deck',text:$('mText').value.trim()}});
  else if(b.id==='bar')IFE.set({bar:!s.bar});
  else if(d.min){const n=Date.now();IFE.set({away:{start:n,until:n+d.min*6e4}});}
  else if('back' in d)IFE.set({away:null});

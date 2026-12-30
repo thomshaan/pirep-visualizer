@@ -64,6 +64,11 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 <h2>Screens</h2>
 <div id="screens"></div>
 <label>Seconds per screen<select id="seconds"><option>15</option><option>20</option><option>25</option><option>30</option><option>45</option><option>60</option></select></label>
+<h2>Moments</h2>
+<p>A short animated banner when you take off, reach cruise, start down or land, and when someone from your team takes off or lands.</p>
+<div class="row"><button id="moments"></button></div>
+<div class="two"><label>Your own banner<input id="mTitle" maxlength="34" placeholder="Good morning!"></label><label>Second line<input id="mText" maxlength="60" placeholder="Optional"></label></div>
+<div class="row"><button class="go" id="play">Play it now</button></div>
 <label>Message on screen<input id="message" maxlength="110" placeholder="Leave empty for none"></label>
 
 <h2>Put it in OBS</h2>
@@ -79,8 +84,8 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 </main>
 <script src="./vendor/tz-lookup.js?v=1"></script>
 <script src="./ticket.js?v=2"></script>
-<script src="./ife-core.js?v=2"></script>
+<script src="./ife-core.js?v=3"></script>
 <script src="./ife-link.js?v=1"></script>
-<script src="./ife-control.js?v=2"></script>
+<script src="./ife-control.js?v=3"></script>
 </body>
 </html>

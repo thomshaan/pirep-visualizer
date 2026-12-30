@@ -2,7 +2,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#1c0815}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:linear-gradient(150deg,#1c0815,#4a1137 60%,#811f5e);color:#fff;font:600 30px/1.4 "Eina 01","Eina","Plus Jakarta Sans",sans-serif}
-.screen{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s}
+.screen{position:absolute;inset:0;opacity:0;visibility:hidden;background:linear-gradient(150deg,#1c0815,#4a1137 60%,#811f5e)}
 .screen.on{opacity:1;visibility:visible}
 header{position:absolute;left:0;right:0;top:0;height:104px;display:flex;align-items:center;gap:20px;padding:0 48px;background:linear-gradient(90deg,#811f5e,#c1236b 38%,#e23661 62%,#f36e4d 84%,#ff7e00)}
 header img{height:62px}header b{font-size:38px;font-weight:800;font-style:italic}
@@ -87,6 +87,41 @@ footer>div:last-child{text-align:right}
 .overlay #wait h1{font-size:46px}.overlay #wait p{margin-top:6px;font-size:28px}
 
 /* switched off: nothing on the stream, but still loaded and in step */
-#stage{transition:opacity .5s}.off,.off body{background:transparent}.off #stage{opacity:0}
+#stage :is(footer,header){z-index:3;transition:translate .6s cubic-bezier(.3,0,.2,1)}
+/* the old screen stays until the new one has wiped over it; small panels differ in height, so there it fades */
+.screen{transition:opacity 0s .95s,visibility 0s .95s,translate .6s cubic-bezier(.3,0,.2,1)}.screen.on{transition:translate .6s cubic-bezier(.3,0,.2,1)}
+.overlay .screen:not(.on){transition:opacity .3s,visibility .3s,translate .6s}.off,.off body{background:transparent}.off #stage{opacity:0;transition:opacity .15s .55s}.off.overlay :is(footer,header,.screen){translate:0 170px}
 /* without the flight bar the panel sits at the bottom */
 .overlay.nobar footer{display:none}.overlay.nobar .screen{bottom:28px}.overlay.nobar header{bottom:28px}.overlay.nobar.away .screen,.overlay.nobar.told .screen{bottom:110px}
+
+/* ---- motion: plays when something changes, then everything rests ---- */
+:root{--ease:cubic-bezier(.16,.84,.24,1);--brand:linear-gradient(90deg,#811f5e,#c1236b,#e23661,#f36e4d,#ff7e00)}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes edge{from{left:-22%}to{left:78%}}
+@keyframes gone{70%{opacity:1}100%{opacity:0}}
+@keyframes rise{from{opacity:0;translate:0 34px}}
+@keyframes grow{from{scale:1 0}}
+@keyframes push{from{scale:1.09}}
+@keyframes hang{0%{opacity:0;translate:0 60px;rotate:-2.5deg}60%{rotate:.7deg}}
+.screen.enter{animation:wipe .95s var(--ease) both;z-index:1}
+.screen.enter::after{content:"";position:absolute;top:0;bottom:0;width:22%;z-index:5;background:linear-gradient(90deg,transparent,#e23661cc 45%,#ff7e00 80%,#fff);animation:edge .95s var(--ease) both,gone 1s linear both;pointer-events:none}
+#s-ticket.enter{animation:none}#s-ticket.enter::after{display:none}#s-ticket.enter #ticket{animation:hang 1s var(--ease) both}
+.enter :is(.big,.nums>div,.over,#dest>*,.facts>div,#outside>div,#crew h1,.mate,.solo>*,#wait>*){animation:rise .8s var(--ease) both;animation-delay:calc(.22s + var(--i,0)*.09s)}
+.enter :is(.nums,.facts,.mates,#dest,#outside,.solo)>:nth-child(2){--i:1}.enter :is(.nums,.facts,.mates,#dest,#outside,.solo)>:nth-child(3){--i:2}.enter :is(.nums,.facts,.mates,#dest,#outside,.solo)>:nth-child(4){--i:3}.enter :is(.mates,#dest)>:nth-child(5){--i:4}.enter .mates>:nth-child(n+6){--i:5}
+.enter .profile{animation:wipe 1.7s .35s var(--ease) both}
+.enter .photo{animation:push 2.6s var(--ease) both}
+.enter .pane{animation:rise .9s var(--ease) both}.enter .pane:nth-child(2){animation-delay:.12s}.enter .pane:nth-child(3){animation-delay:.24s}
+.track i{transition:width 20s linear}.track svg{transition:left 20s linear}.first .track i{transition:width 2.4s var(--ease)}.first .track svg{transition:left 2.4s var(--ease)}
+#message:not([hidden]),header em:not([hidden]){animation:rise .6s var(--ease) both}
+
+/* moments */
+#moment{position:absolute;left:0;top:600px;height:230px;width:1500px;z-index:9;visibility:hidden;overflow:hidden}
+#moment i{position:absolute;left:0;top:0;bottom:0;width:100%;translate:-105% 0;clip-path:polygon(0 0,100% 0,calc(100% - 110px) 100%,0 100%)}
+#moment i:nth-child(1){background:#ff7e00}#moment i:nth-child(2){background:#e23661;width:98%}#moment i:nth-child(3){background:linear-gradient(90deg,#2a0a1f,#811f5e 75%,#c1236b);width:96%}
+#moment p{position:absolute;inset:0;display:flex;align-items:center;gap:34px;padding:0 170px 0 60px;opacity:0}
+#moment img{height:128px}#moment b,#moment small{display:block;white-space:nowrap}#moment b{font-size:76px;line-height:1.1;font-weight:800;letter-spacing:-.035em}#moment small{margin-top:4px;font-size:36px}
+#moment.play{visibility:visible}
+@keyframes in{0%{translate:-105% 0}11%,88%{translate:0 0}100%{translate:-105% 0}}
+@keyframes words{0%,9%{opacity:0;translate:-50px 0}17%,86%{opacity:1;translate:0 0}92%,100%{opacity:0;translate:-30px 0}}
+#moment.play i{animation:in 7s var(--ease) both}#moment.play i:nth-child(2){animation-delay:.09s}#moment.play i:nth-child(3){animation-delay:.18s}#moment.play p{animation:words 7s ease both}
+.overlay #moment{top:60px;scale:.72;transform-origin:0 0}
