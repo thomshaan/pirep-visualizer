@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const KEY='ajIfe',FEED='https://data.vatsim.net/v3/vatsim-data.json',RAD=Math.PI/180;
 const SCREENS=[['map','Moving map'],['info','Flight info'],['ticket','Ticket'],['dest','Destination'],['window','Out of the window'],['crew','Flying with us']];
-const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'full',side:'right'};
+const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:true};
 
 /* ---------- settings: localStorage + BroadcastChannel (an OBS dock and an OBS source share both), newest wins ---------- */
 const clean=s=>({...DEFAULTS,...s,screens:{...DEFAULTS.screens,...(s&&s.screens)},team:Array.isArray(s&&s.team)?s.team.slice(0,24):[]});
@@ -13,12 +13,13 @@ let state=clean({}),listeners=[];
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)state=clean(s);}catch(e){}
 try{const m=location.hash.match(/s=([\w-]+)/);if(m){const s=clean(decode(m[1]));if(s.at>state.at)state=s;}}catch(e){console.warn('[IFE] The settings in this link could not be read',e);}
 const wire='BroadcastChannel' in window?new BroadcastChannel(KEY):null;
-const tell=()=>listeners.forEach(f=>f(state));
-function take(s){if(s&&s.at>state.at){state=clean(s);tell();}}
+const tell=mine=>listeners.forEach(f=>f(state,mine)),save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}};
+function take(s){if(s&&s.at>state.at){state=clean(s);save();if(wire)wire.postMessage(state);tell(false);}}
 if(wire)wire.onmessage=e=>{if(e.data==='hello'){if(state.at)wire.postMessage(state);}else take(e.data);};
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue)try{take(JSON.parse(e.newValue));}catch(x){}});
 if(wire)wire.postMessage('hello');
-function set(change){state=clean({...state,...change,at:Math.max(Date.now(),state.at+1)});try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}if(wire)wire.postMessage(state);tell();}
+setInterval(()=>{try{const t=localStorage.getItem(KEY);if(t&&t!==JSON.stringify(state))take(JSON.parse(t));}catch(e){}},1500);   // in case a browser delivers neither
+function set(change){state=clean({...state,...change,at:Math.max(Date.now(),state.at+1)});save();if(wire)wire.postMessage(state);tell(true);}
 
 /* ---------- geography ---------- */
 const vec=(lat,lon)=>{const c=Math.cos(lat*RAD);return[c*Math.cos(lon*RAD),c*Math.sin(lon*RAD),Math.sin(lat*RAD)];};
@@ -61,5 +62,5 @@ const level=f=>f.alt>=18000?'FL'+String(Math.round(f.alt/100)).padStart(3,'0'):(
 let regions=null;try{regions=new Intl.DisplayNames(['en'],{type:'region'});}catch(e){}
 const country=c=>{try{return regions.of(c);}catch(e){return c;}};
 const localTime=(a,at=Date.now())=>{try{return new Date(at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tzlookup(a.lat,a.lon)});}catch(e){return'';}};
-window.IFE={SCREENS,get state(){return state;},set,on(f){listeners.push(f);},encode,vec,geo,dot,norm,angle,km,along,bearing,sun,loadAirports,airport,feed,find,flight,esc,span,level,country,localTime};
+window.IFE={SCREENS,get state(){return state;},set,take,on(f){listeners.push(f);},encode,vec,geo,dot,norm,angle,km,along,bearing,sun,loadAirports,airport,feed,find,flight,esc,span,level,country,localTime};
 })();

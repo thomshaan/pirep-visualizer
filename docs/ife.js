@@ -3,10 +3,10 @@
 const $=id=>document.getElementById(id),{esc,vec,dot,norm,angle,along,km,span,level}=IFE,RAD=Math.PI/180;
 const FONT='"Eina 01","Eina","Plus Jakarta Sans",sans-serif',forced=new URLSearchParams(location.search).get('look');
 // ?look=overlay or ?look=full fixes the look of one source; otherwise the control panel decides.
-const overlay=()=>(forced||IFE.state.look)==='overlay';
+const overlay=()=>(forced||IFE.state.look)!=='full';   // off hides either look
 let W=1920,H=1080,TOP=104,LOW=188,CX=W/2,CY=TOP+(H-TOP-LOW)/2,Z=1;   // size of the map picture and its lettering
 function dress(){
- const o=overlay();document.documentElement.classList.toggle('overlay',o);document.documentElement.classList.toggle('left',IFE.state.side==='left');
+ const o=overlay();document.documentElement.classList.toggle('overlay',o);document.documentElement.classList.toggle('left',IFE.state.side==='left');document.documentElement.classList.toggle('off',IFE.state.look==='off');document.documentElement.classList.toggle('nobar',!IFE.state.bar);
  if((W===1920)===!o)return false;
  [W,H,TOP,LOW,Z]=o?[660,430,0,64,.8]:[1920,1080,104,188,1];CX=W/2;CY=TOP+(H-TOP-LOW)/2;for(const c of['mapA','mapB']){$(c).width=W;$(c).height=H;}return true;
 }
@@ -161,7 +161,7 @@ function tick(){
  else if(Date.now()-since>s.seconds*1000){if(list.length>1)show(list[(list.indexOf(on)+1)%list.length]);else{since=Date.now();}}
  if(on==='map'){const b=(Date.now()-since)/1000%(s.seconds)>s.seconds/2;if(b!==half){half=b;$('mapB').classList.toggle('on',b);}}
  const a=s.away,e=$('away');e.hidden=!a;if(a){const t=Math.ceil((a.until-Date.now())/1000);e.textContent=t>0?'Captain back in '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'Captain is on the way back';}
- const m=s.message||(me&&me.toDescent!==null&&me.toDescent<5&&me.left>120?'We will begin our descent in about '+Math.max(1,Math.round(me.toDescent))+' min':'');$('message').hidden=!m||on==='wait';$('message').textContent=m;document.documentElement.classList.toggle('away',!!a);document.documentElement.classList.toggle('told',!$('message').hidden);
+ const m=s.message||(me&&me.toDescent!==null&&me.toDescent<5&&me.left>120?'We will begin our descent in about '+Math.max(1,Math.round(me.toDescent))+' min':'');$('message').hidden=!m;$('message').textContent=m;document.documentElement.classList.toggle('away',!!a);document.documentElement.classList.toggle('told',!$('message').hidden);
 }
 function words(){mates=IFE.state.team.filter(m=>m.name).map(m=>({...m,f:IFE.find(pilots,m.callsign)}));head();look();info();outside();if(me)dest();ticket();crew();}
 let drawn=0,busy=false;

@@ -27,6 +27,8 @@ button:hover{border-color:#f5c624}button[aria-pressed=true]{background:#f5c624;b
 .scr input{width:22px;height:22px;margin:0;accent-color:#e23661}.scr label{margin:0;font-weight:600}
 .mate{padding:12px 0;border-top:1px solid #ffffff1f}
 .mate input{margin-top:6px}
+[hidden]{display:none!important}
+#link{padding:10px 14px;border-radius:9px;background:#3a1830;font-weight:700}#link.good{background:#0f3b2e}
 #away{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
 ol{margin:8px 0 0;padding-left:20px}li{margin-top:6px}
 a{color:#f5c624}
@@ -55,8 +57,9 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 <div id="online"></div>
 
 <h2>Look</h2>
-<div class="row"><button data-look="full">Full screen</button><button data-look="overlay">Overlay on the cockpit</button></div>
-<div class="row" id="sides"><button data-side="left">Panel on the left</button><button data-side="right">Panel on the right</button></div>
+<div class="row"><button data-look="off">Off</button><button data-look="overlay">Overlay</button><button data-look="full">Full screen</button></div>
+<p id="lookNote"></p>
+<div class="row" id="sides"><button id="bar"></button><button data-side="left">Panel on the left</button><button data-side="right">Panel on the right</button></div>
 
 <h2>Screens</h2>
 <div id="screens"></div>
@@ -64,18 +67,20 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 <label>Message on screen<input id="message" maxlength="110" placeholder="Leave empty for none"></label>
 
 <h2>Put it in OBS</h2>
+<div id="link" role="status"></div>
 <ol>
- <li>Add a <b>Browser</b> source, 1920 by 1080, with this address:<br><code id="plain"></code><br>Put it above your simulator in the source list. The overlay is see-through.</li>
+ <li><button class="go" data-copy="obs">Copy the OBS link</button></li>
+ <li>In OBS, add a <b>Browser</b> source, 1920 by 1080, and paste the link as its URL. Put it above your simulator, and above or below your own stream graphics.</li>
  <li>Untick "Shutdown source when not visible" and "Refresh browser when scene becomes active".</li>
- <li>Want both? Add a second source with <code>?look=overlay</code> after the address, and give the first one <code>?look=full</code>. Then switch scenes when you leave.</li>
- <li>In Docks, Custom Browser Docks, add this page:<br><code id="dock"></code></li>
 </ol>
-<div class="row"><button id="open">Open the screen</button><button id="copy">Copy a link with these settings</button></div>
-<p id="note">The dock controls the screen directly. If you use this page outside OBS, copy the link with settings and paste it into the Browser source instead.</p>
+<p>You only paste it once. Everything you change here then shows up in OBS by itself, whether this page is in Chrome, on your phone or docked in OBS.</p>
+<div class="row"><button data-copy="control">Copy control link for my phone</button><button id="open">Open the screen here</button></div>
+<p id="note" role="status"></p>
 </main>
 <script src="./vendor/tz-lookup.js?v=1"></script>
 <script src="./ticket.js?v=2"></script>
-<script src="./ife-core.js?v=1"></script>
-<script src="./ife-control.js?v=1"></script>
+<script src="./ife-core.js?v=2"></script>
+<script src="./ife-link.js?v=1"></script>
+<script src="./ife-control.js?v=2"></script>
 </body>
 </html>

@@ -85,3 +85,8 @@ footer>div:last-child{text-align:right}
 .overlay #crew h1{font-size:38px}.overlay .mates{display:block;margin-top:10px}.overlay .mate{padding:9px 0}.overlay .mate b{font-size:34px}.overlay .mate em{font-size:27px}.overlay .mate p{font-size:26px}
 .overlay #s-crew:has(.solo){width:max-content;min-width:660px;max-width:1500px}.overlay .solo{height:auto}.overlay #crew .solo h1{font-size:92px}.overlay .solo>p{margin-top:6px;font-size:33px}.overlay .solo .facts{margin-top:14px;gap:44px}.overlay .solo .facts b{font-size:36px}
 .overlay #wait h1{font-size:46px}.overlay #wait p{margin-top:6px;font-size:28px}
+
+/* switched off: nothing on the stream, but still loaded and in step */
+#stage{transition:opacity .5s}.off,.off body{background:transparent}.off #stage{opacity:0}
+/* without the flight bar the panel sits at the bottom */
+.overlay.nobar footer{display:none}.overlay.nobar .screen{bottom:28px}.overlay.nobar header{bottom:28px}.overlay.nobar.away .screen,.overlay.nobar.told .screen{bottom:110px}
