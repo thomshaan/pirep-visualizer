@@ -925,6 +925,7 @@ const introDone=new Promise(done=>{
       <button class="blbtn mn-row mn-switch" id="hazardBtn" onclick="toggleHazards()" title="Hazard overlays"><span class="nav-ico">⚠</span><span class="nav-label">HAZARDS</span></button>
       <button class="blbtn mn-row mn-switch" id="sigmetBtn" onclick="toggleSigmets()" title="Worldwide active SIGMET boundaries"><span class="nav-ico">✦</span><span class="nav-label">SIGMET <span id="sigmetCount"></span></span></button>
       <button class="blbtn mn-row" id="replayBtn" title="Replay a year of flights"><span class="nav-ico">▶</span><span class="nav-label">REPLAY</span></button>
+      <button class="blbtn mn-row" id="ifeBtn" onclick="window.open('./ife-control.html','_blank')" title="In-flight entertainment for your stream"><span class="nav-ico">▣</span><span class="nav-label">IN-FLIGHT TV</span></button>
       <button class="blbtn mn-row" id="wxToggle" onclick="toggleWeatherPanel()" title="Weather at an airport"><span class="nav-ico">☁</span><span class="nav-label">METAR CHECK</span></button>
       <button class="blbtn mn-row" id="flightIdeasBtn" onclick="openFlightIdeas()" title="Find an interesting next flight"><span class="nav-ico">✈</span><span class="nav-label">FLIGHT IDEAS</span></button>
     </div>
@@ -3418,7 +3419,7 @@ function fiUseRoute(code){const origin=document.getElementById('fiOrigin').value
 <div id="sigmetNotice" class="sigmet-notice" role="status" aria-live="polite"></div>
 
 
-<script src="./ticket.js?v=1"></script>
+<script src="./ticket.js?v=2"></script>
 <script src="./hangar.js?v=2"></script>
 <script src="./challenge.js?v=2"></script>
 <script src="./live.js?v=1"></script>

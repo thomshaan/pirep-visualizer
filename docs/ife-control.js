@@ -1,0 +1,75 @@
+/* Control panel for the in-flight entertainment screen: works as an OBS dock, in a browser tab, or on a phone (as a pager). */
+(()=>{'use strict';
+const $=id=>document.getElementById(id),{esc,span,level}=IFE,base=location.origin+location.pathname.replace(/[^/]*$/,'');
+let pilots=[],me=null,ok=false,ours=new Map(),rung={},audio=null;
+const S=()=>IFE.state,mates=()=>S().team,change=(id,c)=>IFE.set({team:mates().map(m=>m.id===id?{...m,...c}:m)});
+
+/* ---------- chime: three soft notes ---------- */
+function wake(){try{audio=audio||new AudioContext();if(audio.state==='suspended')audio.resume();}catch(e){}}
+document.addEventListener('pointerdown',wake);document.addEventListener('keydown',wake);
+function chime(){wake();if(!audio)return;[659,523,784].forEach((f,i)=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.42;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.4,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+1.5);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+1.6);});if(navigator.vibrate)navigator.vibrate([200,100,200]);}
+let lock=null;async function stayAwake(){try{if(S().away&&!lock&&navigator.wakeLock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>{lock=null;});}else if(!S().away&&lock)lock.release();}catch(e){}}
+
+/* ---------- status ---------- */
+function status(){
+ const e=$('status'),c=S().callsign,a=S().away,late=a&&Date.now()>=a.until,soon=me&&me.toDescent!==null&&me.toDescent<=5&&me.left>120;let t,x='',k='';
+ if(late){k='call';t='Time to go back';x='Press "I\'m back" when you are in the cockpit.';}
+ else if(soon&&a){k='call';t='Descent in about '+Math.max(1,Math.round(me.toDescent))+' min';x='Go back to the cockpit.';}
+ else if(!c)t='Enter your callsign';
+ else if(!ok&&!me)t='Connecting to VATSIM…';
+ else if(!me){t=c.toUpperCase()+' is not on VATSIM';x='The screen shows "Boarding soon" until you connect.';}
+ else{k='good';t=(me.fromCode||'No plan')+' to '+(me.toCode||'unknown')+(me.ground?', on the ground':', '+level(me));x=me.minutes!==null?'About '+span(me.minutes)+' to go'+(me.toDescent!==null?', descent in about '+span(me.toDescent):'')+'.':'';if(me.toCode&&!me.to)x='The destination '+me.toCode+' is not in the airport list, so some screens stay hidden.';}
+ e.className=k;const h='<b>'+esc(t)+'</b>'+esc(x);if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;}
+ const left=a?Math.max(0,Math.ceil((a.until-Date.now())/1000)):0;$('away').textContent=a?(left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'0:00'):'';
+ if(!S().chime)return;
+ const ring=(key,every)=>{if(!rung[key]||every&&Date.now()-rung[key]>every){rung[key]=Date.now();chime();}};
+ if(late)ring('late'+a.start,45000);if(soon&&me)ring('descent'+me.callsign+me.logon,a?60000:0);
+}
+
+/* ---------- lists ---------- */
+function draw(){
+ const s=S();for(const k of['callsign','captain','message'])if(document.activeElement!==$(k))$(k).value=s[k];$('seconds').value=s.seconds;
+ $('mins').innerHTML=s.away?'<button class="go" data-back>I\'m back</button><button data-more>5 more minutes</button>':[5,10,15,20,30].map(m=>'<button data-min="'+m+'">'+m+' min</button>').join('');
+ $('chime').textContent=s.chime?'Chime is on':'Chime is off';$('chime').setAttribute('aria-pressed',s.chime);$('everyone').setAttribute('aria-pressed',s.pin==='crew'&&!s.spot);$('everyone').hidden=!mates().length;
+ $('screens').innerHTML=IFE.SCREENS.map(([k,n])=>'<div class="scr"><input type="checkbox" id="c-'+k+'" data-screen="'+k+'"'+(s.screens[k]?' checked':'')+'><label for="c-'+k+'">'+n+'</label><button data-pin="'+k+'" aria-pressed="'+(s.pin===k&&!s.spot)+'">'+(s.pin===k?'Staying on':'Stay on')+'</button></div>').join('');
+ if(!$('team').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')$('team').innerHTML=mates().map(m=>'<div class="mate" data-id="'+m.id+'"><div class="two"><input data-f="name" aria-label="Name" placeholder="Name" value="'+esc(m.name)+'"><input data-f="callsign" aria-label="Callsign" placeholder="Callsign (optional)" autocapitalize="characters" value="'+esc(m.callsign)+'"></div><input data-f="note" aria-label="Something to say about them" placeholder="Something to say about them (optional)" maxlength="90" value="'+esc(m.note)+'"><div class="row"><button data-spot aria-pressed="'+(s.spot===m.id)+'">'+(s.spot===m.id?'On screen now':'Show on screen')+'</button><button data-del>Remove</button></div></div>').join('')||'<p>Add the people flying with you. With a callsign, the screen also shows where they are.</p>';
+ online();status();stayAwake();
+}
+function online(){
+ const have=new Set(mates().map(m=>m.callsign.toUpperCase()).concat(S().callsign.toUpperCase())),l=pilots.filter(p=>ours.has(String(p.cid))&&!have.has(p.callsign.toUpperCase()));
+ $('online').innerHTML=l.length?'<p style="margin-top:14px">Abel Jets pilots online now:</p><div class="row">'+l.map(p=>'<button data-on="'+esc(p.callsign)+'" data-n="'+esc(ours.get(String(p.cid)))+'">Add '+esc(ours.get(String(p.cid)))+', '+esc(p.callsign)+'</button>').join('')+'</div>':'';
+}
+const id=()=>Math.random().toString(36).slice(2,9);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=S(),row=b.closest('.mate');
+ if(d.min){const n=Date.now();IFE.set({away:{start:n,until:n+d.min*6e4}});}
+ else if('back' in d)IFE.set({away:null});
+ else if('more' in d)IFE.set({away:{...s.away,until:Math.min(s.away.start+18e5,Math.max(Date.now(),s.away.until)+3e5)}});
+ else if(d.pin)IFE.set({pin:s.pin===d.pin&&!s.spot?'':d.pin,spot:''});
+ else if('spot' in d)IFE.set({spot:s.spot===row.dataset.id?'':row.dataset.id});
+ else if('del' in d)IFE.set({team:mates().filter(m=>m.id!==row.dataset.id),spot:s.spot===row.dataset.id?'':s.spot});
+ else if(d.on)IFE.set({team:[...mates(),{id:id(),name:d.n,callsign:d.on,note:''}]});
+ else if(b.id==='add'){IFE.set({team:[...mates(),{id:id(),name:'',callsign:'',note:''}]});$('team').querySelector('.mate:last-child input').focus();}
+ else if(b.id==='everyone')IFE.set({pin:s.pin==='crew'&&!s.spot?'':'crew',spot:''});
+ else if(b.id==='chime')IFE.set({chime:!s.chime});
+ else if(b.id==='try')chime();
+ else if(b.id==='demo'){IFE.set({callsign:'DEMO'});load();}
+ else if(b.id==='open')window.open('./ife.html','ajIfeScreen');
+ else if(b.id==='copy'){const u=base+'ife.html#s='+IFE.encode(s);navigator.clipboard.writeText(u).then(()=>{$('note').textContent='Link copied. Paste it into the Browser source in OBS. Copy it again after you change something here.';},()=>{$('note').innerHTML='Copy this link: <code>'+esc(u)+'</code>';});}
+});
+let wait=0;const later=f=>{clearTimeout(wait);wait=setTimeout(f,500);};
+document.addEventListener('input',e=>{
+ const t=e.target,m=t.closest('.mate');
+ if(m){const i=m.dataset.id,f=t.dataset.f,v=f==='callsign'?t.value.trim().toUpperCase():t.value;later(()=>change(i,{[f]:v}));}
+ else if(t.dataset.screen)IFE.set({screens:{...S().screens,[t.dataset.screen]:t.checked}});
+ else if(t.id==='seconds')IFE.set({seconds:+t.value});
+ else if(t.id==='callsign')later(()=>{IFE.set({callsign:t.value.trim().toUpperCase()});load();});
+ else if(t.id==='captain'||t.id==='message')later(()=>IFE.set({[t.id]:t.value.trimStart()}));
+});
+document.addEventListener('focusout',e=>{if(e.target.closest('.mate'))setTimeout(draw,600);});
+async function load(){try{pilots=await IFE.feed();ok=true;}catch(e){console.warn('[IFE]',e);}me=IFE.find(pilots,S().callsign);online();status();}
+IFE.on(draw);$('plain').textContent=base+'ife.html';$('dock').textContent=base+'ife-control.html';draw();
+IFE.loadAirports().catch(()=>{}).then(load);setInterval(load,30000);setInterval(status,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)stayAwake();});
+// Our pilots by VATSIM ID, from the flight log.
+fetch('https://opensheet.elk.sh/1BeLTYOaEOn7o8h-VO6N80fe_C7H0z8fhB7nyksqmck4/VATSIM%20Auto%20PIREP').then(r=>r.json()).then(rows=>{rows.forEach(r=>{if(r.CID&&r.Name&&r.Name!=='TEST'){const w=AJ.pilotName(r.Name).split(/\s+/);ours.set(String(r.CID).trim(),w[0]);}});online();}).catch(()=>{});
+})();

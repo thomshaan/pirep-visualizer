@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>In-flight control</title>
+<link rel="icon" href="./occ-favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;background:#1a0a15;color:#f5e6da;font:500 15px/1.5 "Plus Jakarta Sans",sans-serif}
+main{max-width:620px;margin:0 auto;padding:16px 14px 60px}
+h1{margin:0;font-size:22px;color:#f5c624}h2{margin:28px 0 8px;font-size:17px;color:#f5c624}
+p{margin:4px 0 0;color:#dcc3d0}
+label{display:block;margin-top:12px;font-weight:700}
+input,select{width:100%;height:44px;margin-top:4px;padding:0 12px;border:1px solid #7a4565;border-radius:9px;background:#0f050c;color:#fff;font:500 16px "Plus Jakarta Sans",sans-serif}
+button{min-height:44px;padding:0 16px;border:1px solid #7a4565;border-radius:9px;background:#3a1830;color:#fff;font:700 15px "Plus Jakarta Sans",sans-serif;cursor:pointer}
+button:hover{border-color:#f5c624}button[aria-pressed=true]{background:#f5c624;border-color:#f5c624;color:#2a0a1f}
+.go{border:0;background:linear-gradient(95deg,#E23661,#D9560B)}
+:focus-visible{outline:3px solid #f5c624;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row>*{margin-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#status{margin-top:12px;padding:12px 14px;border-radius:9px;background:#3a1830}
+#status b{display:block;font-size:16px;color:#fff}#status.good{background:#0f3b2e}#status.call{background:#8d2a10}
+.scr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:5px 0;border-top:1px solid #ffffff1f}
+.scr input{width:22px;height:22px;margin:0;accent-color:#e23661}.scr label{margin:0;font-weight:600}
+.mate{padding:12px 0;border-top:1px solid #ffffff1f}
+.mate input{margin-top:6px}
+#away{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
+ol{margin:8px 0 0;padding-left:20px}li{margin-top:6px}
+a{color:#f5c624}
+code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<h1>In-flight control</h1>
+<div id="status" role="status"><b>Enter your callsign</b></div>
+<div class="two">
+ <label>Your callsign<input id="callsign" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AJV123"></label>
+ <label>Name on the ticket<input id="captain" autocomplete="off" placeholder="First and last name"></label>
+</div>
+<div class="row"><button id="demo">Preview with a test flight</button></div>
+
+<h2>Leave the cockpit</h2>
+<div id="away"></div>
+<div class="row" id="mins"></div>
+<p>A chime plays here when time is up, and 5 minutes before your descent. VATSIM allows 30 minutes away at most, so keep this panel open where you can hear it.</p>
+<div class="row"><button id="chime"></button><button id="try">Test the chime</button></div>
+
+<h2>Flying with us</h2>
+<div id="team"></div>
+<div class="row"><button class="go" id="add">Add a person</button><button id="everyone">Show everyone</button></div>
+<div id="online"></div>
+
+<h2>Screens</h2>
+<div id="screens"></div>
+<label>Seconds per screen<select id="seconds"><option>15</option><option>20</option><option>25</option><option>30</option><option>45</option><option>60</option></select></label>
+<label>Message on screen<input id="message" maxlength="110" placeholder="Leave empty for none"></label>
+
+<h2>Put it in OBS</h2>
+<ol>
+ <li>Add a <b>Browser</b> source, 1920 by 1080, with this address:<br><code id="plain"></code></li>
+ <li>Untick "Shutdown source when not visible" and "Refresh browser when scene becomes active".</li>
+ <li>In Docks, Custom Browser Docks, add this page:<br><code id="dock"></code></li>
+</ol>
+<div class="row"><button id="open">Open the screen</button><button id="copy">Copy a link with these settings</button></div>
+<p id="note">The dock controls the screen directly. If you use this page outside OBS, copy the link with settings and paste it into the Browser source instead.</p>
+</main>
+<script src="./vendor/tz-lookup.js?v=1"></script>
+<script src="./ticket.js?v=2"></script>
+<script src="./ife-core.js?v=1"></script>
+<script src="./ife-control.js?v=1"></script>
+</body>
+</html>

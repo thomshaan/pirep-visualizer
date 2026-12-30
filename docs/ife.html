@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Abel Jets in-flight entertainment</title>
+<link rel="icon" href="./occ-favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="./ife.css?v=1">
+</head>
+<body>
+<div id="stage">
+  <section class="screen" id="s-map"><canvas id="mapA" width="1920" height="1080"></canvas><canvas id="mapB" width="1920" height="1080"></canvas><div class="over" id="mapOver"></div></section>
+  <section class="screen" id="s-info"><div id="info"></div></section>
+  <section class="screen" id="s-ticket"><canvas id="ticket"></canvas></section>
+  <section class="screen" id="s-dest"><div id="dest"></div></section>
+  <section class="screen" id="s-window"><div class="cabin"><div class="pane"><i></i></div><div class="pane"><i></i></div><div class="pane"><i></i></div></div><div id="outside"></div></section>
+  <section class="screen" id="s-crew"><div id="crew"></div></section>
+  <section class="screen" id="s-wait"><div id="wait"></div></section>
+  <header><img src="./assets/recap/lion.svg" alt=""><b>Abel Jets</b><span id="head"></span><strong id="message" hidden></strong><em id="away" hidden></em></header>
+  <footer id="journey" hidden></footer>
+</div>
+<script src="./vendor/tz-lookup.js?v=1"></script>
+<script src="./ticket.js?v=2"></script>
+<script src="./ife-core.js?v=1"></script>
+<script src="./ife.js?v=1"></script>
+</body>
+</html>

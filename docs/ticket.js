@@ -52,7 +52,7 @@ function wide(g,W,p,{parts,bg,lion}){           // the original design
  P.text(p.flight+' | '+d.date,2330,465,60,700,1180);P.text(d.from,2330,543,56,600,1180);P.text(d.dep,2330,610,42,600,1180);
  plane(P,g,2159,691,581);P.text(d.aircraft,2733,894,34,600,720,'right');P.text(p.airtime||'',1912,894,34,600,280,'left');
  P.text(d.to,2330,1008,56,600,1180);P.text(d.arr,2330,1070,42,600,1180);
- P.box(3092,391,435,540,35,'#D56A52');P.box(3092,824,435,107,35,'#fff');drawQr(g,flightUrl(p),3128,427,363,lion);P.home('scan','#252525');
+ P.box(3092,391,435,540,35,'#D56A52');P.box(3092,824,435,107,35,'#fff');drawQr(g,p.url||flightUrl(p),3128,427,363,lion);P.home('scan','#252525');
  g.restore();
 }
 function tall(g,W,p,{parts,bg,lion}){           // same pieces, stacked for phones and stories (1080x1920)
@@ -68,7 +68,7 @@ function tall(g,W,p,{parts,bg,lion}){           // same pieces, stacked for phon
  plane(P,g,330,990,470);P.text(d.aircraft,540,1168,36,600,900);P.text([p.reg,p.airtime].filter(Boolean).join('  |  '),540,1218,32,600,900);
  g.strokeStyle='#ffffffb0';g.lineWidth=5;g.setLineDash([4,18]);g.lineCap='round';g.beginPath();g.moveTo(50,1290);g.lineTo(1030,1290);g.stroke();g.setLineDash([]);
  g.globalCompositeOperation='destination-out';[0,1080].forEach(x=>{g.beginPath();g.arc(x,1290,34,0,7);g.fill();});g.globalCompositeOperation='source-over';
- P.box(362,1344,356,430,32,'#D56A52');P.box(362,1686,356,88,32,'#fff');drawQr(g,flightUrl(p),390,1372,300,lion);P.place('scan',433,1712,214,'#252525');
+ P.box(362,1344,356,430,32,'#D56A52');P.box(362,1686,356,88,32,'#fff');drawQr(g,p.url||flightUrl(p),390,1372,300,lion);P.place('scan',433,1712,214,'#252525');
  P.place('member',64,1836,330);P.place('url',600,1834,416);
  g.restore();
 }

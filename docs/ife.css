@@ -1,0 +1,59 @@
+/* A 1920x1080 picture, scaled to whatever size the browser source is. Nothing under 26px, so it survives YouTube on a phone. */
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#1c0815}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:linear-gradient(150deg,#1c0815,#4a1137 60%,#811f5e);color:#fff;font:600 30px/1.4 "Eina 01","Eina","Plus Jakarta Sans",sans-serif}
+.screen{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s}
+.screen.on{opacity:1;visibility:visible}
+header{position:absolute;left:0;right:0;top:0;height:104px;display:flex;align-items:center;gap:20px;padding:0 48px;background:linear-gradient(90deg,#811f5e,#c1236b 38%,#e23661 62%,#f36e4d 84%,#ff7e00)}
+header img{height:62px}header b{font-size:38px;font-weight:800;font-style:italic}
+header span{margin-left:auto;font-size:34px;font-weight:700}
+header em{padding:9px 24px;border-radius:10px;background:#2a0a1f;font-style:normal;font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+footer{position:absolute;left:0;right:0;bottom:0;height:188px;display:grid;grid-template-columns:330px 1fr 330px;gap:44px;align-items:center;padding:0 48px;background:#1c0815f2}
+footer b{display:block;font-size:52px;line-height:1.05;font-weight:800}footer small{display:block;font-size:28px;color:#efd5e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer>div:last-child{text-align:right}
+.track{position:relative;height:104px}
+.track::before,.track i{content:"";position:absolute;left:0;top:74px;height:10px;border-radius:9px}
+.track::before{right:0;background:#ffffff33}.track i{background:linear-gradient(90deg,#c1236b,#ff7e00)}
+.track svg{position:absolute;top:48px;width:62px;height:62px;margin-left:-31px;fill:#fff}
+.track span{position:absolute;left:0;right:0;top:-4px;text-align:center;font-size:32px;font-weight:700}
+#message{flex:1;margin-left:30px;padding:11px 28px;border-radius:12px;background:#fff;color:#2a0a1f;font-size:34px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#message[hidden]{display:none}header:has(#message:not([hidden])) #head{display:none}
+.over{position:absolute;left:48px;top:140px;max-width:760px;padding:22px 30px;border-radius:16px;background:#1c0815e6}
+.over small{display:block;font-size:28px;color:#efd5e2}.over b{font-size:50px;line-height:1.12;font-weight:800}
+#mapB{opacity:0;transition:opacity 1.4s}#mapB.on{opacity:1}#mapA,#mapB{position:absolute;inset:0}
+
+#info,#dest,#outside,#crew,#wait{position:absolute;left:48px;right:48px;top:144px;bottom:228px}
+#info{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;gap:22px 90px}
+.big small{display:block;font-size:34px;color:#f6cfe0}.big b{display:block;font-size:124px;line-height:1.02;font-weight:800;letter-spacing:-.05em;white-space:nowrap}.big p{font-size:36px}
+.nums{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 60px;align-content:center}
+.nums div{padding-bottom:12px;border-bottom:2px solid #ffffff3d}.nums small{display:block;font-size:28px;color:#f6cfe0}.nums b{font-size:54px;font-weight:800;line-height:1.15}
+.profile{grid-column:1/-1;width:100%;height:100%;min-height:0}
+#ticket{position:absolute;left:180px;top:200px;width:1560px;border-radius:26px;box-shadow:0 26px 60px #0007}
+
+#s-dest .photo{position:absolute;inset:104px 0 188px 0;background-size:cover;background-position:center}
+#s-dest .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#1c0815f5 0,#1c0815d9 46%,#1c081500 74%)}
+#dest{display:flex;flex-direction:column;justify-content:center;max-width:900px}
+#dest h1,#wait h1{font-size:104px;line-height:1.02;font-weight:800;letter-spacing:-.04em}#dest h2{font-size:42px;color:#ffc77f}
+#dest p{margin-top:22px;font-size:32px;line-height:1.45}
+.facts{display:flex;gap:54px;margin-top:30px}.facts small{display:block;font-size:28px;color:#efd5e2}.facts b{font-size:46px;font-weight:800;line-height:1.2}
+.credit{position:absolute;right:48px;bottom:204px;font-size:26px;text-shadow:0 1px 5px #000}
+
+.cabin{position:absolute;left:48px;right:48px;top:140px;height:470px;display:grid;grid-template-columns:repeat(3,1fr);gap:0 96px;padding:0 96px}
+.pane{position:relative;border:26px solid #d9c3cf;border-radius:150px/170px;overflow:hidden;background:var(--sky);box-shadow:0 0 0 14px #a98498,inset 0 0 34px #0006}
+.pane::before{content:"";position:absolute;inset:0;border-radius:124px/144px;box-shadow:inset 0 14px 40px #0008;z-index:2}
+.pane i{position:absolute;inset:0;background:var(--clouds) var(--x,0) 0/2400px 100% repeat-x;opacity:var(--cloudy);animation:drift 150s linear infinite}
+.pane:nth-child(2) i{animation-delay:-28s}.pane:nth-child(3) i{animation-delay:-56s}
+@keyframes drift{to{background-position-x:-2400px}}
+#outside{top:650px;display:grid;grid-template-columns:1.25fr 1fr;gap:80px;align-items:start}
+#outside small{display:block;font-size:30px;color:#f6cfe0}#outside b{display:block;font-size:76px;line-height:1.05;font-weight:800;letter-spacing:-.03em}#outside p{font-size:34px;margin-top:6px}#outside div+div b{font-size:50px}
+
+#crew h1{font-size:72px;line-height:1.1;font-weight:800;letter-spacing:-.035em}
+.mates{display:grid;grid-template-columns:repeat(2,1fr);gap:0 72px;margin-top:26px}
+.mates.few{grid-template-columns:1fr;max-width:1300px}
+.mate{padding:19px 0;border-top:2px solid #ffffff3d}
+.mate div{display:flex;justify-content:space-between;align-items:baseline;gap:20px}
+.mate b{font-size:46px;font-weight:800;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mate em{font-style:normal;font-size:32px;font-weight:700;color:#ffc77f;white-space:nowrap}
+.mate p{font-size:29px;color:#f6dce8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.few .mate b{font-size:62px}.few .mate p{font-size:34px}.few .mate em{font-size:38px}
+.solo{height:100%;display:flex;flex-direction:column;justify-content:center}
+#crew .solo h1{font-size:170px;line-height:1.02;letter-spacing:-.045em}.solo>p{margin-top:18px;font-size:46px;max-width:1500px}.solo .facts{margin-top:44px;gap:80px}.solo .facts b{font-size:62px}
+#wait{display:flex;flex-direction:column;justify-content:center;bottom:100px}#wait p{margin-top:20px;font-size:42px;max-width:1300px}
