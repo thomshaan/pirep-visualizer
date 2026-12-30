@@ -99,14 +99,14 @@ footer>div:last-child{text-align:right}
 #top{display:none;position:absolute;left:0;top:0;width:1920px;height:172px;z-index:4;transition:translate .7s cubic-bezier(.3,0,.2,1)}
 .overlay.bar-top #top{display:block}.off #top{translate:0 -190px}
 #top>svg{position:absolute;inset:0}
-#line{position:absolute;left:0;right:0;top:0;height:9px;background:#2a0a1f}
+#line{position:absolute;left:0;right:0;top:0;height:8px;background:#2a0a1f}
 #line i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#e23661,#ff7e00);transition:width 20s linear}
 #line i::after{content:"";position:absolute;right:0;top:0;bottom:0;width:12px;background:#fff}
-.c{position:absolute;top:21px;width:147px;white-space:nowrap}.c.l{text-align:right}
-.c b{display:block;height:36px;border-bottom:3px solid #ffb054;font-size:25px;line-height:31px;font-weight:700;font-variant-numeric:tabular-nums}
-.c small{display:block;font-size:19px;line-height:27px;font-weight:600;color:#ffc27a}
-.c.mid{display:flex;justify-content:space-between;align-items:flex-end;width:192px;height:36px;border-bottom:3px solid #ffb054}.c.mid b{height:auto;border:0;font-size:27px}
-#top img{position:absolute;left:934px;top:92px;height:55px}
+.c{position:absolute;top:17px;width:147px;white-space:nowrap}.c.l{text-align:right}
+.c b{display:block;height:31px;border-bottom:2px solid #ffb054;font-size:22px;line-height:27px;font-weight:700;font-variant-numeric:tabular-nums}
+.c small{display:block;font-size:17px;line-height:23px;font-weight:600;color:#ffc27a}
+.c.mid{display:flex;justify-content:space-between;align-items:flex-end;width:192px;height:31px;border-bottom:2px solid #ffb054}.c.mid b{height:auto;border:0;font-size:24px}
+#top img{position:absolute;left:937px;top:81px;height:48px}
 
 #support{position:absolute;inset:104px 48px 188px;display:flex;align-items:center;justify-content:space-between;gap:80px}
 #support h1{font-size:104px;line-height:1.02;font-weight:800;letter-spacing:-.04em}#support p{margin:22px 0;font-size:38px;max-width:900px}#support b{font-size:42px;color:#ffc77f}
