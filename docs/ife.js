@@ -118,13 +118,14 @@ function count(k,to,put){
 }
 function topBar(){
  const f=me,none='–',pc=!f||!f.from||!f.to||f.phase==='boarding'?0:f.phase==='arrived'?100:Math.max(0,Math.min(100,f.done/(f.done+f.left)*100));
- cell('callsign',f?f.callsign:(IFE.state.callsign||none).toUpperCase());cell('type',f&&f.type||'Not connected');cell('from',f&&f.fromCode||none);cell('to',f&&f.toCode||none);
- cell('fromCity',f&&f.from?f.from.city:'Departure');cell('toCity',f&&f.to?f.to.city:'Arrival');
- if(f){count('alt',Math.round(f.alt/10)*10,v=>(Math.round(v/10)*10).toLocaleString('en-US')+' ft');count('gs',f.speed,v=>Math.round(v)+' kt');cell('hdg',String(Math.round(f.heading)%360||360).padStart(3,'0')+'°');}else for(const k of['alt','gs','hdg']){delete shown[k];cell(k,none);}
- cell('eta',f&&f.to&&f.minutes!==null?IFE.localTime(f.to,Date.now()+f.minutes*6e4):none);cell('left',f&&f.minutes!==null?span(f.minutes)+' to go':f&&f.phase==='arrived'?'Landed':f&&f.phase==='boarding'?'Boarding':'');minute='';clock();
- for(const q of['i','svg'])$('top').querySelector('.track '+q).style[q==='i'?'width':'left']=pc+'%';
+ cell('callsign',f?f.callsign:(IFE.state.callsign||none).toUpperCase());cell('type',f&&f.type||none);cell('from',f&&f.fromCode||none);cell('to',f&&f.toCode||none);
+ if(f){count('alt',Math.round(f.alt),v=>Math.round(v)+'ft');count('gs',f.speed,v=>Math.round(v)+'kts');cell('hdg',String(Math.round(f.heading)%360||360).padStart(3,'0')+'°');}else for(const k of['alt','gs','hdg']){delete shown[k];cell(k,none);}
+ $('line').firstChild.style.width=pc+'%';clock();
 }
-function clock(){const m=me?Math.floor(Date.now()/6e4)+'':'x';if(m===minute)return;minute=m;cell('local',me?IFE.localTime(me):'–');}
+function clock(){const t=new Date().toISOString().slice(11,16)+'z';if(t!==minute){minute=t;cell('zulu',t);}}
+/* ---------- SociaBuzz ---------- */
+(()=>{const q=qrcode(0,'H');q.addData('https://sociabuzz.com/abeljetsgroup/donate');q.make();const n=q.getModuleCount(),m=760/(n+4),g=$('qr').getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,760,760);g.fillStyle='#5c1343';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(Math.floor((x+2)*m),Math.floor((y+2)*m),Math.ceil(m),Math.ceil(m));
+ const i=new Image();i.onload=()=>{g.fillStyle='#fff';g.beginPath();g.roundRect(305,305,150,150,20);g.fill();g.drawImage(i,328,320,104,120);};i.src='./assets/ife/sociabuzz.webp';})();
 let ticketKey='';
 function ticket(){
  if(!me||!me.from||!me.to)return;const pilot=IFE.state.captain||'Abel Jets',k=[me.callsign,me.fromCode,me.toCode,pilot,me.type].join();if(k===ticketKey)return;ticketKey=k;
@@ -183,7 +184,7 @@ function crew(){
 
 /* ---------- which screen is on ---------- */
 let on='',since=0,half=false,starting=true,entering=0,spotted='';
-const ready={map:()=>me&&world,info:()=>me,ticket:()=>me&&me.from&&me.to,dest:()=>me&&me.to&&guide,window:()=>me&&place,crew:()=>mates.length};
+const ready={map:()=>me&&world,info:()=>me,ticket:()=>me&&me.from&&me.to,dest:()=>me&&me.to&&guide,window:()=>me&&place,crew:()=>mates.length,support:()=>true};
 function show(k){
  on=k;since=Date.now();half=false;$('mapB').classList.remove('on');document.querySelectorAll('.screen').forEach(e=>{e.classList.toggle('on',e.id==='s-'+k);e.classList.remove('enter');});
  const el=$('s-'+k);el.offsetWidth;el.classList.add('enter');clearTimeout(entering);entering=setTimeout(()=>el.classList.remove('enter'),2600);
