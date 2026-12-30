@@ -30,8 +30,8 @@ function shown(){
 }
 function home(){
  current=null;const flown=list.filter(a=>a.last).length,brands=[...new Set(list.map(a=>a.brand))].sort((a,b)=>a.localeCompare(b));
- root.innerHTML='<div class="hg"><div class="hg-top"><div><h1>Hangar</h1><p>'+list.length+' aircraft. '+flown+' have flown, '+(list.length-flown)+' are still waiting for a first flight. Each one stays where its last pilot parked it.</p></div><button class="btn-quiet" onclick="Hangar.close()">Close</button></div>'
-  +'<div class="hg-tools"><input id="hgQ" type="search" placeholder="Search registration, type, name or airport" aria-label="Search the hangar"><select id="hgB" aria-label="Brand"><option value="">All brands</option>'+brands.map(b=>'<option>'+esc(b)+'</option>').join('')+'</select><select id="hgF" aria-label="Flown or not"><option value="all">Flown and unflown</option><option value="yes">Has flown</option><option value="no">Never flown</option></select><select id="hgS" aria-label="Sort by"><option value="recent">Latest flight first</option><option value="hours">Most hours first</option><option value="reg">Registration</option><option value="type">Aircraft type</option></select></div><p class="hg-count" id="hgN" aria-live="polite"></p><div class="hg-grid" id="hgG"></div><button class="btn-quiet hg-more" id="hgM">Show more aircraft</button></div>';
+ root.innerHTML='<div class="hg"><div class="hg-top"><div><h1>Hangar</h1><p>'+list.length+' aircraft. '+flown+' have flown, '+(list.length-flown)+' have no logged flight, mostly YSFlight aircraft. Each flown one stays where its last pilot parked it.</p></div><button class="btn-quiet" onclick="Hangar.close()">Close</button></div>'
+  +'<div class="hg-tools"><input id="hgQ" type="search" placeholder="Search registration, type, name or airport" aria-label="Search the hangar"><select id="hgB" aria-label="Brand"><option value="">All brands</option>'+brands.map(b=>'<option>'+esc(b)+'</option>').join('')+'</select><select id="hgF" aria-label="Flown or not"><option value="all">All aircraft</option><option value="yes">In the flight log</option><option value="no">Not in the log</option></select><select id="hgS" aria-label="Sort by"><option value="recent">Latest flight first</option><option value="hours">Most hours first</option><option value="reg">Registration</option><option value="type">Aircraft type</option></select></div><p class="hg-count" id="hgN" aria-live="polite"></p><div class="hg-grid" id="hgG"></div><button class="btn-quiet hg-more" id="hgM">Show more aircraft</button></div>';
  const $=i=>document.getElementById(i);$('hgQ').value=view.q;$('hgB').value=view.brand;$('hgF').value=view.flown;$('hgS').value=view.sort;
  const set=(k,v)=>{view[k]=v;view.show=PAGE;grid();};
  $('hgQ').addEventListener('input',e=>set('q',e.target.value));$('hgB').addEventListener('change',e=>set('brand',e.target.value));$('hgF').addEventListener('change',e=>set('flown',e.target.value));$('hgS').addEventListener('change',e=>set('sort',e.target.value));
@@ -39,12 +39,12 @@ function home(){
 }
 function grid(){
  const r=shown(),g=document.getElementById('hgG');document.getElementById('hgN').textContent=r.length?n1(r.length,'aircraft').replace('aircrafts','aircraft'):'No aircraft match. Try a shorter search or another brand.';
- g.innerHTML=r.slice(0,view.show).map(a=>'<button class="hg-item" data-key="'+esc(a.key)+'">'+photo(a,640)+'<span class="hg-cap"><span class="hg-reg">'+esc(a.reg)+'</span><span class="r">'+(a.last?hours(a.mins):'Never flown')+'</span><em>'+esc(a.type)+'</em><em class="r">'+(a.last?'At '+esc(a.last.dest.icao):esc(a.brand))+'</em></span></button>').join('');
+ g.innerHTML=r.slice(0,view.show).map(a=>'<button class="hg-item" data-key="'+esc(a.key)+'">'+photo(a,640)+'<span class="hg-cap"><span class="hg-reg">'+esc(a.reg)+'</span><span class="r">'+(a.last?hours(a.mins):'Not in the log')+'</span><em>'+esc(a.type)+'</em><em class="r">'+(a.last?'At '+esc(a.last.dest.icao):esc(a.brand))+'</em></span></button>').join('');
  document.getElementById('hgM').hidden=r.length<=view.show;
 }
 function one(key){
  const a=list.find(x=>x.key===key);if(!a){home();return;}current=key;const f=a.flights,facts=[];
- if(a.last)facts.push(['Parked at',place(a.last)],['Last flown',day(time(a.last))+' by '+AJ.pilotName(a.last.pilot)],['Total time',hours(a.mins)+' in '+n1(f.length,'flight')]);else facts.push(['Status','Waiting for its first flight']);
+ if(a.last)facts.push(['Parked at',place(a.last)],['Last flown',day(time(a.last))+' by '+AJ.pilotName(a.last.pilot)],['Total time',hours(a.mins)+' in '+n1(f.length,'flight')]);else facts.push(['Status','No logged flights']);
  facts.push(['Aircraft',a.type],['Brand',a.brand]);if(a.colour)facts.push(['Livery',a.colour]);if(a.modder)facts.push(['Painted by',a.modder]);
  let life='';
  if(f.length>1){
@@ -52,12 +52,12 @@ function one(key){
   marks.push([0,day(lo)],[100,day(hi)]);
   life='<section class="hg-life"><h2>Life so far</h2><div class="hg-line">'+marks.map(m=>'<i style="left:'+m[0]+'%"><span style="transform:translateX('+(m[0]?-100:0)+'%)">'+m[1]+'</span></i>').join('')+f.map((p,i)=>'<button data-flight="'+i+'" style="left:'+(1+(time(p)-lo)/span*98).toFixed(2)+'%;height:'+Math.round(12+airtimeToMinutes(p.airtime)/top*46)+'px" title="'+esc(p.flight+', '+p.origin.icao+' to '+p.dest.icao+', '+p.airtime)+'" aria-label="'+esc(p.flight+', '+p.origin.icao+' to '+p.dest.icao)+'"></button>').join('')+'</div></section>';
  }
- root.innerHTML='<div class="hg"><button class="btn-quiet hg-back" id="hgBack">Back to all aircraft</button><div class="hg-one"><div>'+photo(a,1600)+'</div><div class="hg-info"><h1>'+esc(a.reg)+'</h1>'+(a.name?'<p class="hg-name">'+esc(a.name)+'</p>':'')+'<dl class="hg-facts">'+facts.map(x=>'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl><div class="hg-acts">'+(a.last?'<button class="btn-main" id="hgMap">Show '+esc(a.last.dest.icao)+' on the map</button>':'')+'<button class="btn-quiet" id="hgIdea">Find it a flight</button></div></div>'+life+'</div>'
+ root.innerHTML='<div class="hg"><button class="btn-quiet hg-back" id="hgBack">Back to all aircraft</button><div class="hg-one"><div>'+photo(a,1600)+'</div><div class="hg-info"><h1>'+esc(a.reg)+'</h1>'+(a.name?'<p class="hg-name">'+esc(a.name)+'</p>':'')+'<dl class="hg-facts">'+facts.map(x=>'<dt>'+x[0]+'</dt><dd>'+esc(x[1])+'</dd>').join('')+'</dl><div class="hg-acts">'+(a.last?'<button class="btn-main" id="hgMap">Show '+esc(a.last.dest.icao)+' on the map</button>':'')+''+(a.last?'<button class="btn-quiet" id="hgIdea">Find it a flight</button>':'')+'</div></div>'+life+'</div>'
   +(f.length?'<section class="hg-log"><h2>Flights</h2>'+f.map((p,i)=>'<div class="hg-row"><span>'+day(time(p))+'</span><b>'+esc(p.flight)+'</b><span>'+esc(p.origin.icao)+' to '+esc(p.dest.icao)+'</span><span>'+esc(AJ.pilotName(p.pilot))+'</span><span>'+esc(p.airtime)+'</span><button data-flight="'+i+'">Ticket</button></div>').join('')+'</section>':'')+'</div>';
  root.scrollTop=0;document.getElementById('hgBack').addEventListener('click',()=>{home();});
  root.querySelectorAll('[data-flight]').forEach(b=>b.addEventListener('click',()=>Ticket.open(f[b.dataset.flight])));
  document.getElementById('hgMap')?.addEventListener('click',()=>{const c=a.last.dest.icao;close();trgZ=2.2;setTimeout(()=>handleLabelClick(c,(_markerByIcao.get(c)||{lbl:document.body}).lbl),900);});
- document.getElementById('hgIdea').addEventListener('click',()=>{close();openFlightIdeas();const o=document.getElementById('fiOrigin'),t=document.getElementById('fiAircraft');if(a.last)o.value=a.last.dest.icao;t.value=(a.last&&a.last.aircraft)||a.type;});
+ document.getElementById('hgIdea')?.addEventListener('click',()=>{close();openFlightIdeas();const o=document.getElementById('fiOrigin'),t=document.getElementById('fiAircraft');if(a.last)o.value=a.last.dest.icao;t.value=(a.last&&a.last.aircraft)||a.type;});
 }
 root.addEventListener('click',e=>{const b=e.target.closest('.hg-item');if(b)one(b.dataset.key);});
 root.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove();},true);

@@ -2,11 +2,10 @@
 (()=>{'use strict';
 const START='2026-12';
 // Add a month here to choose its challenge yourself, e.g. '2027-03':'high'. Other months follow ORDER.
-const PICK={'2026-12':'countries','2027-01':'hangar'};
-const ORDER=['countries','hangar','airports','brands','high','flights'];
+const PICK={'2026-12':'countries'};
+const ORDER=['countries','airports','brands','high','flights'];
 const TYPES={
  countries:{goal:12,title:g=>'Land in or leave from '+g+' countries',unit:'country',units:'countries',help:'Every country at either end of a flight counts once.',items:p=>[p.origin,p.dest].map(a=>[a.country||inferCountryFromICAO(a.icao),country(a.country||inferCountryFromICAO(a.icao))])},
- hangar:{goal:6,title:g=>'Give '+g+' aircraft their first flight',unit:'aircraft',units:'aircraft',help:'Pick any aircraft marked "Never flown" in the hangar.',items:(p,before)=>{const k=normReg(p.reg);return FLEET_BY_REG[k]&&!before.regs.has(k)?[[k,p.reg]]:[];}},
  airports:{goal:12,title:g=>'Visit '+g+' airports new to us',unit:'airport',units:'airports',help:'Any airport the group has never used before this month.',items:(p,before)=>[p.origin,p.dest].filter(a=>!before.airports.has(a.icao)).map(a=>[a.icao,AJ.shortAirport(a.name)+' ('+a.icao+')'])},
  brands:{goal:8,title:g=>'Fly for '+g+' different Abel Jets brands',unit:'brand',units:'brands',help:'The brand comes from your callsign.',items:p=>p.subsidiary?[[p.subsidiary,p.subsidiary]]:[]},
  high:{goal:3,title:g=>'Use '+g+' airports above 1,000 m',unit:'airport',units:'airports',help:'Airport elevation of at least 1,000 m at either end.',items:p=>[p.origin,p.dest].filter(a=>parseFloat((AIRPORT_COORDS[a.icao]||{}).elev)>=3281).map(a=>[a.icao,AJ.shortAirport(a.name)+' ('+a.icao+')'])},
