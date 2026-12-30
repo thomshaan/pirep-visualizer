@@ -1,16 +1,14 @@
 /* Live now: aircraft flying on VATSIM at this moment, drawn differently from logged flights.
-   To show Abel Jets instead of the test airline, change SHOW to 'abel'. ?live=abel or ?live=emirates tries either one. */
+   Shown: every AJV callsign, and our own pilots (VATSIM ID in the flight log) on any other prefix we have logged.
+   Prefixes such as FCN also belong to other airlines, so those need one of our pilots. */
 (()=>{'use strict';
-const SHOW='emirates';
-const GROUPS={
- emirates:{name:'Emirates',note:'Test airline',match:p=>/^(UAE|EK)\d/i.test(p.callsign)},
- // One of our pilots (VATSIM ID in the flight log) using one of our callsigns. Prefixes alone, such as FCN, can belong to others.
- abel:{name:'Abel Jets',note:'',match:p=>abelIds().has(String(p.cid))&&!!getSubsidiaryFromCallsign(p.callsign)}
-};
 const FEED='https://data.vatsim.net/v3/vatsim-data.json',EVERY=30000,GREEN='#3DF5B0';
-const asked=new URLSearchParams(location.search).get('live'),group=GROUPS[asked]||GROUPS[SHOW];
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const abelIds=()=>new Set(((typeof _sheetRows!=='undefined'&&_sheetRows.new)||[]).map(r=>String(r.CID||'').trim()).filter(Boolean));
+const log=()=>(typeof _sheetRows!=='undefined'&&_sheetRows.new)||[],prefix=c=>(String(c||'').trim().toUpperCase().match(/^[A-Z]{3}(?=\d)/)||[''])[0];
+function ours(pilots){
+ const ids=new Set(log().map(r=>String(r.CID||'').trim()).filter(Boolean)),used=new Set(log().map(r=>prefix(r.Callsign)).filter(Boolean));
+ return pilots.filter(p=>{const x=prefix(p.callsign);return x==='AJV'||ids.has(String(p.cid))&&(used.has(x)||!!getSubsidiaryFromCallsign(p.callsign));});
+}
 const craft=new Map();let on=innerWidth>760,chosen=null,trail=null,layer=null,timer=0,failed=false,loaded=false,all=false,last=0;
 try{const s=localStorage.getItem('ajLive');if(s)on=s==='on';}catch(e){}
 
@@ -35,7 +33,7 @@ async function refresh(){
   const r=await fetch(FEED);if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json(),seen=new Set();if(!on)return;
   if(typeof globe==='undefined'||!globe){clearTimeout(timer);timer=setTimeout(refresh,1500);return;}
   textures();if(!layer){layer=new THREE.Group();globe.add(layer);}
-  d.pilots.filter(group.match).forEach(p=>{
+  ours(d.pilots).forEach(p=>{
    const id=p.cid+p.callsign,f=p.flight_plan||{},ground=p.groundspeed<40;seen.add(id);
    let a=craft.get(id);if(a&&a.ground!==ground){remove(a);craft.delete(id);a=null;}
    const info={callsign:p.callsign,lat:p.latitude,lon:p.longitude,alt:p.altitude,speed:p.groundspeed,heading:p.heading,from:f.departure||'',to:f.arrival||'',type:f.aircraft_short||'',at:Date.parse(p.last_updated)||Date.now(),ground};
@@ -93,7 +91,7 @@ function paint(){
  btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',on);card.hidden=!on;if(!on)return;
  const list=[...craft.values()].sort((a,b)=>a.ground-b.ground||a.callsign.localeCompare(b.callsign,'en',{numeric:true})),fly=list.filter(a=>!a.ground).length;
  const head='<div class="lv-head"><i></i><b>Live now</b><span>'+(loaded?fly+' flying':'')+'</span></div>';
- const sub='<p>'+esc(group.name)+(group.note?' ('+esc(group.note.toLowerCase())+')':'')+(loaded&&list.length>fly?', '+(list.length-fly)+' on the ground':'')+'</p>';
+ const sub='<p>'+'Abel Jets'+(loaded&&list.length>fly?', '+(list.length-fly)+' on the ground':'')+'</p>';
  let body='';
  if(!loaded)body='<p>'+(failed?'VATSIM could not be reached. Trying again shortly.':'Looking for flights on VATSIM…')+'</p>';
  else if(!list.length)body='<p>Nobody is flying right now. Be the first!</p>';
@@ -108,5 +106,5 @@ card.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){if
 btn.addEventListener('click',()=>{on=!on;try{localStorage.setItem('ajLive',on?'on':'off');}catch(e){}if(on)refresh();else choose(null);paint();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&on)refresh();});
 window.LiveNow={update,refresh,choose,craft};
-paint();if(group===GROUPS.abel)document.addEventListener('flightdata',refresh,{once:true});else refresh();
+paint();refresh();document.addEventListener('flightdata',refresh,{once:true});   // again once the log has told us who our pilots are
 })();
