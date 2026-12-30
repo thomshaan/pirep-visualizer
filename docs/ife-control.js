@@ -38,6 +38,7 @@ IFELink.on(linked);setInterval(linked,1000);
 /* ---------- lists ---------- */
 function draw(){
  const s=S();for(const k of['callsign','captain','message'])if(document.activeElement!==$(k))$(k).value=s[k];$('seconds').value=s.seconds;
+ $('pilots').innerHTML=(l=>(l.length>1?l.map((p,i)=>'<button data-room="'+p.room+'" aria-pressed="'+(p.room===IFE.room)+'">'+esc(who(p,i))+'</button>').join(''):'')+'<button id="newPilot">Add a pilot</button>')(IFE.roomList());$('drop').hidden=IFE.roomList().length<2;$('drop').textContent=dropping?'Press again to remove':'Remove this pilot from the panel';
  $('mins').innerHTML=s.away?'<button class="go" data-back>I\'m back</button><button data-more>5 more minutes</button>':[5,10,15,20,30].map(m=>'<button data-min="'+m+'">'+m+' min</button>').join('');
  $('chime').textContent=s.chime?'Chime is on':'Chime is off';$('chime').setAttribute('aria-pressed',s.chime);$('everyone').setAttribute('aria-pressed',s.pin==='crew'&&!s.spot);$('everyone').hidden=!mates().length;
  document.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed',s.look===b.dataset.look));document.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',(s.panel?s.side:'none')===b.dataset.side));
@@ -52,10 +53,15 @@ function online(){
  const have=new Set(mates().map(m=>m.callsign.toUpperCase()).concat(S().callsign.toUpperCase())),l=pilots.filter(p=>ours.has(String(p.cid))&&!have.has(p.callsign.toUpperCase()));
  $('online').innerHTML=l.length?'<p style="margin-top:14px">Abel Jets pilots online now:</p><div class="row">'+l.map(p=>'<button data-on="'+esc(p.callsign)+'" data-n="'+esc(ours.get(String(p.cid)))+'">Add '+esc(ours.get(String(p.cid)))+', '+esc(p.callsign)+'</button>').join('')+'</div>':'';
 }
+const who=(p,i)=>[p.captain.trim().split(/\s+/)[0],p.callsign].filter(Boolean).join(', ')||'Pilot '+(i+1);
+let dropping=0;const leave=f=>{if(wait){clearTimeout(wait);pending();}if(S().at)IFELink.push();setTimeout(f,600);};   // let the last change reach OBS first
 const id=()=>Math.random().toString(36).slice(2,9);
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset,s=S(),row=b.closest('.mate');
- if(d.look)IFE.set({look:d.look});
+ if(d.room){if(d.room!==IFE.room)leave(()=>IFE.openRoom(d.room));}
+ else if(b.id==='newPilot')leave(IFE.addRoom);
+ else if(b.id==='drop'){if(dropping)leave(IFE.dropRoom);else{dropping=setTimeout(()=>{dropping=0;draw();},4000);draw();}}
+ else if(d.look)IFE.set({look:d.look});
  else if(d.side)IFE.set(d.side==='none'?{panel:false}:{panel:true,side:d.side});
  else if(d.bar)IFE.set({bar:d.bar});
  else if(d.size)IFE.set({size:d.size});
@@ -73,10 +79,10 @@ document.addEventListener('click',e=>{
  else if(b.id==='chime')IFE.set({chime:!s.chime});
  else if(b.id==='try')chime();
  else if(b.id==='demo'){IFE.set({callsign:'DEMO'});load();}
- else if(b.id==='open')window.open(address('obs'),'ajIfeScreen');
- else if(d.copy){const u=address(d.copy);navigator.clipboard.writeText(u).then(()=>{$('note').textContent=d.copy==='control'?'Copied. Open it on your phone. Anyone with this link can change your screen, so keep it private.':'Copied. Paste it as the URL of the Browser source in OBS.';},()=>{$('note').innerHTML='Copy this link: <code>'+esc(u)+'</code>';});}
+ else if(b.id==='open')window.open(address('obs'),'ajIfeScreen'+IFE.room);
+ else if(d.copy){const u=address(d.copy);navigator.clipboard.writeText(u).then(()=>{$('note').textContent=d.copy==='control'?'Copied. Open it on your phone, or send it to the pilot who will use this overlay. Anyone with this link can change it.':'Copied. Paste it as the URL of the Browser source in OBS.';},()=>{$('note').innerHTML='Copy this link: <code>'+esc(u)+'</code>';});}
 });
-let wait=0;const later=f=>{clearTimeout(wait);wait=setTimeout(f,500);};
+let wait=0,pending=null;const later=f=>{clearTimeout(wait);pending=()=>{wait=0;f();};wait=setTimeout(pending,500);};
 document.addEventListener('input',e=>{
  const t=e.target,m=t.closest('.mate');
  if(m){const i=m.dataset.id,f=t.dataset.f,v=f==='callsign'?t.value.trim().toUpperCase():t.value;later(()=>change(i,{[f]:v}));}

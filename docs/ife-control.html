@@ -38,6 +38,7 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 <body>
 <main>
 <h1>In-flight control</h1>
+<div class="row" id="pilots" role="group" aria-label="Pilots"></div>
 <div id="status" role="status"><b>Enter your callsign</b></div>
 <div class="two">
  <label>Your callsign<input id="callsign" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AJV123"></label>
@@ -83,13 +84,17 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
  <li>Untick "Shutdown source when not visible" and "Refresh browser when scene becomes active".</li>
 </ol>
 <p>You only paste it once. Everything you change here then shows up in OBS by itself, whether this page is in Chrome, on your phone or docked in OBS.</p>
-<div class="row"><button data-copy="control">Copy control link for my phone</button><button id="open">Open the screen here</button></div>
+<div class="row"><button data-copy="control">Copy the control link</button><button id="open">Open the screen here</button></div>
 <p id="note" role="status"></p>
+<h2>More than one pilot</h2>
+<p>Every pilot has their own link, callsign and settings. If your friends stream from their own computer, they only need to open this page there. To run a second or third overlay yourself, press "Add a pilot" at the top and give each one its own Browser source.</p>
+<p>To hand an overlay to someone else, send them its control link. Anyone with that link can change that overlay, and only that one.</p>
+<div class="row"><button id="drop"></button></div>
 </main>
 <script src="./vendor/tz-lookup.js?v=1"></script>
 <script src="./ticket.js?v=2"></script>
-<script src="./ife-core.js?v=5"></script>
-<script src="./ife-link.js?v=1"></script>
-<script src="./ife-control.js?v=5"></script>
+<script src="./ife-core.js?v=6"></script>
+<script src="./ife-link.js?v=2"></script>
+<script src="./ife-control.js?v=6"></script>
 </body>
 </html>

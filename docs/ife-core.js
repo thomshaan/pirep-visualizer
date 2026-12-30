@@ -1,9 +1,30 @@
 /* In-flight entertainment, shared by the stream screen (ife.html) and the control panel (ife-control.html):
    settings that both stay in step with, the live VATSIM feed, and flight arithmetic. */
 (()=>{'use strict';
-const KEY='ajIfe',FEED='https://data.vatsim.net/v3/vatsim-data.json',RAD=Math.PI/180;
+const FEED='https://data.vatsim.net/v3/vatsim-data.json',RAD=Math.PI/180;
 const SCREENS=[['map','Moving map'],['info','Flight info'],['ticket','Ticket'],['dest','Destination'],['window','Out of the window'],['crew','Flying with us'],['support','SociaBuzz QR code']];
 const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:'top',panel:true,size:'m',moments:true,moment:null};
+
+/* ---------- rooms: every pilot has their own code, and settings are stored per code, so pilots never mix ---------- */
+const OLD='ajIfe',ROOM='ajIfeRoom',ROOMS='ajIfeRooms',SCREEN=!!document.getElementById('stage');
+const get=(k,o=localStorage)=>{try{return o.getItem(k)||'';}catch(e){return'';}},put=(k,v,o=localStorage)=>{try{o.setItem(k,v);}catch(e){}};
+const code=()=>[...crypto.getRandomValues(new Uint8Array(15))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+const rooms=()=>{try{const a=JSON.parse(get(ROOMS)||'[]');return Array.isArray(a)?a.filter(r=>/^[a-z0-9]{10,40}$/.test(r)):[];}catch(e){return[];}};
+const linkRoom=(location.hash.match(/r=([a-z0-9]{10,40})/)||[])[1]||'',home=get(ROOM);
+let room=linkRoom||(SCREEN?'':get(ROOM,sessionStorage))||home||(SCREEN?'':code());
+const keyOf=r=>r?OLD+':'+r:OLD,KEY=keyOf(room);
+if(room){
+ if(!get(KEY)&&get(OLD)&&(!home||home===room)){put(KEY,get(OLD));try{localStorage.removeItem(OLD);}catch(e){}}   // settings from before rooms had their own
+ const all=rooms();if(home&&!all.includes(home))all.push(home);if(!all.includes(room))all.push(room);put(ROOMS,JSON.stringify(all));
+ if(!home)put(ROOM,room);
+ if(!SCREEN){put(ROOM,room,sessionStorage);if(linkRoom)history.replaceState(null,'',location.pathname+location.search);}   // the code is a key: keep it out of the address bar, which may be on stream
+}
+window.addEventListener('hashchange',()=>location.reload());
+if(SCREEN&&!linkRoom)setInterval(()=>{const r=get(ROOM);if(r&&r!==room)location.reload();},1500);   // a screen without a code follows the panel
+function openRoom(r){put(ROOM,r);put(ROOM,r,sessionStorage);location.reload();}
+function addRoom(){const r=code(),{look,side,bar,panel,size,seconds,chime,moments,screens}=state;put(keyOf(r),JSON.stringify({look,side,bar,panel,size,seconds,chime,moments,screens,at:Date.now()}));put(ROOMS,JSON.stringify([...rooms(),r]));openRoom(r);}
+function dropRoom(){const l=rooms().filter(r=>r!==room);if(!l.length)return;try{localStorage.removeItem(KEY);}catch(e){}put(ROOMS,JSON.stringify(l));openRoom(l[0]);}
+const roomList=()=>rooms().map(r=>{let s={};try{s=r===room?state:JSON.parse(get(keyOf(r))||'{}');}catch(e){}return{room:r,captain:s.captain||'',callsign:s.callsign||''};});
 
 /* ---------- settings: localStorage + BroadcastChannel (an OBS dock and an OBS source share both), newest wins ---------- */
 const clean=s=>({...DEFAULTS,...s,screens:{...DEFAULTS.screens,...(s&&s.screens)},bar:s&&typeof s.bar==='string'?s.bar:s&&s.bar===false?'off':'top',team:Array.isArray(s&&s.team)?s.team.slice(0,24):[]});
@@ -62,5 +83,5 @@ const level=f=>f.alt>=18000?'FL'+String(Math.round(f.alt/100)).padStart(3,'0'):(
 let regions=null;try{regions=new Intl.DisplayNames(['en'],{type:'region'});}catch(e){}
 const country=c=>{try{return regions.of(c);}catch(e){return c;}};
 const localTime=(a,at=Date.now())=>{try{return new Date(at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tzlookup(a.lat,a.lon)});}catch(e){return'';}};
-window.IFE={SCREENS,get state(){return state;},set,take,on(f){listeners.push(f);},encode,vec,geo,dot,norm,angle,km,along,bearing,sun,loadAirports,airport,feed,find,flight,esc,span,level,country,localTime};
+window.IFE={get room(){return room;},openRoom,addRoom,dropRoom,roomList,code,SCREENS,get state(){return state;},set,take,on(f){listeners.push(f);},encode,vec,geo,dot,norm,angle,km,along,bearing,sun,loadAirports,airport,feed,find,flight,esc,span,level,country,localTime};
 })();

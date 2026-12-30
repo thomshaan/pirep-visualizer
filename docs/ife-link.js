@@ -2,11 +2,9 @@
    Both join a private "room" (a random code in the link). Settings travel through two public MQTT relays, encrypted with
    a key made from that code, so the relays only see scrambled data. The relays keep the last message for late joiners. */
 (()=>{'use strict';
-const RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],ROOM='ajIfeRoom',SCREEN=!!document.getElementById('stage');
+const RELAYS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],SCREEN=!!document.getElementById('stage');
 const enc=new TextEncoder(),dec=new TextDecoder(),hash=t=>crypto.subtle.digest('SHA-256',enc.encode(t));
 let room='',key=null,topic='',relays=[],seen={at:0,when:0},listeners=[],newest=0,sent=0,timer=0;
-const read=()=>{try{return localStorage.getItem(ROOM)||'';}catch(e){return'';}},keep=r=>{try{localStorage.setItem(ROOM,r);}catch(e){}};
-const fresh=()=>[...crypto.getRandomValues(new Uint8Array(15))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 
 /* ---------- MQTT 3.1.1, only what is needed ---------- */
 const str=t=>{const b=enc.encode(t);return[b.length>>8,b.length&255,...b];};
@@ -20,7 +18,7 @@ function relay(url){
  }
  function open(){
   if(closed)return;try{ws=new WebSocket(url,'mqtt');}catch(e){return;}ws.binaryType='arraybuffer';buf=new Uint8Array(0);
-  ws.onopen=()=>{ws.send(packet(0x10,new Uint8Array([...str('MQTT'),4,2,0,60,...str('aj'+fresh())])));clearInterval(ping);ping=setInterval(()=>{if(up)ws.send(new Uint8Array([0xC0,0]));},30000);};
+  ws.onopen=()=>{ws.send(packet(0x10,new Uint8Array([...str('MQTT'),4,2,0,60,...str('aj'+IFE.code())])));clearInterval(ping);ping=setInterval(()=>{if(up)ws.send(new Uint8Array([0xC0,0]));},30000);};
   ws.onmessage=e=>{const a=new Uint8Array(e.data),c=new Uint8Array(buf.length+a.length);c.set(buf);c.set(a,buf.length);buf=c;
    for(;;){if(buf.length<2)return;let i=1,l=0,m=1,d;do{if(i>=buf.length)return;d=buf[i++];l+=(d&127)*m;m*=128;}while(d&128);if(buf.length<i+l)return;const t=buf[0],body=buf.slice(i,i+l);buf=buf.slice(i+l);handle(t,body);}};
   ws.onclose=()=>{up=false;clearInterval(ping);tell();if(!closed){retry=setTimeout(open,wait);wait=Math.min(60000,wait*2);}};
@@ -40,22 +38,20 @@ async function receive(t,b){
 }
 async function out(sub,o,retain){if(!key)return;const d=await seal(o);relays.forEach(r=>r.send(sub,d,retain));}
 function push(){clearTimeout(timer);timer=setTimeout(()=>{newest=Math.max(newest,IFE.state.at);sent=IFE.state.at;out('/state',IFE.state,true);},250);}
-const wire='BroadcastChannel' in window?new BroadcastChannel('ajIfeSeen'):null;
+const wire='BroadcastChannel' in window?new BroadcastChannel('ajIfeSeen:'+IFE.room):null;
 function report(){if(!SCREEN)return;out('/seen',{at:IFE.state.at},false);if(wire)wire.postMessage(IFE.state.at);}
 if(wire)wire.onmessage=e=>{if(!SCREEN)mark(e.data);};
 function mark(at){seen={at,when:Date.now()};tell();}
 const tell=()=>listeners.forEach(f=>f());
 
 async function join(r){
- if(!r||r===room||!crypto.subtle)return;room=r;keep(r);relays.forEach(x=>x.close());relays=[];newest=0;
+ if(!r||r===room||!crypto.subtle)return;room=r;relays.forEach(x=>x.close());relays=[];newest=0;
  const k=await hash('abeljets-ife-key:'+r),t=await hash('abeljets-ife-topic:'+r);if(room!==r)return;
  key=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['encrypt','decrypt']);topic='abeljets/ife/'+[...new Uint8Array(t)].slice(0,16).map(b=>b.toString(16).padStart(2,'0')).join('');
  relays=RELAYS.map(relay);tell();
 }
-const inLink=(location.hash.match(/r=([a-z0-9]{10,40})/)||[])[1];
-join(inLink||read()||(SCREEN?'':fresh()));
-window.addEventListener('storage',e=>{if(e.key===ROOM&&e.newValue&&!inLink)join(e.newValue);});
+join(IFE.room);
 IFE.on((s,mine)=>{if(mine)push();else if(SCREEN)report();});
 if(SCREEN)setInterval(report,20000);
-window.IFELink={get room(){return room;},get online(){return relays.some(r=>r.up);},get relays(){return relays.map(r=>r.up);},get seen(){return seen;},on(f){listeners.push(f);}};
+window.IFELink={push,get room(){return room;},get online(){return relays.some(r=>r.up);},get relays(){return relays.map(r=>r.up);},get seen(){return seen;},on(f){listeners.push(f);}};
 })();
