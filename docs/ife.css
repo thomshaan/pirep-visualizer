@@ -116,6 +116,12 @@ footer>div:last-child{text-align:right}
 
 .overlay #moment{top:168px!important}
 
+/* card size, set in the control panel */
+.overlay .screen{scale:var(--size,.75);transform-origin:100% 100%}.overlay.left .screen{transform-origin:0 100%}
+.overlay #message{padding:10px 20px;font-size:23px}.overlay header em{padding:10px 20px;font-size:24px}
+.overlay:not(.bar-bottom):is(.away,.told) .screen{bottom:122px}.overlay.bar-bottom:is(.away,.told) .screen{bottom:206px}
+.overlay #moment{scale:calc(.72*(.25 + .75*var(--size,.75)))!important}
+
 /* ---- motion: plays when something changes, then everything rests ---- */
 :root{--ease:cubic-bezier(.16,.84,.24,1);--brand:linear-gradient(90deg,#811f5e,#c1236b,#e23661,#f36e4d,#ff7e00)}
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}

@@ -41,7 +41,7 @@ function draw(){
  $('mins').innerHTML=s.away?'<button class="go" data-back>I\'m back</button><button data-more>5 more minutes</button>':[5,10,15,20,30].map(m=>'<button data-min="'+m+'">'+m+' min</button>').join('');
  $('chime').textContent=s.chime?'Chime is on':'Chime is off';$('chime').setAttribute('aria-pressed',s.chime);$('everyone').setAttribute('aria-pressed',s.pin==='crew'&&!s.spot);$('everyone').hidden=!mates().length;
  document.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed',s.look===b.dataset.look));document.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',(s.panel?s.side:'none')===b.dataset.side));
- $('sides').hidden=s.look!=='overlay';document.querySelectorAll('[data-bar]').forEach(b=>b.setAttribute('aria-pressed',s.bar===b.dataset.bar));
+ $('sides').hidden=s.look!=='overlay';document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',s.size===b.dataset.size));document.querySelectorAll('[data-bar]').forEach(b=>b.setAttribute('aria-pressed',s.bar===b.dataset.bar));
  $('moments').textContent=s.moments?'Automatic moments are on':'Automatic moments are off';$('moments').setAttribute('aria-pressed',s.moments);
  $('lookNote').textContent={off:'Nothing is on your stream. The chime still works.',overlay:'A flight bar and a small panel over your own stream.',full:'Covers the whole picture, for when you are away.'}[s.look];
  $('screens').innerHTML=IFE.SCREENS.map(([k,n])=>'<div class="scr"><input type="checkbox" id="c-'+k+'" data-screen="'+k+'"'+(s.screens[k]?' checked':'')+'><label for="c-'+k+'">'+n+'</label><button data-pin="'+k+'" aria-pressed="'+(s.pin===k&&!s.spot)+'">'+(s.pin===k?'Staying on':'Stay on')+'</button></div>').join('');
@@ -58,6 +58,7 @@ document.addEventListener('click',e=>{
  if(d.look)IFE.set({look:d.look});
  else if(d.side)IFE.set(d.side==='none'?{panel:false}:{panel:true,side:d.side});
  else if(d.bar)IFE.set({bar:d.bar});
+ else if(d.size)IFE.set({size:d.size});
  else if(b.id==='moments')IFE.set({moments:!s.moments});
  else if(b.id==='play')IFE.set({moment:{at:Date.now(),title:$('mTitle').value.trim()||'Hello from the flight deck',text:$('mText').value.trim()}});
  else if(d.min){const n=Date.now();IFE.set({away:{start:n,until:n+d.min*6e4}});}
