@@ -62,17 +62,18 @@ function source(){
 }
 IFESim.on(()=>{const f=IFESim.find(pilots,S().callsign);if(f)me=f;source();});setInterval(source,1000);
 /* ---------- tabs ---------- */
-const TABS=['setup','show','crew','mom','scr'],lift=()=>$('head').style.setProperty('--up',-$('tabs').offsetTop+'px');   // in a short dock only the menu row stays in view
+const TABS=['live','crew','look','setup'],lift=()=>$('head').style.setProperty('--up',-$('tabs').offsetTop+'px');   // in a short dock only the tabs stay in view
 if(window.ResizeObserver)new ResizeObserver(lift).observe($('head'));
-function tab(k){for(const t of TABS){$(t).hidden=t!==k;$('t-'+t).setAttribute('aria-expanded',t===k);}try{sessionStorage.setItem('ajIfeTab',k);}catch(e){}scrollTo(0,0);now();}
-// While a menu is closed, what is running on stream can still be ended from the top.
+function tab(k,focus){if(!TABS.includes(k))k='live';for(const t of TABS){const b=$('t-'+t);$(t).hidden=t!==k;b.setAttribute('aria-selected',t===k);b.tabIndex=t===k?0:-1;}if(focus)$('t-'+k).focus();try{sessionStorage.setItem('ajIfeTab',k);}catch(e){}scrollTo(0,0);now();}
+$('tabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();tab(TABS[(TABS.findIndex(t=>!$(t).hidden)+d+4)%4],true);}});
+// On another tab, what is running on stream can still be ended from the top.
 function now(){
- const n=IFELink.seen,on=alive()&&CUES[n.show]&&$('show').hidden,a=S().away&&$('mom').hidden,e=$('now'),b=e.querySelector('button');e.hidden=!on&&!a;if(e.hidden)return;
+ const n=IFELink.seen,on=alive()&&CUES[n.show]&&$('live').hidden,a=S().away&&$('live').hidden,e=$('now'),b=e.querySelector('button');e.hidden=!on&&!a;if(e.hidden)return;
  const t=on?CUES[n.show][0]+' is on your stream':'Back in '+$('away').textContent,l=on?(n.show==='safety'?'Stop':'Take it away'):"I'm back";
  if(e.firstChild.textContent!==t)e.firstChild.textContent=t;if(b.textContent!==l)b.textContent=l;b.toggleAttribute('data-stop',!!on);b.toggleAttribute('data-back',!on);
 }
 setInterval(now,500);
-let first=null;try{first=sessionStorage.getItem('ajIfeTab');}catch(e){}tab(first??(S().callsign?'show':'setup'));
+let first='live';try{first=sessionStorage.getItem('ajIfeTab');}catch(e){}tab(first);
 IFELink.on(linked);IFELink.on(cues);setInterval(linked,1000);setInterval(cues,500);
 
 /* ---------- lists ---------- */
@@ -111,7 +112,7 @@ document.addEventListener('click',e=>{
  else if(d.side)IFE.set(d.side==='none'?{panel:false}:{panel:true,side:d.side});
  else if(d.bar)IFE.set({bar:d.bar});
  else if(d.size)IFE.set({size:d.size});
- else if(d.tab)tab($(d.tab).hidden?d.tab:'');
+ else if(d.tab)tab(d.tab);
  else if(d.go){tab(d.go);$(b.id==='toSim'?'simHead':'obsHead').scrollIntoView();}
  else if(d.sign)IFE.set({sign:{at:Date.now(),on:d.sign==='on'}});
  else if(b.id==='tryLanding')IFE.set({tryLanding:{at:Date.now()}});
