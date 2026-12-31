@@ -1,7 +1,8 @@
 /* A 1920x1080 picture, scaled to whatever size the browser source is. Nothing under 26px, so it survives YouTube on a phone. */
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#1c0815}
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:linear-gradient(150deg,#1c0815,#4a1137 60%,#811f5e);color:#fff;font:600 30px/1.4 "Eina 01","Eina","Plus Jakarta Sans",sans-serif}
+#stage,#show{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;color:#fff;font:600 30px/1.4 "Eina 01","Eina","Plus Jakarta Sans",sans-serif}
+#stage{background:linear-gradient(150deg,#1c0815,#4a1137 60%,#811f5e)}
 .screen{position:absolute;inset:0;opacity:0;visibility:hidden;background:linear-gradient(150deg,#1c0815,#4a1137 60%,#811f5e)}
 .screen.on{opacity:1;visibility:visible}
 header{position:absolute;left:0;right:0;top:0;height:104px;display:flex;align-items:center;gap:20px;padding:0 48px;background:linear-gradient(90deg,#811f5e,#c1236b 38%,#e23661 62%,#f36e4d 84%,#ff7e00)}

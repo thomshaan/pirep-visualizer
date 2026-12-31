@@ -18,14 +18,14 @@ function relay(url){
  }
  function open(){
   if(closed)return;try{ws=new WebSocket(url,'mqtt');}catch(e){return;}ws.binaryType='arraybuffer';buf=new Uint8Array(0);
-  ws.onopen=()=>{ws.send(packet(0x10,new Uint8Array([...str('MQTT'),4,2,0,60,...str('aj'+IFE.code())])));clearInterval(ping);ping=setInterval(()=>{if(up)ws.send(new Uint8Array([0xC0,0]));},30000);};
+  ws.onopen=()=>{ws.send(packet(0x10,new Uint8Array([...str('MQTT'),4,2,0,60,...str('aj'+IFE.code())])));if(ping)ping();ping=IFE.every(30000,()=>{if(up)ws.send(new Uint8Array([0xC0,0]));});};
   ws.onmessage=e=>{const a=new Uint8Array(e.data),c=new Uint8Array(buf.length+a.length);c.set(buf);c.set(a,buf.length);buf=c;
    for(;;){if(buf.length<2)return;let i=1,l=0,m=1,d;do{if(i>=buf.length)return;d=buf[i++];l+=(d&127)*m;m*=128;}while(d&128);if(buf.length<i+l)return;const t=buf[0],body=buf.slice(i,i+l);buf=buf.slice(i+l);handle(t,body);}};
-  ws.onclose=()=>{up=false;clearInterval(ping);tell();if(!closed){retry=setTimeout(open,wait);wait=Math.min(60000,wait*2);}};
+  ws.onclose=()=>{up=false;if(ping)ping();tell();if(!closed){retry=IFE.after(wait,open);wait=Math.min(60000,wait*2);}};
   ws.onerror=()=>{};
  }
  open();
- return{get up(){return up;},send(sub,data,retain){if(up)ws.send(packet(0x30|(retain?1:0),new Uint8Array([...str(topic+sub),...data])));},close(){closed=true;clearTimeout(retry);clearInterval(ping);if(ws)ws.close();}};
+ return{get up(){return up;},send(sub,data,retain){if(up)ws.send(packet(0x30|(retain?1:0),new Uint8Array([...str(topic+sub),...data])));},close(){closed=true;if(retry)retry();if(ping)ping();if(ws)ws.close();}};
 }
 
 /* ---------- messages ---------- */
@@ -34,14 +34,15 @@ const unseal=async b=>JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'A
 async function receive(t,b){
  let o;try{o=await unseal(b);}catch(e){return;}   // not ours, or damaged
  if(t===topic+'/state'){newest=Math.max(newest,o.at||0);IFE.take(o);if(SCREEN)report();}
- else if(t===topic+'/seen'&&!SCREEN)mark(o.at);
+ else if(t===topic+'/seen'&&!SCREEN)mark(o);
 }
 async function out(sub,o,retain){if(!key)return;const d=await seal(o);relays.forEach(r=>r.send(sub,d,retain));}
 function push(){clearTimeout(timer);timer=setTimeout(()=>{newest=Math.max(newest,IFE.state.at);sent=IFE.state.at;out('/state',IFE.state,true);},250);}
 const wire='BroadcastChannel' in window?new BroadcastChannel('ajIfeSeen:'+IFE.room):null;
-function report(){if(!SCREEN)return;out('/seen',{at:IFE.state.at},false);if(wire)wire.postMessage(IFE.state.at);}
+let doing={};   // what the screen is showing, for the panel
+function report(more){if(!SCREEN)return;if(more)doing={...doing,...more};const o={at:IFE.state.at,...doing};out('/seen',o,false);if(wire)wire.postMessage(o);}
 if(wire)wire.onmessage=e=>{if(!SCREEN)mark(e.data);};
-function mark(at){seen={at,when:Date.now()};tell();}
+function mark(o){seen={...(typeof o==='object'?o:{at:o}),when:Date.now()};tell();}
 const tell=()=>listeners.forEach(f=>f());
 
 async function join(r){
@@ -52,6 +53,6 @@ async function join(r){
 }
 join(IFE.room);
 IFE.on((s,mine)=>{if(mine)push();else if(SCREEN)report();});
-if(SCREEN)setInterval(report,20000);
-window.IFELink={push,get room(){return room;},get online(){return relays.some(r=>r.up);},get relays(){return relays.map(r=>r.up);},get seen(){return seen;},on(f){listeners.push(f);}};
+if(SCREEN)IFE.every(20000,()=>report());
+window.IFELink={push,report,get room(){return room;},get online(){return relays.some(r=>r.up);},get relays(){return relays.map(r=>r.up);},get seen(){return seen;},on(f){listeners.push(f);}};
 })();

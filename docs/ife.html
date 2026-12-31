@@ -6,7 +6,8 @@
 <title>Abel Jets in-flight entertainment</title>
 <link rel="icon" href="./occ-favicon.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-<link rel="stylesheet" href="./ife.css?v=6">
+<link rel="stylesheet" href="./ife.css?v=7">
+<link rel="stylesheet" href="./ife-show.css?v=1">
 </head>
 <body>
 <div id="stage">
@@ -24,18 +25,26 @@
     <svg viewBox="0 0 1920 172" aria-hidden="true"><defs><linearGradient id="tb" x2="0" y2="1"><stop offset=".12" stop-color="#811f5e"/><stop offset="1" stop-color="#cf4a48"/></linearGradient></defs>
       <path fill="#1c081573" d="M0 8H1920L1868 94H1142L1056 150H862L780 94H66Z"/><path fill="url(#tb)" d="M0 8H1920L1866 86H1136L1050 140H868L789 86H75Z"/></svg>
     <div id="line"><i></i></div>
-    <div class="c l" style="left:137px"><b data-c="type">–</b><small>Aircraft</small></div><div class="c l" style="left:310px"><b data-c="callsign">–</b><small>Callsign</small></div><div class="c l" style="left:495px"><b data-c="zulu">–</b><small>Flight Time</small></div>
+    <div class="c l" style="left:137px"><b data-c="type">–</b><small>Aircraft</small></div><div class="c l" style="left:310px"><b data-c="callsign">–</b><small>Callsign</small></div><div class="c l" style="left:495px"><b data-c="block">–</b><small>Block Time</small></div>
     <div class="c mid" style="left:750px"><small>Departure</small><b data-c="from">–</b></div><div class="c mid" style="left:978px"><b data-c="to">–</b><small>Arrival</small></div>
     <div class="c" style="left:1296px"><b data-c="alt">–</b><small>Altitude</small></div><div class="c" style="left:1461px"><b data-c="hdg">–</b><small>HDG</small></div><div class="c" style="left:1644px"><b data-c="gs">–</b><small>Ground Speed</small></div>
     <img src="./assets/recap/lion.svg" alt="">
   </div>
   <div id="moment" aria-live="polite"><i></i><i></i><i></i><p><img src="./assets/recap/lion.svg" alt=""><span><b></b><small></small></span></p></div>
 </div>
+<div id="show">
+  <div id="full"><i></i><i></i><i></i><i></i><i></i>
+    <div class="scene" id="sFilm"><video muted playsinline preload="auto"><source src="./assets/intro/intro.webm" type="video/webm"><source src="./assets/intro/intro.mp4" type="video/mp4"></video><img src="./assets/intro/intro-end.webp" alt=""></div>
+    <div class="scene" id="sFlight"></div><div class="scene" id="sCredits"></div><div class="scene" id="sBye"><div><h1>See you on the next flight</h1><p>Scan to support us</p></div><canvas width="760" height="760"></canvas></div>
+  </div>
+  <div id="pad"><div id="glass"><div id="player"></div><div id="boot"><img src="./assets/recap/lion.svg" alt=""><b>Safety briefing</b><u><i></i></u></div></div></div>
+</div>
 <script src="./vendor/tz-lookup.js?v=1"></script>
 <script src="./vendor/qrcode.js?v=1"></script>
 <script src="./ticket.js?v=2"></script>
-<script src="./ife-core.js?v=6"></script>
-<script src="./ife-link.js?v=2"></script>
-<script src="./ife.js?v=5"></script>
+<script src="./ife-core.js?v=7"></script>
+<script src="./ife-link.js?v=3"></script>
+<script src="./ife.js?v=6"></script>
+<script src="./ife-show.js?v=1"></script>
 </body>
 </html>

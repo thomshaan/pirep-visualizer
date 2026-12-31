@@ -27,17 +27,33 @@ function status(){
  if(late)ring('late'+a.start,45000);if(soon&&me)ring('descent'+me.callsign+me.logon,a?60000:0);
 }
 
+/* ---------- opening, safety briefing, closing: asked twice, so a stray click starts nothing ---------- */
+const CUES={opening:['Opening','Logo film, route and crew, then your simulator. About 14 seconds.'],safety:['Safety briefing','Your video on a tablet. It slides away when the video ends.'],closing:['Closing','Thank you, flight summary, crew and the SociaBuzz code. Stays until you take it away.']};
+let asking='',asked=0,sentCue=null,cueKey='';
+const alive=()=>Date.now()-IFELink.seen.when<50000;
+function cues(){
+ const n=IFELink.seen,on=alive()&&CUES[n.show]?n.show:'',waiting=sentCue&&Date.now()-sentCue.when<12000&&!(n.at>=sentCue.at);
+ if(asking&&Date.now()-asked>8000)asking='';
+ const k=[on,asking].join();if(k!==cueKey){cueKey=k;
+  $('cues').innerHTML=Object.entries(CUES).map(([c,[t,d]])=>'<div class="cue"><div><b>'+t+'</b>'+d+'</div>'+(on===c?'<button data-stop>'+(c==='safety'?'Stop':'Take it away')+'</button>':'<button data-cue="'+c+'">Start…</button>')+'</div>').join('');
+  $('sure').hidden=!asking;if(asking)$('sure').querySelector('b').textContent='Start "'+CUES[asking][0]+'" on your stream?'+(on?' It replaces "'+CUES[on][0]+'".':'');}
+ const t=waiting?'Sending to OBS…':on?'"'+CUES[on][0]+'" is on your stream now.'+(n.note?' '+n.note:''):sentCue&&!(n.at>=sentCue.at)?'OBS has not answered. Is the Browser source open?':alive()?n.note||'':'The screen in OBS is not connected, so nothing would show yet.';
+ if($('cueNote').textContent!==t)$('cueNote').textContent=t;
+}
+function cue(kind){IFE.set({cue:{at:Date.now(),kind}});sentCue={at:IFE.state.at,when:Date.now()};cues();}
+function held(){const s=S(),who=s.spot&&mates().find(m=>m.id===s.spot),t=who?who.name+' is staying on screen, so the screens do not change.':s.pin?(IFE.SCREENS.find(x=>x[0]===s.pin)||['',''])[1]+' is set to stay on, so the screens do not change.':'';$('hold').hidden=!t;$('hold').querySelector('span').textContent=t;}
+
 /* ---------- is OBS listening? ---------- */
 function linked(){
  const e=$('link'),n=IFELink.seen,alive=Date.now()-n.when<50000;let t;
  if(alive)t=n.at>=S().at?'Connected. The screen shows your latest change.':'Connected. Sending your change…';else if(n.when)t='The screen has gone quiet. Is OBS open?';else t=IFELink.online?'Waiting for the screen in OBS.':'Connecting…';
  e.className=alive?'good':'';if(e.textContent!==t)e.textContent=t;
 }
-IFELink.on(linked);setInterval(linked,1000);
+IFELink.on(linked);IFELink.on(cues);setInterval(linked,1000);setInterval(cues,500);
 
 /* ---------- lists ---------- */
 function draw(){
- const s=S();for(const k of['callsign','captain','message'])if(document.activeElement!==$(k))$(k).value=s[k];$('seconds').value=s.seconds;
+ const s=S();for(const k of['callsign','captain','message','video','off','volume'])if(document.activeElement!==$(k))$(k).value=s[k];$('seconds').value=s.seconds;
  $('pilots').innerHTML=(l=>(l.length>1?l.map((p,i)=>'<button data-room="'+p.room+'" aria-pressed="'+(p.room===IFE.room)+'">'+esc(who(p,i))+'</button>').join(''):'')+'<button id="newPilot">Add a pilot</button>')(IFE.roomList());$('drop').hidden=IFE.roomList().length<2;$('drop').textContent=dropping?'Press again to remove':'Remove this pilot from the panel';
  $('mins').innerHTML=s.away?'<button class="go" data-back>I\'m back</button><button data-more>5 more minutes</button>':[5,10,15,20,30].map(m=>'<button data-min="'+m+'">'+m+' min</button>').join('');
  $('chime').textContent=s.chime?'Chime is on':'Chime is off';$('chime').setAttribute('aria-pressed',s.chime);$('everyone').setAttribute('aria-pressed',s.pin==='crew'&&!s.spot);$('everyone').hidden=!mates().length;
@@ -47,6 +63,7 @@ function draw(){
  $('lookNote').textContent={off:'Nothing is on your stream. The chime still works.',overlay:'A flight bar and a small panel over your own stream.',full:'Covers the whole picture, for when you are away.'}[s.look];
  $('screens').innerHTML=IFE.SCREENS.map(([k,n])=>'<div class="scr"><input type="checkbox" id="c-'+k+'" data-screen="'+k+'"'+(s.screens[k]?' checked':'')+'><label for="c-'+k+'">'+n+'</label><button data-pin="'+k+'" aria-pressed="'+(s.pin===k&&!s.spot)+'">'+(s.pin===k?'Staying on':'Stay on')+'</button></div>').join('');
  if(!$('team').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')$('team').innerHTML=mates().map(m=>'<div class="mate" data-id="'+m.id+'"><div class="two"><input data-f="name" aria-label="Name" placeholder="Name" value="'+esc(m.name)+'"><input data-f="callsign" aria-label="Callsign" placeholder="Callsign (optional)" autocapitalize="characters" value="'+esc(m.callsign)+'"></div><input data-f="note" aria-label="Something to say about them" placeholder="Something to say about them (optional)" maxlength="90" value="'+esc(m.note)+'"><div class="row"><button data-spot aria-pressed="'+(s.spot===m.id)+'">'+(s.spot===m.id?'On screen now':'Show on screen')+'</button><button data-del>Remove</button></div></div>').join('')||'<p>Add the people flying with you. With a callsign, the screen also shows where they are.</p>';
+ $('volumeNow').textContent=s.volume+'%';document.querySelectorAll('[data-pad]').forEach(b=>b.setAttribute('aria-pressed',s.pad===b.dataset.pad));held();cues();
  online();status();stayAwake();
 }
 function online(){
@@ -61,6 +78,12 @@ document.addEventListener('click',e=>{
  if(d.room){if(d.room!==IFE.room)leave(()=>IFE.openRoom(d.room));}
  else if(b.id==='newPilot')leave(IFE.addRoom);
  else if(b.id==='drop'){if(dropping)leave(IFE.dropRoom);else{dropping=setTimeout(()=>{dropping=0;draw();},4000);draw();}}
+ else if(d.cue){asking=d.cue;asked=Date.now();cues();$('no').focus();}
+ else if(b.id==='no'){asking='';cues();}
+ else if(b.id==='yes'){if(!asking||Date.now()-asked<400)return;const k=asking;asking='';cue(k);}
+ else if('stop' in d)cue('');
+ else if(d.pad)IFE.set({pad:d.pad});
+ else if(b.id==='resume')IFE.set({pin:'',spot:''});
  else if(d.look)IFE.set({look:d.look});
  else if(d.side)IFE.set(d.side==='none'?{panel:false}:{panel:true,side:d.side});
  else if(d.bar)IFE.set({bar:d.bar});
@@ -88,7 +111,10 @@ document.addEventListener('input',e=>{
  if(m){const i=m.dataset.id,f=t.dataset.f,v=f==='callsign'?t.value.trim().toUpperCase():t.value;later(()=>change(i,{[f]:v}));}
  else if(t.dataset.screen)IFE.set({screens:{...S().screens,[t.dataset.screen]:t.checked}});
  else if(t.id==='seconds')IFE.set({seconds:+t.value});
- else if(t.id==='callsign')later(()=>{IFE.set({callsign:t.value.trim().toUpperCase()});load();});
+ else if(t.id==='callsign')later(()=>{IFE.set({callsign:t.value.trim().toUpperCase(),off:''});load();});
+ else if(t.id==='off')later(()=>IFE.set({off:t.value.trim()}));
+ else if(t.id==='volume'){$('volumeNow').textContent=t.value+'%';later(()=>IFE.set({volume:+t.value}));}
+ else if(t.id==='video')later(()=>IFE.set({video:t.value.trim()}));
  else if(t.id==='captain'||t.id==='message')later(()=>IFE.set({[t.id]:t.value.trimStart()}));
 });
 document.addEventListener('focusout',e=>{if(e.target.closest('.mate'))setTimeout(draw,600);});

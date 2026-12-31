@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const FEED='https://data.vatsim.net/v3/vatsim-data.json',RAD=Math.PI/180;
 const SCREENS=[['map','Moving map'],['info','Flight info'],['ticket','Ticket'],['dest','Destination'],['window','Out of the window'],['crew','Flying with us'],['support','SociaBuzz QR code']];
-const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:'top',panel:true,size:'m',moments:true,moment:null};
+const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:'top',panel:true,size:'m',moments:true,moment:null,cue:null,video:'https://www.youtube.com/watch?v=Z2S2mEMN1bw',volume:80,pad:'centre',off:''};
 
 /* ---------- rooms: every pilot has their own code, and settings are stored per code, so pilots never mix ---------- */
 const OLD='ajIfe',ROOM='ajIfeRoom',ROOMS='ajIfeRooms',SCREEN=!!document.getElementById('stage');
@@ -22,7 +22,7 @@ if(room){
 window.addEventListener('hashchange',()=>location.reload());
 if(SCREEN&&!linkRoom)setInterval(()=>{const r=get(ROOM);if(r&&r!==room)location.reload();},1500);   // a screen without a code follows the panel
 function openRoom(r){put(ROOM,r);put(ROOM,r,sessionStorage);location.reload();}
-function addRoom(){const r=code(),{look,side,bar,panel,size,seconds,chime,moments,screens}=state;put(keyOf(r),JSON.stringify({look,side,bar,panel,size,seconds,chime,moments,screens,at:Date.now()}));put(ROOMS,JSON.stringify([...rooms(),r]));openRoom(r);}
+function addRoom(){const r=code(),{look,side,bar,panel,size,seconds,chime,moments,screens,video,volume,pad}=state;put(keyOf(r),JSON.stringify({look,side,bar,panel,size,seconds,chime,moments,screens,video,volume,pad,at:Date.now()}));put(ROOMS,JSON.stringify([...rooms(),r]));openRoom(r);}
 function dropRoom(){const l=rooms().filter(r=>r!==room);if(!l.length)return;try{localStorage.removeItem(KEY);}catch(e){}put(ROOMS,JSON.stringify(l));openRoom(l[0]);}
 const roomList=()=>rooms().map(r=>{let s={};try{s=r===room?state:JSON.parse(get(keyOf(r))||'{}');}catch(e){}return{room:r,captain:s.captain||'',callsign:s.callsign||''};});
 
@@ -73,7 +73,15 @@ function flight(p){
  const minutes=!ground&&left!==null&&p.groundspeed>90?left/kmMin+(left>150?6:2):null;
  return{callsign:p.callsign,...here,alt:p.altitude,speed:p.groundspeed,heading:p.heading,from,to,fromCode:f.departure||'',toCode:f.arrival||'',type:f.aircraft_short||'',reg:(String(f.remarks||'').match(/\bREG\/([A-Z0-9-]{3,9})/i)||[])[1]||'',deptime:/^\d{4}$/.test(f.deptime||'')?f.deptime.slice(0,2)+':'+f.deptime.slice(2):'',done,left,minutes,phase,ground,toDescent:phase==='cruise'&&left!==null&&kmMin?Math.max(0,(left-tod)/kmMin):null,logon:p.logon_time};
 }
-async function feed(){const r=await fetch(FEED);if(!r.ok)throw Error('HTTP '+r.status);return(await r.json()).pilots;}
+async function feed(){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(FEED,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return(await r.json()).pilots;}finally{clearTimeout(t);}}
+
+/* ---------- a clock that keeps going: browsers slow down normal timers, to once a minute, on a page they consider hidden. Workers are spared. ---------- */
+const beats=new Set();
+function pulse(){const n=performance.now();for(const b of[...beats])if(n-b.last>=b.ms){b.last=n;if(b.once)beats.delete(b);try{b.f();}catch(e){console.warn('[IFE]',e);}}}
+function every(ms,f,once){const b={ms:Math.max(0,ms-20),f,once,last:performance.now()};beats.add(b);return()=>beats.delete(b);}
+const after=(ms,f)=>every(ms,f,true);
+try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),200)'],{type:'text/javascript'})));w.onmessage=pulse;}catch(e){console.warn('[IFE] no worker',e);}
+setInterval(pulse,500);
 const find=(pilots,cs)=>{cs=String(cs||'').trim().toUpperCase();if(!cs)return null;if(cs==='DEMO')return flight(demo());return flight(pilots.find(p=>p.callsign.toUpperCase()===cs));};
 
 /* ---------- words ---------- */
@@ -83,5 +91,5 @@ const level=f=>f.alt>=18000?'FL'+String(Math.round(f.alt/100)).padStart(3,'0'):(
 let regions=null;try{regions=new Intl.DisplayNames(['en'],{type:'region'});}catch(e){}
 const country=c=>{try{return regions.of(c);}catch(e){return c;}};
 const localTime=(a,at=Date.now())=>{try{return new Date(at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tzlookup(a.lat,a.lon)});}catch(e){return'';}};
-window.IFE={get room(){return room;},openRoom,addRoom,dropRoom,roomList,code,SCREENS,get state(){return state;},set,take,on(f){listeners.push(f);},encode,vec,geo,dot,norm,angle,km,along,bearing,sun,loadAirports,airport,feed,find,flight,esc,span,level,country,localTime};
+window.IFE={every,after,get room(){return room;},openRoom,addRoom,dropRoom,roomList,code,SCREENS,get state(){return state;},set,take,on(f){listeners.push(f);},encode,vec,geo,dot,norm,angle,km,along,bearing,sun,loadAirports,airport,feed,find,flight,esc,span,level,country,localTime};
 })();

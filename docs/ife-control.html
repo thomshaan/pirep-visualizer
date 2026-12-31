@@ -28,6 +28,10 @@ button:hover{border-color:#f5c624}button[aria-pressed=true]{background:#f5c624;b
 .mate{padding:12px 0;border-top:1px solid #ffffff1f}
 .mate input{margin-top:6px}
 [hidden]{display:none!important}
+.cue{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #ffffff1f}.cue b{display:block;color:#fff}
+#sure{margin-top:10px;padding:12px 14px;border-radius:9px;background:#8d2a10}#sure b{color:#fff}
+input[type=range]{padding:0;accent-color:#e23661;background:none;border:0}
+#hold{margin-bottom:8px;padding:10px 14px;border-radius:9px;background:#3a1830}
 #link{padding:10px 14px;border-radius:9px;background:#3a1830;font-weight:700}#link.good{background:#0f3b2e}
 #away{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
 ol{margin:8px 0 0;padding-left:20px}li{margin-top:6px}
@@ -44,7 +48,17 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
  <label>Your callsign<input id="callsign" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AJV123"></label>
  <label>Name on the ticket<input id="captain" autocomplete="off" placeholder="First and last name"></label>
 </div>
+<label>Off blocks at, in Zulu<input id="off" autocomplete="off" inputmode="numeric" maxlength="5" placeholder="Automatic"></label>
+<p>Only fill this in if the block time on your top bar is wrong, for example 14:25.</p>
 <div class="row"><button id="demo">Preview with a test flight</button></div>
+
+<h2>Show</h2>
+<div id="cues"></div>
+<div id="sure" hidden><b></b><div class="row"><button id="no">Cancel</button><button class="go" id="yes">Yes, start it now</button></div></div>
+<p id="cueNote" role="status"></p>
+<label>Safety video link<input id="video" type="url" autocomplete="off" placeholder="YouTube link, or a link to an MP4 or WebM file"></label>
+<label>Volume <span id="volumeNow"></span><input id="volume" type="range" min="0" max="100" step="5"></label>
+<label>Tablet position</label><div class="row"><button data-pad="centre">Large, in the middle</button><button data-pad="corner">Small, in the corner</button></div>
 
 <h2>Leave the cockpit</h2>
 <div id="away"></div>
@@ -67,6 +81,7 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 </div>
 
 <h2>Screens</h2>
+<div id="hold" hidden><span></span> <div class="row"><button id="resume">Go back to changing screens</button></div></div>
 <div id="screens"></div>
 <label>Seconds per screen<select id="seconds"><option>15</option><option>20</option><option>25</option><option>30</option><option>45</option><option>60</option></select></label>
 <h2>Moments</h2>
@@ -93,8 +108,8 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 </main>
 <script src="./vendor/tz-lookup.js?v=1"></script>
 <script src="./ticket.js?v=2"></script>
-<script src="./ife-core.js?v=6"></script>
-<script src="./ife-link.js?v=2"></script>
-<script src="./ife-control.js?v=6"></script>
+<script src="./ife-core.js?v=7"></script>
+<script src="./ife-link.js?v=3"></script>
+<script src="./ife-control.js?v=7"></script>
 </body>
 </html>

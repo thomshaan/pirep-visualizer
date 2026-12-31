@@ -1,0 +1,40 @@
+/* Opening, closing and the safety tablet: above everything, and also when the overlay is off. */
+#show{z-index:20;pointer-events:none;contain:layout paint}
+#full,.scene{position:absolute;inset:0}#full{visibility:hidden}#full.shut,#full.open{visibility:visible}
+#full>i{position:absolute;top:-2px;bottom:-2px;left:-14%;width:128%;clip-path:polygon(0 0,100% 0,calc(100% - 200px) 100%,0 100%);translate:-101% 0}
+#full>i:nth-child(1){background:#ff7e00}#full>i:nth-child(2){background:#f04f58}#full>i:nth-child(3){background:#e23661}#full>i:nth-child(4){background:#c1236b}#full>i:nth-child(5){background:linear-gradient(120deg,#1c0815 20%,#3b0e2c 62%,#811f5e)}
+#full>i:nth-child(1){--d:0}#full>i:nth-child(2){--d:1}#full>i:nth-child(3){--d:2}#full>i:nth-child(4){--d:3}#full>i:nth-child(5){--d:4}
+@keyframes shut{to{translate:0 0}}@keyframes open{from{translate:0 0}to{translate:101% 0}}
+#full.shut>i{animation:shut .62s calc(var(--d)*.08s) cubic-bezier(.6,0,.2,1) both}
+#full.open>i{clip-path:polygon(200px 0,100% 0,100% 100%,0 100%);animation:open .7s calc((4 - var(--d))*.09s) cubic-bezier(.6,0,.2,1) both}
+.scene{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;padding:60px 110px}
+.scene.on{opacity:1;visibility:visible;transition:opacity .5s .3s,visibility 0s .3s}
+/* the scene itself must not fade, or the film's black background would show */
+#sFilm,#sFilm.on{opacity:1;transition:visibility 0s .4s}#sFilm.on{transition:none}
+#sFilm :is(video,img){width:1380px;mix-blend-mode:lighten;opacity:0;transition:opacity .35s}#sFilm.on :is(video,img){opacity:1;transition:none}#sFilm img,#sFilm.still video{display:none}#sFilm.still img{display:block}
+.scene h1{font-size:104px;line-height:1.05;font-weight:800;letter-spacing:-.04em}.scene h2{font-size:48px;font-weight:700;color:#ffc77f}
+.route{display:grid;grid-template-columns:400px 860px 400px;align-items:center;margin:34px 0 40px}
+.route b{display:block;font-size:120px;line-height:1;font-weight:800;letter-spacing:-.03em}.route small{display:block;margin-top:10px;font-size:40px;color:#efd5e2}
+.route svg{width:860px;overflow:visible}.route path{fill:none}.route .under{stroke:#ffffff40;stroke-width:5;stroke-dasharray:4 16;stroke-linecap:round}.route .way{stroke:#ff8a1f;stroke-width:8;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.route .jet{offset-path:path("M20 140Q450 -60 880 140");offset-distance:0%;offset-rotate:auto}.route .jet path{fill:#fff;stroke:#2a0a1f;stroke-width:3}
+.on .route .way{animation:way 3.4s .7s cubic-bezier(.45,0,.2,1) both}.on .route .jet{animation:fly 3.4s .7s cubic-bezier(.45,0,.2,1) both}
+@keyframes way{to{stroke-dashoffset:0}}@keyframes fly{to{offset-distance:100%}}
+.names small{font-size:34px;color:#efd5e2}.names p{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 52px;margin-top:8px;max-width:1660px}.names b{font-size:52px;font-weight:800;line-height:1.3}
+.on .names small{animation:rise .7s 1s var(--ease) both}.on .names b{animation:rise .8s calc(1.15s + var(--i)*.14s) var(--ease) both}.on :is(h1,h2){animation:rise .8s .35s var(--ease) both}
+#sCredits h1{margin-bottom:26px}
+.stats{display:flex;justify-content:center;gap:84px;margin-bottom:40px}.stats small{display:block;font-size:32px;color:#efd5e2}.stats b{font-size:52px;font-weight:800;white-space:nowrap}
+.on .stats>div{animation:rise .8s .9s var(--ease) both}.on .stats>div:nth-child(2){animation-delay:1s}.on .stats>div:nth-child(3){animation-delay:1.1s}.on .stats>div:nth-child(4){animation-delay:1.2s}
+#sBye{flex-direction:row;justify-content:space-between;text-align:left;gap:100px;padding:0 170px}#sBye h1{font-size:128px}#sBye p{margin-top:30px;font-size:46px;color:#ffc77f}#sBye canvas{width:600px;height:600px;border-radius:28px;flex:none}.on#sBye canvas{animation:rise .9s .5s var(--ease) both}
+
+/* tablet */
+#pad{position:absolute;left:360px;top:180px;width:1200px;padding:26px;border-radius:52px;background:#0c0a0d;box-shadow:inset 0 0 0 3px #5a525c,inset 0 0 0 7px #1d191f,0 40px 90px #000a;translate:0 1100px;rotate:3deg;visibility:hidden;transition:translate .85s cubic-bezier(.5,0,.75,.3),rotate .85s,visibility 0s .85s}
+#pad.in{translate:0 0;rotate:0deg;visibility:visible;transition:translate 1.1s cubic-bezier(.16,.84,.24,1),rotate 1.1s cubic-bezier(.16,.84,.24,1)}
+#pad::before{content:"";position:absolute;top:9px;left:50%;width:9px;height:9px;border-radius:9px;background:#2b2a3a}
+#glass{position:relative;aspect-ratio:16/9;border-radius:28px;overflow:hidden;background:#000}
+#player,#player>*,#player iframe,#player video{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}
+#boot{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:linear-gradient(150deg,#1c0815,#4a1137 60%,#811f5e);transition:opacity .6s}
+#boot img{height:190px}#boot b{font-size:52px;font-weight:800}#boot u{position:relative;width:300px;height:7px;border-radius:7px;background:#ffffff2e;overflow:hidden}#boot i{position:absolute;inset:0 60% 0 0;border-radius:7px;background:linear-gradient(90deg,#e23661,#ff7e00)}
+#pad.in:not(.ready) #boot i{animation:load 1.3s ease-in-out infinite alternate}@keyframes load{to{left:60%;right:0}}
+#pad.ready #boot{opacity:0}
+#pad.corner{left:auto;right:36px;top:auto;bottom:56px;width:1200px;scale:.62;transform-origin:100% 100%}.left #pad.corner{right:auto;left:36px;transform-origin:0 100%}
+.overlay.padded #stage :is(.screen,header){opacity:0;transition:opacity .4s}

@@ -12,7 +12,7 @@ function dress(){
 }
 dress();
 let me=null,mates=[],pilots=[],reached=false,world=null,place=null,next=null;
-const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);$('stage').style.transform='scale('+k+') translate(-50%,-50%)';};fit();addEventListener('resize',fit);
+const fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);for(const e of['stage','show'])$(e).style.transform='scale('+k+') translate(-50%,-50%)';};fit();addEventListener('resize',fit);
 
 /* ---------- world: outlines, names of what is below ---------- */
 function open(r){const lat=[],lon=[];let x=r[0],y=r[1];lon.push(x/50);lat.push(y/50);for(let i=2;i<r.length;i+=2){x+=r[i];y+=r[i+1];lon.push(x/50);lat.push(y/50);}
@@ -70,7 +70,9 @@ function drawMap(cv,centre,R){
  g.globalAlpha=1;
  };views[cv.id](1);
 }
-function flyIn(id){const v=views[id];if(!v)return;const t0=performance.now();(function f(){const t=Math.min(1,(performance.now()-t0)/2200);try{v(t<1?1-Math.pow(1-t,3):1);}catch(e){return;}if(t<1)requestAnimationFrame(f);})();}
+// Runs step(0..1) every frame, and still lands on 1 when the browser has stopped drawing frames.
+function glide(ms,step){const t0=performance.now();let over=false;const go=()=>{if(over)return;const t=Math.min(1,(performance.now()-t0)/ms);over=t>=1;if(step(t)===false)over=true;},f=()=>{go();if(!over)requestAnimationFrame(f);};f();IFE.after(ms+60,go);}
+function flyIn(id){const v=views[id];if(v)glide(2200,t=>{if(views[id]!==v)return false;v(t<1?1-Math.pow(1-t,3):1);});}
 function drawMaps(){
  if(!world||!me)return;
  const pts=[me.from,me,me.to].filter(Boolean).map(p=>vec(p.lat,p.lon));let c=norm(pts.reduce((a,b)=>a.map((x,i)=>x+b[i]),[0,0,0]));if(me.from&&me.to){const m=along(me.from,me.to,.5);c=vec(m.lat,m.lon);}
@@ -105,8 +107,8 @@ const rolled={};
 function roll(fresh){
  document.querySelectorAll('#info [data-k]').forEach(e=>{
   const to=+e.dataset.v,u=e.dataset.u,k=e.dataset.k;if(Number.isNaN(to)){e.textContent=e.dataset.v;return;}
-  const from=fresh?to*.82:rolled[k]??to,t0=performance.now(),put=v=>{e.textContent=(k==='Altitude'?Math.round(v/10)*10:Math.round(v)).toLocaleString('en-US')+u;};rolled[k]=to;put(from);
-  if(from!==to&&on==='info')(function f(){const t=Math.min(1,(performance.now()-t0)/1500);put(from+(to-from)*(1-Math.pow(1-t,4)));if(t<1&&e.isConnected)requestAnimationFrame(f);})();else put(to);
+  const from=fresh?to*.82:rolled[k]??to,put=v=>{e.textContent=(k==='Altitude'?Math.round(v/10)*10:Math.round(v)).toLocaleString('en-US')+u;};rolled[k]=to;put(from);
+  if(from!==to&&on==='info')glide(1500,t=>{if(!e.isConnected)return false;put(from+(to-from)*(1-Math.pow(1-t,4)));});else put(to);
  });
 }
 /* ---------- the bar along the top ---------- */
@@ -114,15 +116,31 @@ const shown={};let minute='';
 function cell(k,v){const e=document.querySelector('#top [data-c='+k+']');if(e.textContent!==v)e.textContent=v;}
 function count(k,to,put){
  const from=shown[k];shown[k]=to;if(from===undefined||from===to){cell(k,put(to));return;}
- const t0=performance.now();(function f(){if(shown[k]!==to)return;const t=Math.min(1,(performance.now()-t0)/2200);cell(k,put(from+(to-from)*(1-Math.pow(1-t,3))));if(t<1)requestAnimationFrame(f);})();
+ glide(2200,t=>{if(shown[k]!==to)return false;cell(k,put(from+(to-from)*(1-Math.pow(1-t,3))));});
 }
 function topBar(){
  const f=me,none='–',pc=!f||!f.from||!f.to||f.phase==='boarding'?0:f.phase==='arrived'?100:Math.max(0,Math.min(100,f.done/(f.done+f.left)*100));
  cell('callsign',f?f.callsign:(IFE.state.callsign||none).toUpperCase());cell('type',f&&f.type||none);cell('from',f&&f.fromCode||none);cell('to',f&&f.toCode||none);
  if(f){count('alt',Math.round(f.alt),v=>Math.round(v)+'ft');count('gs',f.speed,v=>Math.round(v)+'kts');cell('hdg',String(Math.round(f.heading)%360||360).padStart(3,'0')+'°');}else for(const k of['alt','gs','hdg']){delete shown[k];cell(k,none);}
- $('line').firstChild.style.width=pc+'%';clock();
+ $('line').firstChild.style.width=pc+'%';timeBlock();clock();
 }
-function clock(){const t=new Date().toISOString().slice(11,16)+'z';if(t!==minute){minute=t;cell('zulu',t);}}
+function clock(){const m=blockMinutes(),t=m===null?'–':Math.floor(m/60)+'h '+String(Math.floor(m%60)).padStart(2,'0')+'m';if(t!==minute){minute=t;cell('block',t);}}
+/* ---------- block time: from the first movement at the gate until parked again ----------
+   VATSIM does not publish it, so it is timed here and remembered. A page opened mid-flight estimates it from the distance flown. */
+const BLOCK='ajIfeBlock:'+IFE.room;let block=null;try{block=JSON.parse(localStorage.getItem(BLOCK)||'null');}catch(e){}
+function timeBlock(){
+ const f=me;if(!f)return;const key=f.callsign+f.fromCode+f.toCode,n=Date.now(),was=JSON.stringify(block);
+ if(!block||block.key!==key||n-(block.off||n)>20*36e5||f.phase==='boarding'&&block.on)block={key,off:0,on:0,guess:false};
+ if(!block.off&&!f.ground){const t=f.done!==null?n-(f.done/(Math.max(420,f.speed)*1.852/60)+15)*6e4:0;block.off=Math.max(t,Date.parse(f.logon)||0)||n;block.guess=true;}
+ else if(!block.off&&f.phase==='boarding'&&f.speed>=2)block.off=n;
+ if(f.phase==='arrived'&&f.speed<1){if(block.off&&!block.on)block.on=n;}else block.on=0;
+ if(JSON.stringify(block)!==was)try{localStorage.setItem(BLOCK,JSON.stringify(block));}catch(e){}
+}
+function blockMinutes(){
+ if(!block||!me&&!block.off||me&&block.key!==me.callsign+me.fromCode+me.toCode)return null;let off=block.off;const m=/^(\d{1,2}):?(\d{2})$/.exec(IFE.state.off||'');
+ if(m&&+m[1]<24&&+m[2]<60){const d=new Date();d.setUTCHours(+m[1],+m[2],0,0);off=+d;if(off>Date.now())off-=864e5;}
+ if(!off)return me&&me.phase==='boarding'?0:null;return Math.max(0,((block.on||Date.now())-off)/6e4);
+}
 /* ---------- SociaBuzz ---------- */
 (()=>{const q=qrcode(0,'H');q.addData('https://sociabuzz.com/abeljetsgroup/donate');q.make();const n=q.getModuleCount(),m=760/(n+4),g=$('qr').getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,760,760);g.fillStyle='#5c1343';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect(Math.floor((x+2)*m),Math.floor((y+2)*m),Math.ceil(m),Math.ceil(m));
  const i=new Image();i.onload=()=>{g.fillStyle='#fff';g.beginPath();g.roundRect(305,305,150,150,20);g.fill();g.drawImage(i,328,320,104,120);};i.src='./assets/ife/sociabuzz.webp';})();
@@ -183,22 +201,28 @@ function crew(){
 }
 
 /* ---------- which screen is on ---------- */
-let on='',since=0,half=false,starting=true,entering=0,spotted='';
-const ready={map:()=>me&&world,info:()=>me,ticket:()=>me&&me.from&&me.to,dest:()=>me&&me.to&&guide,window:()=>me&&place,crew:()=>mates.length,support:()=>true};
+let on='',since=0,half=false,turn='',missing=0,flown=null,starting=true,entering=0,spotted='';
+const ready={wait:()=>!me,map:()=>me&&world,info:()=>me,ticket:()=>me&&me.from&&me.to,dest:()=>me&&me.to&&guide,window:()=>me&&place,crew:()=>mates.length,support:()=>true};
 function show(k){
- on=k;since=Date.now();half=false;$('mapB').classList.remove('on');document.querySelectorAll('.screen').forEach(e=>{e.classList.toggle('on',e.id==='s-'+k);e.classList.remove('enter');});
- const el=$('s-'+k);el.offsetWidth;el.classList.add('enter');clearTimeout(entering);entering=setTimeout(()=>el.classList.remove('enter'),2600);
- if(k==='map')flyIn('mapA');if(k==='info')roll(true);
- if(k==='wait'){const c=IFE.state.callsign;$('wait').innerHTML='<h1>'+(c?'Boarding soon':'Welcome aboard')+'</h1><p>'+(c?(reached&&!starting?'Waiting for '+esc(c.toUpperCase())+' to connect to VATSIM.':'Connecting to VATSIM…'):'Enter your callsign in the control panel to start the flight.')+'</p>';}
+ on=k;if(k!=='none'&&k!=='wait')turn=k;since=performance.now();half=false;$('mapB').classList.remove('on');document.querySelectorAll('.screen').forEach(e=>{e.classList.toggle('on',e.id==='s-'+k);e.classList.remove('enter');});
+ const el=$('s-'+k);el.offsetWidth;el.classList.add('enter');if(entering)entering();entering=IFE.after(2600,()=>el.classList.remove('enter'));
+ if(k==='map')flyIn('mapA');if(k==='info')roll(true);IFELink.report({on:k});
+ if(k==='wait')waiting();
 }
+function waiting(){const c=IFE.state.callsign;$('wait').innerHTML='<h1>'+(c?'Boarding soon':'Welcome aboard')+'</h1><p>'+(c?(reached&&!starting?'Waiting for '+esc(c.toUpperCase())+' to connect to VATSIM.':'Connecting to VATSIM…'):'Enter your callsign in the control panel to start the flight.')+'</p>';}
+// The card after the last one shown, so a hiccup or a pinned card never sends the rotation back to the start.
+function following(list){const o=['wait',...IFE.SCREENS.map(x=>x[0])],i=o.indexOf(on==='none'?turn:on);for(let j=1;j<=o.length;j++){const k=o[(i+j)%o.length];if(list.includes(k))return k;}return list[0];}
+let words_='';
 function tick(){
- const s=IFE.state,list=IFE.SCREENS.map(x=>x[0]).filter(k=>s.screens[k]&&ready[k]()),want=s.spot&&mates.some(m=>m.id===s.spot)?'crew':s.pin&&ready[s.pin]&&ready[s.pin]()?s.pin:'';
+ const s=IFE.state,list=['wait',...IFE.SCREENS.map(x=>x[0])].filter(k=>(k==='wait'||s.screens[k])&&ready[k]()),want=s.spot&&mates.some(m=>m.id===s.spot)?'crew':s.pin&&ready[s.pin]&&ready[s.pin]()?s.pin:'';
  if(want){if(on!==want||want==='crew'&&s.spot&&s.spot!==spotted)show(want);}
  else if(!starting&&!IFE.SCREENS.some(x=>s.screens[x[0]])){if(on!=='none')show('none');}
- else if(!list.length||starting){if(on!=='wait'||!starting)show('wait');}
- else if(!list.includes(on))show(list[0]);
- else if(Date.now()-since>s.seconds*1000){if(list.length>1)show(list[(list.indexOf(on)+1)%list.length]);else{since=Date.now();}}
- if(on==='map'){const b=(Date.now()-since)/1000%(s.seconds)>s.seconds/2;if(b!==half){half=b;$('mapB').classList.toggle('on',b);if(b)flyIn('mapB');}}
+ else if(starting){if(on!=='wait')show('wait');}
+ else if(!list.length){if(on!=='none')show('none');}
+ else if(!list.includes(on))show(following(list));
+ else if(performance.now()-since>=s.seconds*1000){if(list.length>1)show(following(list));else since=performance.now();}
+ if(on==='wait'&&words_!==(words_=s.callsign+reached+starting))waiting();
+ if(on==='map'){const b=(performance.now()-since)/1000%(s.seconds)>s.seconds/2;if(b!==half){half=b;$('mapB').classList.toggle('on',b);if(b)flyIn('mapB');}}
  spotted=s.spot;clock();
  const a=s.away,e=$('away');e.hidden=!a;if(a){const t=Math.ceil((a.until-Date.now())/1000);e.textContent=t>0?'Captain back in '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'Captain is on the way back';}
  const m=s.message||(me&&me.toDescent!==null&&me.toDescent<5&&me.left>120?'We will begin our descent in about '+Math.max(1,Math.round(me.toDescent))+' min':'');$('message').hidden=!m;$('message').textContent=m;document.documentElement.classList.toggle('away',!!a);document.documentElement.classList.toggle('told',!$('message').hidden);
@@ -210,7 +234,7 @@ const queue=[],told=new Set(),before=new Map();let playing=false,manual=Date.now
 function moment(title,text){queue.push([title,text]);if(!playing)next_();}
 function next_(){
  const m=queue.shift(),e=$('moment');if(!m){playing=false;return;}playing=true;e.querySelector('b').textContent=m[0];e.querySelector('small').textContent=m[1];
- e.classList.remove('play');e.offsetWidth;e.classList.add('play');setTimeout(()=>{e.classList.remove('play');setTimeout(next_,500);},7000);
+ e.classList.remove('play');e.offsetWidth;e.classList.add('play');IFE.after(7000,()=>{e.classList.remove('play');IFE.after(500,next_);});
 }
 function watch(){
  const once=(k,a,b)=>{if(told.has(k))return;told.add(k);if(IFE.state.moments&&IFE.state.look!=='off')moment(a,b);};
@@ -226,16 +250,17 @@ let drawn=0,busy=false;
 async function refresh(){
  if(busy)return;busy=true;
  try{const cs=IFE.state.callsign;if(cs.toUpperCase()!=='DEMO'||IFE.state.team.some(m=>m.callsign)){pilots=await IFE.feed();reached=true;}
-  me=IFE.find(pilots,IFE.state.callsign);}catch(e){console.warn('[IFE] VATSIM',e);if(IFE.state.callsign.toUpperCase()==='DEMO')me=IFE.find([],'DEMO');}
+  const f=IFE.find(pilots,IFE.state.callsign);if(f){me=f;missing=0;}else if(!me||++missing>2)me=null;   // one or two missing reports are a hiccup, not a landing
+  if(me&&me.from&&me.to)flown=me;}catch(e){console.warn('[IFE] VATSIM',e);if(IFE.state.callsign.toUpperCase()==='DEMO')me=IFE.find([],'DEMO');}
  busy=false;words();
- if(world&&me&&on!=='map'||Date.now()-drawn>45e3){drawn=Date.now();try{drawMaps();}catch(e){console.warn('[IFE] map',e);}}
+ if(world&&me&&on!=='map'||performance.now()-drawn>45e3){drawn=performance.now();try{drawMaps();}catch(e){console.warn('[IFE] map',e);}}
 }
-let last='';
-IFE.on(s=>{if(dress()&&world&&me)drawMaps();const k=JSON.stringify([s.callsign,s.team,s.captain]);if(k!==last){last=k;drawn=0;if(s.callsign!==(me&&me.callsign))me=null;refresh();}else crew();tick();});
+let last='',calling=IFE.state.callsign;
+IFE.on(s=>{if(dress()&&world&&me)drawMaps();const k=JSON.stringify([s.callsign,s.team,s.captain]);if(k!==last){last=k;drawn=-1e9;if(s.callsign!==calling){calling=s.callsign;me=null;}refresh();}else crew();tick();});
 (async()=>{
  tick();await IFE.loadAirports().catch(e=>console.warn('[IFE]',e));last=JSON.stringify([IFE.state.callsign,IFE.state.team,IFE.state.captain]);await refresh();tick();
- await loadWorld().catch(e=>{console.warn('[IFE] world',e);world=null;});if(document.fonts)await document.fonts.ready;words();if(world&&me){drawn=Date.now();drawMaps();}starting=false;tick();
- setInterval(tick,500);setInterval(refresh,20000);
+ await loadWorld().catch(e=>{console.warn('[IFE] world',e);world=null;});if(document.fonts)await document.fonts.ready;words();if(world&&me){drawn=performance.now();drawMaps();}starting=false;tick();
+ IFE.every(500,tick);IFE.every(20000,refresh);
 })();
-window.IfeScreen={show,moment,watch,set phase(p){me.phase=p;watch();},mates:()=>mates,get me(){return me;},get on(){return on;}};
+window.IfeScreen={blockMinutes,get flown(){return flown;},show,moment,watch,set phase(p){me.phase=p;watch();},mates:()=>mates,get me(){return me;},get on(){return on;}};
 })();
