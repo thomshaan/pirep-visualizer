@@ -113,6 +113,7 @@ document.addEventListener('click',e=>{
  else if(d.size)IFE.set({size:d.size});
  else if(d.tab)tab($(d.tab).hidden?d.tab:'');
  else if(d.go){tab(d.go);$(b.id==='toSim'?'simHead':'obsHead').scrollIntoView();}
+ else if(d.sign)IFE.set({sign:{at:Date.now(),on:d.sign==='on'}});
  else if(b.id==='tryLanding')IFE.set({tryLanding:{at:Date.now()}});
  else if(b.id==='pair')navigator.clipboard.writeText(IFELink.room).then(()=>{$('pairNote').textContent='Copied.';},()=>{$('pairNote').innerHTML='Copy this: <code>'+esc(IFELink.room)+'</code>';});
  else if(b.id==='play')IFE.set({moment:{at:Date.now(),title:$('mTitle').value.trim()||'Hello from the flight deck',text:$('mText').value.trim()}});

@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const FEED='https://data.vatsim.net/v3/vatsim-data.json',RAD=Math.PI/180;
 const SCREENS=[['map','Moving map'],['info','Flight info'],['ticket','Ticket'],['dest','Destination'],['window','Out of the window'],['crew','Flying with us'],['support','SociaBuzz QR code']];
-const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:'top',panel:true,size:'m',moments:true,moment:null,cue:null,video:'https://www.youtube.com/watch?v=Z2S2mEMN1bw',volume:80,pad:'centre',off:'',landing:true,belts:true,tryLanding:null};
+const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:'top',panel:true,size:'m',moments:true,moment:null,cue:null,video:'https://www.youtube.com/watch?v=Z2S2mEMN1bw',volume:80,pad:'centre',off:'',landing:true,belts:true,tryLanding:null,sign:null};
 
 /* ---------- rooms: every pilot has their own code, and settings are stored per code, so pilots never mix ---------- */
 const OLD='ajIfe',ROOM='ajIfeRoom',ROOMS='ajIfeRooms',SCREEN=!!document.getElementById('stage');

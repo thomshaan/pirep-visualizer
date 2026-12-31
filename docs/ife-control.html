@@ -59,7 +59,7 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
  <div id="status" role="status"><b>Enter your callsign</b></div>
  <div id="lines"><button id="toObs" data-go="setup"></button><button id="toSim" data-go="setup"></button></div>
  <div id="now" hidden><span></span><button></button></div>
- <div id="tabs"><button id="t-setup" data-tab="setup" aria-controls="setup" aria-expanded="false"><span>IFE Setup</span></button><button id="t-show" data-tab="show" aria-controls="show" aria-expanded="false"><span>Tablet Show and Volume</span></button><button id="t-crew" data-tab="crew" aria-controls="crew" aria-expanded="false"><span>Flying With Us</span></button><button id="t-mom" data-tab="mom" aria-controls="mom" aria-expanded="false"><span>Moments</span></button><button id="t-scr" data-tab="scr" aria-controls="scr" aria-expanded="false"><span>Screens</span></button></div>
+ <div id="tabs"><button id="t-setup" data-tab="setup" aria-controls="setup" aria-expanded="false"><span>Setup</span></button><button id="t-show" data-tab="show" aria-controls="show" aria-expanded="false"><span>Tablet and Briefing</span></button><button id="t-crew" data-tab="crew" aria-controls="crew" aria-expanded="false"><span>Company Flying</span></button><button id="t-mom" data-tab="mom" aria-controls="mom" aria-expanded="false"><span>Moments</span></button><button id="t-scr" data-tab="scr" aria-controls="scr" aria-expanded="false"><span>Screens</span></button></div>
 </div>
 
 <section class="tab" id="setup" aria-labelledby="t-setup" hidden>
@@ -116,6 +116,8 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 <div id="online"></div>
 </section>
 <section class="tab" id="mom" aria-labelledby="t-mom" hidden>
+<h2>Seat belt sign</h2>
+<div class="row"><button data-sign="on">Seat belts on</button><button data-sign="off">Seat belts off</button></div>
 <h2>Say something</h2>
 <label>Message, stays until you clear it<input id="message" maxlength="110" placeholder="Leave empty for none"></label>
 <div class="two"><label>Animated banner<input id="mTitle" maxlength="34" placeholder="Good morning!"></label><label>Second line<input id="mText" maxlength="60" placeholder="Optional"></label></div>
@@ -152,9 +154,9 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 </main>
 <script src="./vendor/tz-lookup.js?v=1"></script>
 <script src="./ticket.js?v=2"></script>
-<script src="./ife-core.js?v=8"></script>
+<script src="./ife-core.js?v=9"></script>
 <script src="./ife-link.js?v=4"></script>
 <script src="./ife-sim.js?v=1"></script>
-<script src="./ife-control.js?v=8"></script>
+<script src="./ife-control.js?v=9"></script>
 </body>
 </html>

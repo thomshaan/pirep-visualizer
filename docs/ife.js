@@ -231,7 +231,8 @@ function tick(){
 function words(){mates=IFE.state.team.filter(m=>m.name).map(m=>({...m,f:IFE.find(pilots,m.callsign)}));head();look();info();outside();if(me)dest();ticket();crew();topBar();watch();}
 
 /* ---------- moments: a short banner when something happens ---------- */
-const queue=[],told=new Set(),before=new Map();let playing=false,manual=Date.now()-15000;
+const heard=m=>Math.max(Date.now()-15000,m&&m.at||0);   // what was already sent before this page opened does not play again
+const queue=[],told=new Set(),before=new Map();let playing=false,manual=heard(IFE.state.moment);
 const add=(id,ms,put)=>{queue.push({id,ms,put});if(!playing)next_();};   // one at a time, whatever it is
 function moment(title,text){add('moment',7000,e=>{e.querySelector('b').textContent=title;e.querySelector('small').textContent=text;});}
 function next_(){
@@ -246,11 +247,13 @@ function landed(l,test){
   e.querySelector('.bits').innerHTML=bits.map(b=>'<div><small>'+b[0]+'</small><b>'+esc(b[1])+'</b></div>').join('');
   const b=e.querySelector('b');b.textContent='0';IFE.after(700,()=>glide(1500,t=>{b.textContent=(l.fpm?'-':'')+Math.round(l.fpm*(1-Math.pow(1-t,3)));}));});
 }
-const LANDED='ajIfeLanding:'+IFE.room;let lastLanding=null,belts=null,beltsNew=null,wasFresh=false,tested=Date.now()-15000;try{lastLanding=JSON.parse(localStorage.getItem(LANDED)||'null');}catch(e){}
+const LANDED='ajIfeLanding:'+IFE.room;let lastLanding=null,belts=null,beltsNew=null,wasFresh=false,tested=heard(IFE.state.tryLanding);try{lastLanding=JSON.parse(localStorage.getItem(LANDED)||'null');}catch(e){}
 // A change counts after two reports in a row, so a flicker says nothing.
 function sign(now){
  if(typeof now!=='boolean')return;if(belts===null)belts=now;if(now===belts){beltsNew=null;return;}if(beltsNew!==now){beltsNew=now;return;}
- belts=now;beltsNew=null;if(!IFE.state.belts||IFE.state.look==='off')return;
+ belts=now;beltsNew=null;if(IFE.state.belts&&IFE.state.look!=='off')signCard(now);
+}
+function signCard(now){
  add('belts',6000,e=>{e.classList.toggle('lit',now);e.querySelector('b').textContent=now?'Fasten your seat belts':'Seat belt sign is off';});
 }
 IFESim.on(o=>{
@@ -261,6 +264,7 @@ IFESim.on(o=>{
  sign(d.belts);
  wasFresh=true;if(busy)return;const f=IFESim.find(pilots,IFE.state.callsign);if(f){const had=!!me;me=f;if(f.from&&f.to)flown=f;if(!had)words();else watch();}topBar();
 });
+let signed=heard(IFE.state.sign);IFE.on(s=>{const m=s.sign;if(m&&m.at>signed){signed=m.at;if(s.look!=='off')signCard(!!m.on);}});   // by hand, from the panel
 IFE.on(s=>{const m=s.tryLanding;if(m&&m.at>tested){tested=m.at;landed({fpm:142,g:1.18,kts:138,bank:.6,bounces:0},true);}});
 function watch(){
  const once=(k,a,b)=>{if(told.has(k))return;told.add(k);if(IFE.state.moments&&IFE.state.look!=='off')moment(a,b);};

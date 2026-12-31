@@ -6,7 +6,7 @@ It only reads the simulator. It never changes anything in it.
 1. Extract the whole ZIP file. Do not open the app from inside the ZIP.
 2. Open "Start Sim Link". If Windows says it does not know this app, choose "More info", then "Run anyway".
    It says that because the file is not signed.
-3. In the control panel, open IFE Setup, then "Set up the simulator app", and press "Copy pairing code".
+3. In the control panel, open Setup, then "Set up the simulator app", and press "Copy pairing code".
 4. Right-click in the black window to paste the code, and press Enter.
 5. Leave the window open while you fly. You can start it before or after the simulator.
 
