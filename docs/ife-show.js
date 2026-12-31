@@ -20,7 +20,7 @@ function opening(){
  at(13200,uncover);
 }
 function closing(){
- const f=flight(),m=IfeScreen.blockMinutes(),x=f?[['Flight',f.callsign],['Aircraft',AJ.typeName(f.type)||f.type],['Block time',m?span(m):''],['Distance',Math.round(IFE.km(f.from,f.to)).toLocaleString('en-US')+' km']].filter(y=>y[1]):[];curtain(false);
+ const f=flight(),m=IfeScreen.blockMinutes(),l=IfeScreen.landing,x=f?[['Flight',f.callsign],['Aircraft',AJ.typeName(f.type)||f.type],['Block time',m?span(m):''],['Distance',Math.round(IFE.km(f.from,f.to)).toLocaleString('en-US')+' km'],['Landing',l?'-'+l.fpm+' fpm':'']].filter(y=>y[1]):[];curtain(false);
  at(950,()=>{$('sCredits').innerHTML='<h1>Thank you for flying with us</h1>'+(f?route(f):'')+(x.length?'<div class="stats">'+x.map(y=>'<div><small>'+y[0]+'</small><b>'+esc(y[1])+'</b></div>').join('')+'</div>':'')+names('Flown by');scene('sCredits');});
  at(12500,()=>{$('sBye').querySelector('canvas').getContext('2d').drawImage($('qr'),0,0);scene('sBye');});   // stays until it is taken away
 }

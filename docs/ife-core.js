@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const FEED='https://data.vatsim.net/v3/vatsim-data.json',RAD=Math.PI/180;
 const SCREENS=[['map','Moving map'],['info','Flight info'],['ticket','Ticket'],['dest','Destination'],['window','Out of the window'],['crew','Flying with us'],['support','SociaBuzz QR code']];
-const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:'top',panel:true,size:'m',moments:true,moment:null,cue:null,video:'https://www.youtube.com/watch?v=Z2S2mEMN1bw',volume:80,pad:'centre',off:''};
+const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:'top',panel:true,size:'m',moments:true,moment:null,cue:null,video:'https://www.youtube.com/watch?v=Z2S2mEMN1bw',volume:80,pad:'centre',off:'',landing:true,belts:true,tryLanding:null};
 
 /* ---------- rooms: every pilot has their own code, and settings are stored per code, so pilots never mix ---------- */
 const OLD='ajIfe',ROOM='ajIfeRoom',ROOMS='ajIfeRooms',SCREEN=!!document.getElementById('stage');
@@ -22,7 +22,7 @@ if(room){
 window.addEventListener('hashchange',()=>location.reload());
 if(SCREEN&&!linkRoom)setInterval(()=>{const r=get(ROOM);if(r&&r!==room)location.reload();},1500);   // a screen without a code follows the panel
 function openRoom(r){put(ROOM,r);put(ROOM,r,sessionStorage);location.reload();}
-function addRoom(){const r=code(),{look,side,bar,panel,size,seconds,chime,moments,screens,video,volume,pad}=state;put(keyOf(r),JSON.stringify({look,side,bar,panel,size,seconds,chime,moments,screens,video,volume,pad,at:Date.now()}));put(ROOMS,JSON.stringify([...rooms(),r]));openRoom(r);}
+function addRoom(){const r=code(),{look,side,bar,panel,size,seconds,chime,moments,screens,video,volume,pad,landing,belts}=state;put(keyOf(r),JSON.stringify({look,side,bar,panel,size,seconds,chime,moments,screens,video,volume,pad,landing,belts,at:Date.now()}));put(ROOMS,JSON.stringify([...rooms(),r]));openRoom(r);}
 function dropRoom(){const l=rooms().filter(r=>r!==room);if(!l.length)return;try{localStorage.removeItem(KEY);}catch(e){}put(ROOMS,JSON.stringify(l));openRoom(l[0]);}
 const roomList=()=>rooms().map(r=>{let s={};try{s=r===room?state:JSON.parse(get(keyOf(r))||'{}');}catch(e){}return{room:r,captain:s.captain||'',callsign:s.callsign||''};});
 
@@ -64,14 +64,14 @@ function demo(){
 }
 function flight(p){
  if(!p)return null;const f=p.flight_plan||{},from=airport(f.departure),to=airport(f.arrival),here={lat:p.latitude,lon:p.longitude};
- const done=from?km(from,here):null,left=to?km(here,to):null,kmMin=p.groundspeed*1.852/60,ground=p.groundspeed<40,cruise=cruiseOf(f.altitude);
+ const done=from?km(from,here):null,left=to?km(here,to):null,kmMin=p.groundspeed*1.852/60,ground=p.ground??p.groundspeed<40,cruise=cruiseOf(f.altitude);
  const tod=to?Math.max(0,p.altitude-to.elev)/1000*3*1.852+18:0;
  let phase='cruise';
  if(ground)phase=to&&left<12&&(!from||done>12)?'arrived':'boarding';
  else if(to&&left<tod*.92&&left<450)phase=left<45?'landing':'descent';
  else if(cruise&&p.altitude<cruise-2500&&(done===null||left===null||done<left))phase='climb';
  const minutes=!ground&&left!==null&&p.groundspeed>90?left/kmMin+(left>150?6:2):null;
- return{callsign:p.callsign,...here,alt:p.altitude,speed:p.groundspeed,heading:p.heading,from,to,fromCode:f.departure||'',toCode:f.arrival||'',type:f.aircraft_short||'',reg:(String(f.remarks||'').match(/\bREG\/([A-Z0-9-]{3,9})/i)||[])[1]||'',deptime:/^\d{4}$/.test(f.deptime||'')?f.deptime.slice(0,2)+':'+f.deptime.slice(2):'',done,left,minutes,phase,ground,toDescent:phase==='cruise'&&left!==null&&kmMin?Math.max(0,(left-tod)/kmMin):null,logon:p.logon_time};
+ return{callsign:p.callsign,...here,alt:p.altitude,speed:p.groundspeed,heading:p.heading,hdg:p.hdg??p.heading,sim:p.sim||null,from,to,fromCode:f.departure||'',toCode:f.arrival||'',type:f.aircraft_short||'',reg:(String(f.remarks||'').match(/\bREG\/([A-Z0-9-]{3,9})/i)||[])[1]||'',deptime:/^\d{4}$/.test(f.deptime||'')?f.deptime.slice(0,2)+':'+f.deptime.slice(2):'',done,left,minutes,phase,ground,toDescent:phase==='cruise'&&left!==null&&kmMin?Math.max(0,(left-tod)/kmMin):null,logon:p.logon_time};
 }
 async function feed(){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(FEED,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return(await r.json()).pilots;}finally{clearTimeout(t);}}
 

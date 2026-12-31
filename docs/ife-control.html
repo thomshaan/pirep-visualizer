@@ -10,106 +10,151 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark}
 body{margin:0;background:#1a0a15;color:#f5e6da;font:500 15px/1.5 "Plus Jakarta Sans",sans-serif}
-main{max-width:620px;margin:0 auto;padding:16px 14px 60px}
-h1{margin:0;font-size:22px;color:#f5c624}h2{margin:28px 0 8px;font-size:17px;color:#f5c624}
+main{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+h1{margin:0;font-size:19px;color:#f5c624}h2{margin:26px 0 8px;font-size:17px;color:#f5c624}.tab>h2:first-child{margin-top:18px}
 p{margin:4px 0 0;color:#dcc3d0}
-label{display:block;margin-top:12px;font-weight:700}
+label,.lab{display:block;margin-top:14px;font-weight:700}
 input,select{width:100%;height:44px;margin-top:4px;padding:0 12px;border:1px solid #7a4565;border-radius:9px;background:#0f050c;color:#fff;font:500 16px "Plus Jakarta Sans",sans-serif}
 button{min-height:44px;padding:0 16px;border:1px solid #7a4565;border-radius:9px;background:#3a1830;color:#fff;font:700 15px "Plus Jakarta Sans",sans-serif;cursor:pointer}
 button:hover{border-color:#f5c624}button[aria-pressed=true]{background:#f5c624;border-color:#f5c624;color:#2a0a1f}
-.go{border:0;background:linear-gradient(95deg,#E23661,#D9560B)}
+.go{border:0;background:linear-gradient(95deg,#D42B57,#BF4A08)}
 :focus-visible{outline:3px solid #f5c624;outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row>*{margin-top:0}
+.lab+.row{margin-top:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-#status{margin-top:12px;padding:12px 14px;border-radius:9px;background:#3a1830}
-#status b{display:block;font-size:16px;color:#fff}#status.good{background:#0f3b2e}#status.call{background:#8d2a10}
-.scr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:5px 0;border-top:1px solid #ffffff1f}
-.scr input{width:22px;height:22px;margin:0;accent-color:#e23661}.scr label{margin:0;font-weight:600}
-.mate{padding:12px 0;border-top:1px solid #ffffff1f}
-.mate input{margin-top:6px}
 [hidden]{display:none!important}
+#head{position:sticky;top:0;z-index:5;margin:0 -14px;padding:12px 14px 0;background:#1a0a15;border-bottom:1px solid #ffffff1f}
+#title{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}#pilots{margin:0}#pilots button{min-height:36px;padding:0 12px;font-size:14px}
+#status{margin-top:10px;padding:10px 14px;border-radius:9px;background:#3a1830}
+#status b{display:block;font-size:16px;color:#fff}#status.good{background:#0f3b2e}#status.call{background:#8d2a10}
+#lines{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+#lines button{min-height:44px;padding:6px 12px;border:0;background:none;color:#dcc3d0;font-weight:500;font-size:14px;line-height:1.3;text-align:left}#lines b{display:block;color:#ffb38a}#lines #toSim b{color:#fff}#lines .ok b,#lines #toSim.ok b{color:#8ff0cf}
+@media(max-height:760px){#head{top:var(--up,0)}}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;padding-bottom:10px}
+#tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:4px 6px;font-size:14px;line-height:1.2}
+#tabs button::after{content:"";flex:none;width:7px;height:7px;margin-top:-4px;border:solid;border-width:0 2px 2px 0;rotate:45deg}#tabs button[aria-expanded=true]::after{margin-top:4px;rotate:225deg}
+#tabs button[aria-expanded=true]{background:#f5c624;border-color:#f5c624;color:#2a0a1f}
+.tab{margin-top:10px;padding:2px 16px 20px;border:1px solid #7a4565;border-radius:12px;background:#24101d}
+#now{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px;padding:6px 6px 6px 14px;border-radius:9px;background:#8d2a10;color:#fff;font-weight:700}
+@media(max-width:560px){#tabs{gap:4px}#tabs button{flex-direction:column;gap:5px;min-height:66px;padding:6px 3px 8px;font-size:12.5px}#tabs button::after{margin:auto 0 0!important}.tab{padding:2px 12px 18px}}
+.scr{display:flex;gap:12px;align-items:center;min-height:44px;margin:0;border-top:1px solid #ffffff1f;font-weight:600;cursor:pointer}.scr input{flex:none;width:22px;height:22px;margin:0;accent-color:#e23661}
+.scr span{display:block}.scr small{display:block;font-size:14px;font-weight:500;color:#dcc3d0}.scr.tall{padding:9px 0}
+.mate{padding:12px 0;border-top:1px solid #ffffff1f}.mate input{margin-top:6px}
 .cue{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #ffffff1f}.cue b{display:block;color:#fff}
 #sure{margin-top:10px;padding:12px 14px;border-radius:9px;background:#8d2a10}#sure b{color:#fff}
 input[type=range]{padding:0;accent-color:#e23661;background:none;border:0}
-#hold{margin-bottom:8px;padding:10px 14px;border-radius:9px;background:#3a1830}
-#link{padding:10px 14px;border-radius:9px;background:#3a1830;font-weight:700}#link.good{background:#0f3b2e}
+#obsHead,#simHead{scroll-margin-top:270px}@media(max-height:760px){#obsHead,#simHead{scroll-margin-top:90px}}
+#link,#simNow{padding:10px 14px;border-radius:9px;background:#3a1830;font-weight:700}#link.good,#simNow.good{background:#0f3b2e}
 #away{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
-ol{margin:8px 0 0;padding-left:20px}li{margin-top:6px}
-a{color:#f5c624}
+ol{margin:8px 0 0;padding-left:20px}li{margin-top:8px}
+details{margin-top:14px;border-top:1px solid #ffffff1f}summary{padding:11px 0;font-weight:700;cursor:pointer}
+a{color:#f5c624}a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;color:#fff;font-weight:700;text-decoration:none}
 code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <main>
-<h1>In-flight control</h1>
-<div class="row" id="pilots" role="group" aria-label="Pilots"></div>
-<div id="status" role="status"><b>Enter your callsign</b></div>
+<div id="head">
+ <div id="title"><h1>In-flight control</h1><div class="row" id="pilots" role="group" aria-label="Pilots"></div></div>
+ <div id="status" role="status"><b>Enter your callsign</b></div>
+ <div id="lines"><button id="toObs" data-go="setup"></button><button id="toSim" data-go="setup"></button></div>
+ <div id="now" hidden><span></span><button></button></div>
+ <div id="tabs"><button id="t-setup" data-tab="setup" aria-controls="setup" aria-expanded="false"><span>IFE Setup</span></button><button id="t-show" data-tab="show" aria-controls="show" aria-expanded="false"><span>Tablet Show and Volume</span></button><button id="t-crew" data-tab="crew" aria-controls="crew" aria-expanded="false"><span>Flying With Us</span></button><button id="t-mom" data-tab="mom" aria-controls="mom" aria-expanded="false"><span>Moments</span></button><button id="t-scr" data-tab="scr" aria-controls="scr" aria-expanded="false"><span>Screens</span></button></div>
+</div>
+
+<section class="tab" id="setup" aria-labelledby="t-setup" hidden>
+<h2>Your flight</h2>
 <div class="two">
  <label>Your callsign<input id="callsign" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AJV123"></label>
  <label>Name on the ticket<input id="captain" autocomplete="off" placeholder="First and last name"></label>
 </div>
 <label>Off blocks at, in Zulu<input id="off" autocomplete="off" inputmode="numeric" maxlength="5" placeholder="Automatic"></label>
-<p>Only fill this in if the block time on your top bar is wrong, for example 14:25.</p>
+<p>Only fill this in if your block time is wrong, for example 14:25.</p>
 <div class="row"><button id="demo">Preview with a test flight</button></div>
 
+<h2 id="obsHead">OBS</h2>
+<div id="link" role="status"></div>
+<ol>
+ <li>Copy the link. <div class="row"><button class="go" data-copy="obs">Copy the OBS link</button><button id="open">Open the screen here</button></div></li>
+ <li>In OBS, add a <b>Browser</b> source, 1920 by 1080, and paste the link as its URL. Put it above your simulator.</li>
+ <li>Untick "Shutdown source when not visible" and "Refresh browser when scene becomes active".</li>
+</ol>
+<p id="note" role="status"></p>
+
+<h2 id="simHead">Simulator app</h2>
+<div id="simNow" role="status"></div>
+<p id="simData"></p>
+<details><summary>Set up the simulator app</summary>
+<p>Optional, for MSFS 2020 on Windows. It updates your flight every second, shows your landing and follows the seat belt sign. Without it, everything else runs on VATSIM data.</p>
+<ol>
+ <li><a class="btn go" id="getApp" href="https://github.com/thomshaan/pirep-visualizer/releases/latest/download/AbelJetsSimLink.zip">Download for Windows</a></li>
+ <li>Right-click the ZIP file, choose <b>Extract All</b>, then open <b>Start Sim Link</b>. Windows may warn that it does not know the app: choose "More info", then "Run anyway".</li>
+ <li><button id="pair">Copy pairing code</button> <span id="pairNote" role="status"></span></li>
+ <li>Right-click in the black window to paste the code, and press Enter. It remembers it for next time.</li>
+</ol></details>
+
+<h2>Other devices and pilots</h2>
+<p>The control link opens this panel on your phone, or hands this overlay to someone else. Anyone with it can change this overlay.</p>
+<div class="row"><button data-copy="control">Copy the control link</button></div>
+<p id="note2" role="status"></p>
+<p>To run a second or third overlay yourself, add a pilot and give each one its own Browser source.</p>
+<div class="row"><button id="newPilot">Add a pilot</button><button id="drop"></button></div>
+</section>
+<section class="tab" id="show" aria-labelledby="t-show" hidden>
 <h2>Show</h2>
 <div id="cues"></div>
 <div id="sure" hidden><b></b><div class="row"><button id="no">Cancel</button><button class="go" id="yes">Yes, start it now</button></div></div>
 <p id="cueNote" role="status"></p>
-<label>Safety video link<input id="video" type="url" autocomplete="off" placeholder="YouTube link, or a link to an MP4 or WebM file"></label>
+<h2>Safety video</h2>
+<label>Link<input id="video" type="url" autocomplete="off" placeholder="YouTube link, or a link to an MP4 or WebM file"></label>
 <label>Volume <span id="volumeNow"></span><input id="volume" type="range" min="0" max="100" step="5"></label>
-<label>Tablet position</label><div class="row"><button data-pad="centre">Large, in the middle</button><button data-pad="corner">Small, in the corner</button></div>
-
-<h2>Leave the cockpit</h2>
-<div id="away"></div>
-<div class="row" id="mins"></div>
-<p>A chime plays here when time is up, and 5 minutes before your descent. VATSIM allows 30 minutes away at most, so keep this panel open where you can hear it.</p>
-<div class="row"><button id="chime"></button><button id="try">Test the chime</button></div>
-
-<h2>Flying with us</h2>
+<span class="lab">Tablet</span><div class="row"><button data-pad="centre">Large, in the middle</button><button data-pad="corner">Small, in the corner</button></div>
+</section>
+<section class="tab" id="crew" aria-labelledby="t-crew" hidden>
 <div id="team"></div>
 <div class="row"><button class="go" id="add">Add a person</button><button id="everyone">Show everyone</button></div>
 <div id="online"></div>
+</section>
+<section class="tab" id="mom" aria-labelledby="t-mom" hidden>
+<h2>Say something</h2>
+<label>Message, stays until you clear it<input id="message" maxlength="110" placeholder="Leave empty for none"></label>
+<div class="two"><label>Animated banner<input id="mTitle" maxlength="34" placeholder="Good morning!"></label><label>Second line<input id="mText" maxlength="60" placeholder="Optional"></label></div>
+<div class="row"><button class="go" id="play">Play the banner</button></div>
+<h2>Leave the cockpit</h2>
+<div id="away"></div>
+<div class="row" id="mins"></div>
+<h2>Chime</h2>
+<p>Plays here when your time away is up, and 5 minutes before your descent. VATSIM allows 30 minutes away at most.</p>
+<div class="row"><button id="chime"></button><button id="try">Test the chime</button></div>
 
+<h2>Shown by itself</h2>
+<label class="scr tall"><input type="checkbox" data-flag="moments"><span>Flight moments<small>Take-off, cruise, descent and arrival, for you and your crew</small></span></label>
+<label class="scr tall"><input type="checkbox" data-flag="landing"><span>Landing card<small>Needs the simulator app</small></span></label>
+<label class="scr tall"><input type="checkbox" data-flag="belts"><span>Seat belt sign<small>Needs the simulator app</small></span></label>
+<div class="row"><button id="tryLanding">Show a test landing</button></div>
+</section>
+<section class="tab" id="scr" aria-labelledby="t-scr" hidden>
+<h2>Card on screen</h2>
+<div class="row" id="pins"></div>
+<p id="hold" role="status"></p>
+<h2>Cards that take turns</h2>
+<div id="screens"></div>
+<label>Seconds per card<select id="seconds"><option>15</option><option>20</option><option>25</option><option>30</option><option>45</option><option>60</option></select></label>
 <h2>Look</h2>
 <div class="row"><button data-look="off">Off</button><button data-look="overlay">Overlay</button><button data-look="full">Full screen</button></div>
 <p id="lookNote"></p>
 <div id="sides">
-<label>Flight bar</label><div class="row"><button data-bar="top">On top</button><button data-bar="bottom">At the bottom</button><button data-bar="off">None</button></div>
-<label>Small panel</label><div class="row"><button data-side="left">Left</button><button data-side="right">Right</button><button data-side="none">None</button></div>
-<label>Card size</label><div class="row"><button data-size="s">Small</button><button data-size="m">Medium</button><button data-size="l">Large</button></div>
+<span class="lab">Flight bar</span><div class="row"><button data-bar="top">On top</button><button data-bar="bottom">At the bottom</button><button data-bar="off">None</button></div>
+<span class="lab">Cards</span><div class="row"><button data-side="left">Left</button><button data-side="right">Right</button><button data-side="none">None</button></div>
+<span class="lab">Card size</span><div class="row"><button data-size="s">Small</button><button data-size="m">Medium</button><button data-size="l">Large</button></div>
 </div>
-
-<h2>Screens</h2>
-<div id="hold" hidden><span></span> <div class="row"><button id="resume">Go back to changing screens</button></div></div>
-<div id="screens"></div>
-<label>Seconds per screen<select id="seconds"><option>15</option><option>20</option><option>25</option><option>30</option><option>45</option><option>60</option></select></label>
-<h2>Moments</h2>
-<p>A short animated banner when you take off, reach cruise, start down or land, and when someone from your team takes off or lands.</p>
-<div class="row"><button id="moments"></button></div>
-<div class="two"><label>Your own banner<input id="mTitle" maxlength="34" placeholder="Good morning!"></label><label>Second line<input id="mText" maxlength="60" placeholder="Optional"></label></div>
-<div class="row"><button class="go" id="play">Play it now</button></div>
-<label>Message on screen<input id="message" maxlength="110" placeholder="Leave empty for none"></label>
-
-<h2>Put it in OBS</h2>
-<div id="link" role="status"></div>
-<ol>
- <li><button class="go" data-copy="obs">Copy the OBS link</button></li>
- <li>In OBS, add a <b>Browser</b> source, 1920 by 1080, and paste the link as its URL. Put it above your simulator, and above or below your own stream graphics.</li>
- <li>Untick "Shutdown source when not visible" and "Refresh browser when scene becomes active".</li>
-</ol>
-<p>You only paste it once. Everything you change here then shows up in OBS by itself, whether this page is in Chrome, on your phone or docked in OBS.</p>
-<div class="row"><button data-copy="control">Copy the control link</button><button id="open">Open the screen here</button></div>
-<p id="note" role="status"></p>
-<h2>More than one pilot</h2>
-<p>Every pilot has their own link, callsign and settings. If your friends stream from their own computer, they only need to open this page there. To run a second or third overlay yourself, press "Add a pilot" at the top and give each one its own Browser source.</p>
-<p>To hand an overlay to someone else, send them its control link. Anyone with that link can change that overlay, and only that one.</p>
-<div class="row"><button id="drop"></button></div>
+</section>
 </main>
 <script src="./vendor/tz-lookup.js?v=1"></script>
 <script src="./ticket.js?v=2"></script>
-<script src="./ife-core.js?v=7"></script>
-<script src="./ife-link.js?v=3"></script>
-<script src="./ife-control.js?v=7"></script>
+<script src="./ife-core.js?v=8"></script>
+<script src="./ife-link.js?v=4"></script>
+<script src="./ife-sim.js?v=1"></script>
+<script src="./ife-control.js?v=8"></script>
 </body>
 </html>

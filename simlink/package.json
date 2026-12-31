@@ -1,0 +1,9 @@
+{
+  "name": "abel-jets-sim-link",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reads the simulator through SimConnect and passes it to the Abel Jets stream overlay",
+  "main": "app.js",
+  "scripts": { "start": "node app.js", "test": "node test/landing.test.js && node test/app.test.js" },
+  "dependencies": { "node-simconnect": "4.2.1" }
+}

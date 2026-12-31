@@ -12,7 +12,7 @@ function packet(type,body){const n=[];let l=body.length;do{let d=l%128;l=l>>7;if
 function relay(url){
  let ws=null,up=false,buf=new Uint8Array(0),wait=2000,ping=0,closed=false,retry=0;
  function handle(type,b){
-  if(type>>4===2){if(b[1]!==0)return ws.close();up=true;wait=2000;ws.send(packet(0x82,new Uint8Array([0,1,...str(topic+'/state'),0,...str(topic+'/seen'),0])));}
+  if(type>>4===2){if(b[1]!==0)return ws.close();up=true;wait=2000;ws.send(packet(0x82,new Uint8Array([0,1,...str(topic+'/state'),0,...str(topic+'/seen'),0,...str(topic+'/sim'),0])));}
   else if(type>>4===9){if(SCREEN)report();else setTimeout(()=>{if(IFE.state.at>newest)push();},1500);tell();}
   else if(type>>4===3){const n=b[0]*256+b[1];receive(dec.decode(b.slice(2,2+n)),b.slice(2+n));}
  }
@@ -35,6 +35,7 @@ async function receive(t,b){
  let o;try{o=await unseal(b);}catch(e){return;}   // not ours, or damaged
  if(t===topic+'/state'){newest=Math.max(newest,o.at||0);IFE.take(o);if(SCREEN)report();}
  else if(t===topic+'/seen'&&!SCREEN)mark(o);
+ else if(t===topic+'/sim'&&window.IFESim)IFESim.take(o);
 }
 async function out(sub,o,retain){if(!key)return;const d=await seal(o);relays.forEach(r=>r.send(sub,d,retain));}
 function push(){clearTimeout(timer);timer=setTimeout(()=>{newest=Math.max(newest,IFE.state.at);sent=IFE.state.at;out('/state',IFE.state,true);},250);}

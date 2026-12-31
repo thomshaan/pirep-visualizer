@@ -1,0 +1,56 @@
+name: Sim Link app
+on:
+  push:
+    branches: ['claude/sim-link']
+    tags: ['simlink-v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults: { run: { shell: pwsh, working-directory: simlink } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Put the app together
+        run: |
+          npm ci --omit=dev
+          $out = "dist/Abel Jets Sim Link"
+          New-Item -ItemType Directory -Force "$out/app", "$out/runtime" | Out-Null
+          Copy-Item app.js, landing.js, relay.js, package.json "$out/app"
+          Copy-Item -Recurse node_modules "$out/app/node_modules"
+          $node = (Get-Command node).Source
+          Copy-Item $node "$out/runtime/node.exe"
+          Copy-Item (Join-Path (Split-Path $node) LICENSE) "$out/runtime/LICENSE"
+          Copy-Item "Start Sim Link.bat", "Read me first.txt" $out
+          "node.exe signature: " + (Get-AuthenticodeSignature "$out/runtime/node.exe").Status
+          Compress-Archive -Path $out -DestinationPath dist/AbelJetsSimLink.zip
+      - name: Test the packaged app through the simulator's own Windows pipe
+        run: |
+          npm install --no-save aedes@0.51 ws
+          node test/landing.test.js
+          if ($LASTEXITCODE) { exit 1 }
+          $env:AJ_EXE = (Resolve-Path "dist/Abel Jets Sim Link/runtime/node.exe").Path
+          $env:AJ_APP = (Resolve-Path "dist/Abel Jets Sim Link/app/app.js").Path
+          node test/app.test.js
+      - name: Open it the way a person does
+        run: |
+          Expand-Archive dist/AbelJetsSimLink.zip "$env:RUNNER_TEMP/try"
+          $p = Start-Process -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP/out.txt" -FilePath "$env:RUNNER_TEMP/try/Abel Jets Sim Link/Start Sim Link.bat"
+          Start-Sleep 5; Get-Content "$env:RUNNER_TEMP/out.txt"; taskkill /T /F /PID $p.Id | Out-Null
+          if (-not (Select-String -Path "$env:RUNNER_TEMP/out.txt" -Pattern 'Waiting for the flight simulator' -Quiet)) { throw 'The app did not start' }
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with: { name: AbelJetsSimLink, path: simlink/dist/AbelJetsSimLink.zip }
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: AbelJetsSimLink }
+      - run: gh release create "$GITHUB_REF_NAME" AbelJetsSimLink.zip --repo "$GITHUB_REPOSITORY" --title "Abel Jets Sim Link ${GITHUB_REF_NAME#simlink-v}" --notes "Sends your MSFS 2020 flight to the stream overlay. Download the ZIP, extract all of it, and open Start Sim Link."
+        env: { GH_TOKEN: '${{ github.token }}' }

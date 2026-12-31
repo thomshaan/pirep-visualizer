@@ -115,13 +115,14 @@ function roll(fresh){
 const shown={};let minute='';
 function cell(k,v){const e=document.querySelector('#top [data-c='+k+']');if(e.textContent!==v)e.textContent=v;}
 function count(k,to,put){
- const from=shown[k];shown[k]=to;if(from===undefined||from===to){cell(k,put(to));return;}
- glide(2200,t=>{if(shown[k]!==to)return false;cell(k,put(from+(to-from)*(1-Math.pow(1-t,3))));});
+ const e=shown[k];if(e&&e.to===to)return;if(!e){shown[k]={to,now:to};cell(k,put(to));return;}
+ const from=e.now,me_=shown[k]={to,now:from},live=IFESim.fresh;let last=0;   // the simulator reports every second: glide evenly, ten steps a second
+ glide(live?1000:2200,t=>{if(shown[k]!==me_)return false;const n=performance.now();if(live&&t<1&&n-last<95)return;last=n;me_.now=from+(to-from)*(live?t:1-Math.pow(1-t,3));cell(k,put(me_.now));});
 }
 function topBar(){
- const f=me,none='–',pc=!f||!f.from||!f.to||f.phase==='boarding'?0:f.phase==='arrived'?100:Math.max(0,Math.min(100,f.done/(f.done+f.left)*100));
+ const f=me||IFESim.bare(IFE.state.callsign),none='–',pc=!f||!f.from||!f.to||f.phase==='boarding'?0:f.phase==='arrived'?100:Math.max(0,Math.min(100,f.done/(f.done+f.left)*100));
  cell('callsign',f?f.callsign:(IFE.state.callsign||none).toUpperCase());cell('type',f&&f.type||none);cell('from',f&&f.fromCode||none);cell('to',f&&f.toCode||none);
- if(f){count('alt',Math.round(f.alt),v=>Math.round(v)+'ft');count('gs',f.speed,v=>Math.round(v)+'kts');cell('hdg',String(Math.round(f.heading)%360||360).padStart(3,'0')+'°');}else for(const k of['alt','gs','hdg']){delete shown[k];cell(k,none);}
+ if(f){count('alt',Math.round(f.alt),v=>Math.round(v)+'ft');count('gs',f.speed,v=>Math.round(v)+'kts');cell('hdg',String(Math.round(f.hdg)%360||360).padStart(3,'0')+'°');}else for(const k of['alt','gs','hdg']){delete shown[k];cell(k,none);}
  $('line').firstChild.style.width=pc+'%';timeBlock();clock();
 }
 function clock(){const m=blockMinutes(),t=m===null?'–':Math.floor(m/60)+'h '+String(Math.floor(m%60)).padStart(2,'0')+'m';if(t!==minute){minute=t;cell('block',t);}}
@@ -133,7 +134,7 @@ function timeBlock(){
  if(!block||block.key!==key||n-(block.off||n)>20*36e5||f.phase==='boarding'&&block.on)block={key,off:0,on:0,guess:false};
  if(!block.off&&!f.ground){const t=f.done!==null?n-(f.done/(Math.max(420,f.speed)*1.852/60)+15)*6e4:0;block.off=Math.max(t,Date.parse(f.logon)||0)||n;block.guess=true;}
  else if(!block.off&&f.phase==='boarding'&&f.speed>=2)block.off=n;
- if(f.phase==='arrived'&&f.speed<1){if(block.off&&!block.on)block.on=n;}else block.on=0;
+ if(f.phase==='arrived'&&f.speed<1&&(!f.sim||f.sim.brake!==false||f.sim.eng===false)){if(block.off&&!block.on)block.on=n;}else block.on=0;
  if(JSON.stringify(block)!==was)try{localStorage.setItem(BLOCK,JSON.stringify(block));}catch(e){}
 }
 function blockMinutes(){
@@ -185,7 +186,7 @@ function outside(){
  if(!me||!place)return;const h=Math.asin(dot(vec(me.lat,me.lon),IFE.sun()))/RAD,z=$('s-window').style,ground=place.land?'#7d8a63':'#1d5c8c';
  const sky=h>8?['#1c5fb0','#7db8ea','#d9ecf8',ground]:h>-7?['#33366f','#b55a86','#ffb066',place.land?'#4d4540':'#3a4468']:['#050714','#0d1330','#233056','#0a0e1d'];
  z.setProperty('--sky','linear-gradient(180deg,'+sky[0]+' 0%,'+sky[1]+' 42%,'+sky[2]+' 62%,'+sky[3]+' 72%)');z.setProperty('--clouds',clouds);z.setProperty('--cloudy',h>-7?1:.22);
- $('outside').innerHTML='<div><small>'+(me.ground?'We are in':'Right below us')+'</small><b>'+esc(place.title)+'</b><p>'+esc([place.sub,place.near].filter(Boolean).join('. '))+'</p></div>'+(next&&!me.ground?'<div><small>Coming up in about '+span(next.minutes)+'</small><b>'+esc(next.title)+'</b></div>':'<div><small>Outside it is</small><b>'+(h>8?'Daytime':h>-7?'Twilight':'Night')+'</b></div>');
+ $('outside').innerHTML='<div><small>'+(me.ground?'We are in':'Right below us')+'</small><b>'+esc(place.title)+'</b><p>'+esc([place.sub,place.near].filter(Boolean).join('. '))+'</p></div>'+(next&&!me.ground?'<div><small>Coming up in about '+span(next.minutes)+'</small><b>'+esc(next.title)+'</b></div>':'<div><small>Outside it is</small><b>'+(h>8?'Daytime':h>-7?'Twilight':'Night')+(me.sim&&typeof me.sim.temp==='number'?', '+me.sim.temp+' °C':'')+'</b></div>');
  $('mapOver').innerHTML='<small>'+(me.ground?'We are in':'Now flying over')+'</small><b>'+esc(place.title)+'</b>';
 }
 
@@ -231,18 +232,43 @@ function words(){mates=IFE.state.team.filter(m=>m.name).map(m=>({...m,f:IFE.find
 
 /* ---------- moments: a short banner when something happens ---------- */
 const queue=[],told=new Set(),before=new Map();let playing=false,manual=Date.now()-15000;
-function moment(title,text){queue.push([title,text]);if(!playing)next_();}
+const add=(id,ms,put)=>{queue.push({id,ms,put});if(!playing)next_();};   // one at a time, whatever it is
+function moment(title,text){add('moment',7000,e=>{e.querySelector('b').textContent=title;e.querySelector('small').textContent=text;});}
 function next_(){
- const m=queue.shift(),e=$('moment');if(!m){playing=false;return;}playing=true;e.querySelector('b').textContent=m[0];e.querySelector('small').textContent=m[1];
- e.classList.remove('play');e.offsetWidth;e.classList.add('play');IFE.after(7000,()=>{e.classList.remove('play');IFE.after(500,next_);});
+ const m=queue.shift();if(!m){playing=false;return;}playing=true;const e=$(m.id);
+ e.classList.remove('play');m.put(e);e.offsetWidth;e.classList.add('play');IFE.after(m.ms,()=>{e.classList.remove('play');IFE.after(500,next_);});
 }
+/* ---------- from the simulator: landing card and seat belt sign ---------- */
+function landed(l,test){
+ const bits=[['G-force',l.g.toFixed(2)+' G'],['Speed',l.kts+' kts'],['Bank',l.bank.toFixed(1)+'°'],['Bounces',l.bounces||'None']];
+ add('land',11000,e=>{
+  e.querySelector('small').textContent=test?'Test landing':me&&me.to&&me.phase==='arrived'?'Touchdown in '+me.to.city:'Touchdown';e.querySelector('strong').textContent=IFESim.rating(l.fpm);
+  e.querySelector('.bits').innerHTML=bits.map(b=>'<div><small>'+b[0]+'</small><b>'+esc(b[1])+'</b></div>').join('');
+  const b=e.querySelector('b');b.textContent='0';IFE.after(700,()=>glide(1500,t=>{b.textContent=(l.fpm?'-':'')+Math.round(l.fpm*(1-Math.pow(1-t,3)));}));});
+}
+const LANDED='ajIfeLanding:'+IFE.room;let lastLanding=null,belts=null,beltsNew=null,wasFresh=false,tested=Date.now()-15000;try{lastLanding=JSON.parse(localStorage.getItem(LANDED)||'null');}catch(e){}
+// A change counts after two reports in a row, so a flicker says nothing.
+function sign(now){
+ if(typeof now!=='boolean')return;if(belts===null)belts=now;if(now===belts){beltsNew=null;return;}if(beltsNew!==now){beltsNew=now;return;}
+ belts=now;beltsNew=null;if(!IFE.state.belts||IFE.state.look==='off')return;
+ add('belts',6000,e=>{e.classList.toggle('lit',now);e.querySelector('b').textContent=now?'Fasten your seat belts':'Seat belt sign is off';});
+}
+IFESim.on(o=>{
+ const l=o.land;if(l&&Number.isFinite(l.fpm)&&!(lastLanding&&lastLanding.id===l.id)){
+  const c={id:l.id,fpm:l.fpm,g:+l.g||1,kts:+l.kts||0,bank:+l.bank||0,bounces:+l.bounces||0,at:Date.now()-(+l.age||0),callsign:IFE.state.callsign};lastLanding=c;try{localStorage.setItem(LANDED,JSON.stringify(c));}catch(e){}
+  if(IFE.state.landing&&IFE.state.look!=='off'&&(+l.age||0)<20000)landed(c);}
+ const d=IFESim.data;if(!d)return;
+ sign(d.belts);
+ wasFresh=true;if(busy)return;const f=IFESim.find(pilots,IFE.state.callsign);if(f){const had=!!me;me=f;if(f.from&&f.to)flown=f;if(!had)words();else watch();}topBar();
+});
+IFE.on(s=>{const m=s.tryLanding;if(m&&m.at>tested){tested=m.at;landed({fpm:142,g:1.18,kts:138,bank:.6,bounces:0},true);}});
 function watch(){
  const once=(k,a,b)=>{if(told.has(k))return;told.add(k);if(IFE.state.moments&&IFE.state.look!=='off')moment(a,b);};
  const step=(key,f,who)=>{const was=before.get(key),now=f.phase;before.set(key,now);if(!was||was===now)return;const id=key+f.logon,to=f.to?f.to.city:f.toCode||'our destination',air=['climb','cruise','descent','landing'];
   if(was==='boarding'&&air.includes(now))once(id+'up',who?who+' is airborne':'We are airborne',who?'On the way to '+to:'Next stop, '+to);
   else if(!who&&was==='climb'&&now==='cruise')once(id+'cruise','Cruising at '+level(f),f.minutes!==null?'About '+span(f.minutes)+' to '+to:'');
   else if(!who&&was==='cruise'&&now==='descent')once(id+'down','We have started our descent','Landing in '+to+' soon');
-  else if(air.includes(was)&&now==='arrived')once(id+'in',who?who+' has landed':'Welcome to '+to,who?'Welcome to '+to:'Thank you for flying with Abel Jets');};
+  else if(air.includes(was)&&now==='arrived'){if(who)once(id+'in',who+' has landed','Welcome to '+to);else IFE.after(f.sim&&IFE.state.landing?6000:20,()=>once(id+'in','Welcome to '+to,'Thank you for flying with Abel Jets'));}};   // the landing card goes first
  if(me)step('me',me,'');mates.forEach(m=>{if(m.f&&(!me||m.f.callsign!==me.callsign))step(m.id+m.f.callsign,m.f,m.name);});
 }
 IFE.on(s=>{const m=s.moment;if(m&&m.at>manual&&s.look!=='off'){manual=m.at;moment(m.title,m.text);}});
@@ -250,8 +276,8 @@ let drawn=0,busy=false;
 async function refresh(){
  if(busy)return;busy=true;
  try{const cs=IFE.state.callsign;if(cs.toUpperCase()!=='DEMO'||IFE.state.team.some(m=>m.callsign)){pilots=await IFE.feed();reached=true;}
-  const f=IFE.find(pilots,IFE.state.callsign);if(f){me=f;missing=0;}else if(!me||++missing>2)me=null;   // one or two missing reports are a hiccup, not a landing
-  if(me&&me.from&&me.to)flown=me;}catch(e){console.warn('[IFE] VATSIM',e);if(IFE.state.callsign.toUpperCase()==='DEMO')me=IFE.find([],'DEMO');}
+  const f=IFESim.find(pilots,IFE.state.callsign);if(f){me=f;missing=0;}else if(!me||++missing>2)me=null;   // one or two missing reports are a hiccup, not a landing
+  if(me&&me.from&&me.to)flown=me;}catch(e){console.warn('[IFE] VATSIM',e);if(IFE.state.callsign.toUpperCase()==='DEMO')me=IFE.find([],'DEMO');else{const f=IFESim.fresh&&IFESim.find(pilots,IFE.state.callsign);if(f)me=f;}}
  busy=false;words();
  if(world&&me&&on!=='map'||performance.now()-drawn>45e3){drawn=performance.now();try{drawMaps();}catch(e){console.warn('[IFE] map',e);}}
 }
@@ -260,7 +286,7 @@ IFE.on(s=>{if(dress()&&world&&me)drawMaps();const k=JSON.stringify([s.callsign,s
 (async()=>{
  tick();await IFE.loadAirports().catch(e=>console.warn('[IFE]',e));last=JSON.stringify([IFE.state.callsign,IFE.state.team,IFE.state.captain]);await refresh();tick();
  await loadWorld().catch(e=>{console.warn('[IFE] world',e);world=null;});if(document.fonts)await document.fonts.ready;words();if(world&&me){drawn=performance.now();drawMaps();}starting=false;tick();
- IFE.every(500,tick);IFE.every(20000,refresh);
+ IFE.every(500,tick);IFE.every(20000,refresh);IFE.every(1000,()=>{if(wasFresh&&!IFESim.fresh){wasFresh=false;belts=beltsNew=null;refresh();}});   // the app went quiet: straight back to VATSIM
 })();
-window.IfeScreen={blockMinutes,get flown(){return flown;},show,moment,watch,set phase(p){me.phase=p;watch();},mates:()=>mates,get me(){return me;},get on(){return on;}};
+window.IfeScreen={blockMinutes,get landing(){return lastLanding&&lastLanding.callsign===IFE.state.callsign&&Date.now()-lastLanding.at<36e5*2?lastLanding:null;},get flown(){return flown;},show,moment,watch,set phase(p){me.phase=p;watch();},mates:()=>mates,get me(){return me;},get on(){return on;}};
 })();
