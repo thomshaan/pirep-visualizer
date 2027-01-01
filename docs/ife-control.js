@@ -28,7 +28,7 @@ function status(){
 }
 
 /* ---------- opening, safety briefing, closing: asked twice, so a stray click starts nothing ---------- */
-const CUES={opening:['Opening','Logo film, route and crew, then your simulator. About 14 seconds.'],safety:['Safety briefing','Your video on a tablet. It slides away when the video ends.'],closing:['Closing','Thank you, flight summary, crew and the SociaBuzz code. Stays until you take it away.']};
+const CUES={opening:['Opening','Logo film, then route and crew. Repeats until you take it away.'],safety:['Safety briefing','Your video on a tablet. It slides away when the video ends.'],closing:['Closing','Thank you, flight summary, crew and the SociaBuzz code. Stays until you take it away.']};
 let asking='',asked=0,sentCue=null,cueKey='';
 const alive=()=>Date.now()-IFELink.seen.when<50000;
 function cues(){

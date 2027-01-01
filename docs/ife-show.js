@@ -14,10 +14,13 @@ const names=t=>{const c=crew();return c.length?'<div class="names"><small>'+t+'<
 const route=f=>'<div class="route"><div><b>'+esc(f.fromCode)+'</b><small>'+esc(f.from.city)+'</small></div><svg viewBox="0 0 900 170"><path class="under" d="M20 140Q450 -60 880 140"/><path class="way" pathLength="100" d="M20 140Q450 -60 880 140"/><g class="jet"><path transform="rotate(90) translate(-32 -32)" d="M32 2l4 9v14l23 15v6L36 39l-1 12 7 6v4l-10-3-10 3v-4l7-6-1-12L5 46v-6l23-15V11z"/></g></svg><div><b>'+esc(f.toCode)+'</b><small>'+esc(f.to.city)+'</small></div></div>';
 const flight=()=>IfeScreen.me&&IfeScreen.me.from&&IfeScreen.me.to?IfeScreen.me:IfeScreen.flown;
 function opening(){
- const f=IfeScreen.me&&IfeScreen.me.from&&IfeScreen.me.to?IfeScreen.me:null;curtain(false);
- at(950,()=>{scene('sFilm');film.currentTime=0;$('sFilm').classList.remove('still');const p=film.play();if(p)p.catch(()=>$('sFilm').classList.add('still'));});
- at(5600,()=>{$('sFlight').innerHTML='<h2>'+(f?esc([f.callsign,AJ.typeName(f.type)].filter(Boolean).join(', ')):'Abel Jets')+'</h2>'+(f?route(f):'<h1>Welcome aboard</h1>')+names('Your crew today');scene('sFlight');});
- at(13200,uncover);
+ curtain(false);at(950,logo);
+}
+// Logo film, then route and crew, again and again until it is taken away. The flight is read afresh each time.
+function logo(){
+ scene('sFilm');film.currentTime=0;$('sFilm').classList.remove('still');const p=film.play();if(p)p.catch(()=>$('sFilm').classList.add('still'));
+ at(4650,()=>{const f=IfeScreen.me&&IfeScreen.me.from&&IfeScreen.me.to?IfeScreen.me:null;$('sFlight').innerHTML='<h2>'+(f?esc([f.callsign,AJ.typeName(f.type)].filter(Boolean).join(', ')):'Abel Jets')+'</h2>'+(f?route(f):'<h1>Welcome aboard</h1>')+names('Your crew today');scene('sFlight');});
+ at(24650,logo);
 }
 function closing(){
  const f=flight(),m=IfeScreen.blockMinutes(),l=IfeScreen.landing,x=f?[['Flight',f.callsign],['Aircraft',AJ.typeName(f.type)||f.type],['Block time',m?span(m):''],['Distance',Math.round(IFE.km(f.from,f.to)).toLocaleString('en-US')+' km'],['Landing',l?'-'+l.fpm+' fpm':'']].filter(y=>y[1]):[];curtain(false);
