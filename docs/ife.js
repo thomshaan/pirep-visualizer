@@ -228,7 +228,8 @@ function tick(){
  const a=s.away,e=$('away');e.hidden=!a;if(a){const t=Math.ceil((a.until-Date.now())/1000);e.textContent=t>0?'Captain back in '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'Captain is on the way back';}
  const m=s.message||(me&&me.toDescent!==null&&me.toDescent<5&&me.left>120?'We will begin our descent in about '+Math.max(1,Math.round(me.toDescent))+' min':'');$('message').hidden=!m;$('message').textContent=m;document.documentElement.classList.toggle('away',!!a);document.documentElement.classList.toggle('told',!$('message').hidden);
 }
-function words(){mates=IFE.state.team.filter(m=>m.name).map(m=>({...m,f:IFE.find(pilots,m.callsign)}));head();look();info();outside();if(me)dest();ticket();crew();topBar();watch();}
+let tripKey='';function tripOut(){const v=me?{f:me.fromCode,t:me.toCode,half:me.phase!=='boarding'&&me.left!==null&&(me.done===null||me.done>=me.left)}:null,k=JSON.stringify(v);if(k!==tripKey){tripKey=k;IFELink.report({trip:v});}}   // for the music page
+function words(){mates=IFE.state.team.filter(m=>m.name).map(m=>({...m,f:IFE.find(pilots,m.callsign)}));head();look();info();outside();if(me)dest();ticket();crew();topBar();watch();tripOut();}
 
 /* ---------- moments: a short banner when something happens ---------- */
 const heard=m=>Math.max(Date.now()-15000,m&&m.at||0);   // what was already sent before this page opened does not play again
@@ -262,7 +263,7 @@ IFESim.on(o=>{
   if(IFE.state.landing&&IFE.state.look!=='off'&&(+l.age||0)<20000)landed(c);}
  const d=IFESim.data;if(!d)return;
  sign(d.belts);
- wasFresh=true;if(busy)return;const f=IFESim.find(pilots,IFE.state.callsign);if(f){const had=!!me;me=f;if(f.from&&f.to)flown=f;if(!had)words();else watch();}topBar();
+ wasFresh=true;if(busy)return;const f=IFESim.find(pilots,IFE.state.callsign);if(f){const had=!!me;me=f;if(f.from&&f.to)flown=f;if(!had)words();else{watch();tripOut();}}topBar();
 });
 let signed=heard(IFE.state.sign);IFE.on(s=>{const m=s.sign;if(m&&m.at>signed){signed=m.at;if(s.look!=='off')signCard(!!m.on);}});   // by hand, from the panel
 IFE.on(s=>{const m=s.tryLanding;if(m&&m.at>tested){tested=m.at;landed({fpm:142,g:1.18,kts:138,bank:.6,bounces:0},true);}});

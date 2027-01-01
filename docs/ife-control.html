@@ -36,14 +36,23 @@ button:hover{border-color:#f5c624}button[aria-pressed=true]{background:#f5c624;b
 .scr{display:flex;gap:12px;align-items:center;min-height:44px;margin:0;border-top:1px solid #ffffff1f;font-weight:600;cursor:pointer}.scr input{flex:none;width:22px;height:22px;margin:0;accent-color:#e23661}
 .scr span{display:block}.scr small{display:block;font-size:14px;font-weight:500;color:#dcc3d0}.scr.tall{padding:9px 0}
 .mate{padding:12px 0;border-top:1px solid #ffffff1f}.mate input{margin-top:6px}
-.cue{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #ffffff1f}.cue b{display:block;color:#fff}
+#cues{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#cues button{min-height:54px;padding:4px 8px;line-height:1.2}#cues [data-stop]{background:#8d2a10;border-color:#ffb38a}
+.top{display:flex;align-items:end;justify-content:space-between}.top label{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-weight:500;color:#dcc3d0}.top select{width:auto;height:36px;margin:0;padding:0 6px}
+.card{display:flex;align-items:center;border-top:1px solid #ffffff1f}.card .scr{flex:1;border:0}.card button{min-height:34px;padding:0 12px;font-size:14px}
+#hold{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;padding:6px 6px 6px 14px;border-radius:9px;background:#3a1830}#hold button{flex:none}
+.pair{display:grid;grid-template-columns:auto 1fr;gap:0 28px}.pair .row{gap:6px;margin-top:4px}.pair button{padding:0 12px}@media(max-width:520px){.pair{display:block}}
+.folds{margin-top:26px;border-bottom:1px solid #ffffff1f}.tab>.folds:first-child{margin-top:10px;border-top:0}.tab>.folds:first-child details:first-child{border-top:0}
+textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid #7a4565;border-radius:9px;background:#0f050c;color:#fff;font:500 15px/1.5 "Plus Jakarta Sans",sans-serif;resize:vertical}
+#radio{margin-top:16px;padding:10px 14px;border-radius:9px;background:#3a1830}#radio.good{background:#0f3b2e}#radio b,#radio span{display:block}#radio b{color:#fff}
+.tune{display:grid;grid-template-columns:1fr auto auto;gap:0 8px;align-items:center;padding:8px 0;border-top:1px solid #ffffff1f}.tune input{margin:0}.tune p{grid-column:1/4;font-size:14px}.tune .bad{color:#ffb38a}
 #sure{margin-top:10px;padding:12px 14px;border-radius:9px;background:#8d2a10}#sure b{color:#fff}
 input[type=range]{padding:0;accent-color:#e23661;background:none;border:0}
-#obsHead,#simHead{scroll-margin-top:270px}@media(max-height:760px){#obsHead,#simHead{scroll-margin-top:90px}}
+#fObs,#fSim{scroll-margin-top:240px}@media(max-height:760px){#fObs,#fSim{scroll-margin-top:60px}}
 #link,#simNow{padding:10px 14px;border-radius:9px;background:#3a1830;font-weight:700}#link.good,#simNow.good{background:#0f3b2e}
 #away{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
 ol{margin:8px 0 0;padding-left:20px}li{margin-top:8px}
-details{margin-top:14px;border-top:1px solid #ffffff1f}summary{padding:11px 0;font-weight:700;cursor:pointer}
+details{border-top:1px solid #ffffff1f}details[open]{padding-bottom:16px}summary{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:700;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary small{flex:1;min-width:0;overflow:hidden;color:#dcc3d0;font-size:14px;font-weight:500;text-align:right;text-overflow:ellipsis;white-space:nowrap}
+summary::after{content:"";flex:none;width:8px;height:8px;margin:-4px 4px 0 0;border:solid;border-width:0 2px 2px 0;rotate:45deg}details[open]>summary::after{margin-top:4px;rotate:225deg}details>summary+label,details>summary+.two>label{margin-top:4px}
 a{color:#f5c624}a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:9px;color:#fff;font-weight:700;text-decoration:none}
 code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 </style>
@@ -55,39 +64,37 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
  <div id="status" role="status"><b>Enter your callsign</b></div>
  <div id="lines"><button id="toObs" data-go="setup"></button><button id="toSim" data-go="setup"></button></div>
  <div id="now" hidden><span></span><button></button></div>
- <div id="tabs" role="tablist"><button role="tab" id="t-live" data-tab="live" aria-controls="live">Live</button><button role="tab" id="t-crew" data-tab="crew" aria-controls="crew">Crew</button><button role="tab" id="t-look" data-tab="look" aria-controls="look">Look</button><button role="tab" id="t-setup" data-tab="setup" aria-controls="setup">Setup</button></div>
+ <div id="tabs" role="tablist"><button role="tab" id="t-live" data-tab="live" aria-controls="live">Live</button><button role="tab" id="t-crew" data-tab="crew" aria-controls="crew">Crew</button><button role="tab" id="t-music" data-tab="music" aria-controls="music">Music</button><button role="tab" id="t-setup" data-tab="setup" aria-controls="setup">Setup</button></div>
 </div>
 
 <section class="tab" id="live" role="tabpanel" aria-labelledby="t-live" hidden>
+<div class="folds">
+<details id="fFlight"><summary><span>Callsign and name</span><small></small></summary>
 <div class="two">
  <label>Your callsign<input id="callsign" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AJV123"></label>
  <label>Name on the ticket<input id="captain" autocomplete="off" placeholder="First and last name"></label>
+</div>
+</details>
 </div>
 <h2>Show</h2>
 <div id="cues"></div>
 <div id="sure" hidden><b></b><div class="row"><button id="no">Cancel</button><button class="go" id="yes">Yes, start it now</button></div></div>
 <p id="cueNote" role="status"></p>
-<h2>Card on screen</h2>
-<div class="row" id="pins"></div>
-<p id="hold" role="status"></p>
-<h2>Seat belt sign</h2>
-<div class="row"><button data-sign="on">Seat belts on</button><button data-sign="off">Seat belts off</button></div>
-<h2>Leave the cockpit</h2>
+<div class="top"><h2>Cards</h2><label>Seconds each<select id="seconds"><option>15</option><option>20</option><option>25</option><option>30</option><option>45</option><option>60</option></select></label></div>
+<div id="hold" hidden><span></span><button id="resume">Take turns again</button></div>
+<div id="screens"></div>
+<div class="pair"><div><h2>Seat belt sign</h2>
+<div class="row" role="group" aria-label="Seat belt sign"><button data-sign="on">On</button><button data-sign="off">Off</button></div></div>
+<div><h2>Leave the cockpit</h2>
 <div id="away"></div>
-<div class="row" id="mins"></div>
-<h2>Say something</h2>
+<div class="row" id="mins"></div></div></div>
+<div class="folds">
+<details id="fSay"><summary><span>Message and banner</span><small></small></summary>
 <label>Message, stays until you clear it<input id="message" maxlength="110" placeholder="Leave empty for none"></label>
 <div class="two"><label>Animated banner<input id="mTitle" maxlength="34" placeholder="Good morning!"></label><label>Second line<input id="mText" maxlength="60" placeholder="Optional"></label></div>
 <div class="row"><button class="go" id="play">Play the banner</button></div>
-</section>
-<section class="tab" id="crew" role="tabpanel" aria-labelledby="t-crew" hidden>
-<h2>Flying with us</h2>
-<div id="team"></div>
-<div class="row"><button class="go" id="add">Add a person</button><button id="everyone">Show everyone</button></div>
-<div id="online"></div>
-</section>
-<section class="tab" id="look" role="tabpanel" aria-labelledby="t-look" hidden>
-<h2>Look</h2>
+</details>
+<details id="fLook"><summary><span>Look and size</span><small></small></summary>
 <div class="row"><button data-look="off">Off</button><button data-look="overlay">Overlay</button><button data-look="full">Full screen</button></div>
 <p id="lookNote"></p>
 <div id="sides">
@@ -95,17 +102,49 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 <span class="lab">Cards</span><div class="row"><button data-side="left">Left</button><button data-side="right">Right</button><button data-side="none">None</button></div>
 <span class="lab">Card size</span><div class="row"><button data-size="s">Small</button><button data-size="m">Medium</button><button data-size="l">Large</button></div>
 </div>
-<h2>Cards that take turns</h2>
-<div id="screens"></div>
-<label>Seconds per card<select id="seconds"><option>15</option><option>20</option><option>25</option><option>30</option><option>45</option><option>60</option></select></label>
-<h2>Shown by itself</h2>
+</details>
+<details id="fAuto"><summary><span>Shown by itself</span><small></small></summary>
 <label class="scr tall"><input type="checkbox" data-flag="moments"><span>Flight moments<small>Take-off, cruise, descent and arrival, for you and your crew</small></span></label>
 <label class="scr tall"><input type="checkbox" data-flag="landing"><span>Landing card<small>Needs the simulator app</small></span></label>
 <label class="scr tall"><input type="checkbox" data-flag="belts"><span>Seat belt sign<small>Needs the simulator app</small></span></label>
 <div class="row"><button id="tryLanding">Show a test landing</button></div>
+</details>
+</div>
+</section>
+<section class="tab" id="crew" role="tabpanel" aria-labelledby="t-crew" hidden>
+<h2>Flying with us</h2>
+<div id="team"></div>
+<div class="row"><button class="go" id="add">Add a person</button><button id="everyone">Show everyone</button></div>
+<div id="online"></div>
+</section>
+<section class="tab" id="music" role="tabpanel" aria-labelledby="t-music" hidden>
+<div id="radio" role="status"><b></b><span></span></div>
+<div class="row"><button class="go" id="mPlay">Play music</button><button id="mNext">Next song</button></div>
+<label>Volume <span id="mVolNow"></span><input id="mVol" type="range" min="0" max="100" step="5"></label>
+<h2>Playlists</h2>
+<div id="tunes"></div>
+<label>Add playlists<textarea id="mPaste" rows="4" spellcheck="false" placeholder="Japan https://youtube.com/playlist?list=...&#10;Middle East https://youtube.com/playlist?list=...&#10;Anywhere https://youtube.com/playlist?list=..."></textarea></label>
+<p>One per line: the place, then the link. A place can be an airport code, city, country or region. "Anywhere" plays when nothing else fits.</p>
+<div class="row"><button class="go" id="mAdd">Add</button></div>
+<p id="mNote" role="status"></p>
+<div class="folds">
+<details id="fMore"><summary><span>How it chooses</span><small></small></summary>
+<label>Play music for<select id="mFollow"><option value="trip">The departure, then the destination after halfway</option><option value="dest">The destination, all the way</option></select></label>
+<label class="scr"><input type="checkbox" id="mShuffle">Shuffle the songs</label>
+</details>
+<details id="fRadio"><summary><span>Put the music in OBS</span><small></small></summary>
+<ol>
+ <li><button class="go" data-copy="music">Copy the music link</button></li>
+ <li>In OBS, add a second <b>Browser</b> source, 880 by 302, and paste the link. Make it as small as you like and place it where viewers may see it: YouTube does not want its videos played hidden.</li>
+ <li>Tick "Control audio via OBS", so the music gets its own fader.</li>
+</ol>
+<p id="note3" role="status"></p>
+</details>
+</div>
 </section>
 <section class="tab" id="setup" role="tabpanel" aria-labelledby="t-setup" hidden>
-<h2 id="obsHead">OBS</h2>
+<div class="folds">
+<details id="fObs"><summary><span>OBS</span><small></small></summary>
 <div id="link" role="status"></div>
 <ol>
  <li>Copy the link. <div class="row"><button class="go" data-copy="obs">Copy the OBS link</button><button id="open">Open the screen here</button></div></li>
@@ -113,42 +152,48 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
  <li>Untick "Shutdown source when not visible" and "Refresh browser when scene becomes active".</li>
 </ol>
 <p id="note" role="status"></p>
-
-<h2 id="simHead">Simulator app</h2>
+</details>
+<details id="fSim"><summary><span>Simulator app</span><small></small></summary>
 <div id="simNow" role="status"></div>
 <p id="simData"></p>
-<details><summary>Set up the simulator app</summary>
 <p>Optional, for MSFS 2020 on Windows. It updates your flight every second, shows your landing and follows the seat belt sign. Without it, everything else runs on VATSIM data.</p>
 <ol>
  <li><a class="btn go" id="getApp" href="./downloads/AbelJetsSimLink.zip" download>Download for Windows</a></li>
  <li>Right-click the ZIP file, choose <b>Extract All</b>, then open <b>Start Sim Link</b>. Windows may warn that it does not know the app: choose "More info", then "Run anyway".</li>
  <li><button id="pair">Copy pairing code</button> <span id="pairNote" role="status"></span></li>
  <li>Right-click in the black window to paste the code, and press Enter. It remembers it for next time.</li>
-</ol></details>
-<h2>Safety video</h2>
+</ol>
+</details>
+<details id="fVideo"><summary><span>Safety video</span><small></small></summary>
 <label>Link<input id="video" type="url" autocomplete="off" placeholder="YouTube link, or a link to an MP4 or WebM file"></label>
 <label>Volume <span id="volumeNow"></span><input id="volume" type="range" min="0" max="100" step="5"></label>
 <span class="lab">Tablet</span><div class="row"><button data-pad="centre">Large, in the middle</button><button data-pad="corner">Small, in the corner</button></div>
-<h2>Flight</h2>
+</details>
+<details id="fBlock"><summary><span>Block time and test flight</span><small></small></summary>
 <label>Off blocks at, in Zulu<input id="off" autocomplete="off" inputmode="numeric" maxlength="5" placeholder="Automatic"></label>
 <p>Only fill this in if your block time is wrong, for example 14:25.</p>
 <div class="row"><button id="demo">Preview with a test flight</button></div>
-<h2>Chime</h2>
+</details>
+<details id="fChime"><summary><span>Chime</span><small></small></summary>
 <p>Plays here when your time away is up, and 5 minutes before your descent. VATSIM allows 30 minutes away at most.</p>
 <div class="row"><button id="chime"></button><button id="try">Test the chime</button></div>
-<h2>Other devices and pilots</h2>
+</details>
+<details id="fOther"><summary><span>Other devices and pilots</span><small></small></summary>
 <p>The control link opens this panel on your phone, or hands this overlay to someone else. Anyone with it can change this overlay.</p>
 <div class="row"><button data-copy="control">Copy the control link</button></div>
 <p id="note2" role="status"></p>
 <p>To run a second or third overlay yourself, add a pilot and give each one its own Browser source.</p>
 <div class="row"><button id="newPilot">Add a pilot</button><button id="drop"></button></div>
+</details>
+</div>
 </section>
 </main>
 <script src="./vendor/tz-lookup.js?v=1"></script>
 <script src="./ticket.js?v=2"></script>
-<script src="./ife-core.js?v=9"></script>
-<script src="./ife-link.js?v=4"></script>
+<script src="./ife-core.js?v=10"></script>
+<script src="./ife-link.js?v=5"></script>
 <script src="./ife-sim.js?v=1"></script>
-<script src="./ife-control.js?v=11"></script>
+<script src="./ife-music-places.js?v=1"></script>
+<script src="./ife-control.js?v=12"></script>
 </body>
 </html>

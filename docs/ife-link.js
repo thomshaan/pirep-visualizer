@@ -12,7 +12,7 @@ function packet(type,body){const n=[];let l=body.length;do{let d=l%128;l=l>>7;if
 function relay(url){
  let ws=null,up=false,buf=new Uint8Array(0),wait=2000,ping=0,closed=false,retry=0;
  function handle(type,b){
-  if(type>>4===2){if(b[1]!==0)return ws.close();up=true;wait=2000;ws.send(packet(0x82,new Uint8Array([0,1,...str(topic+'/state'),0,...str(topic+'/seen'),0,...str(topic+'/sim'),0])));}
+  if(type>>4===2){if(b[1]!==0)return ws.close();up=true;wait=2000;ws.send(packet(0x82,new Uint8Array([0,1,...str(topic+'/state'),0,...str(topic+'/seen'),0,...str(topic+'/sim'),0,...str(topic+'/music'),0])));}
   else if(type>>4===9){if(SCREEN)report();else setTimeout(()=>{if(IFE.state.at>newest)push();},1500);tell();}
   else if(type>>4===3){const n=b[0]*256+b[1];receive(dec.decode(b.slice(2,2+n)),b.slice(2+n));}
  }
@@ -35,6 +35,7 @@ async function receive(t,b){
  let o;try{o=await unseal(b);}catch(e){return;}   // not ours, or damaged
  if(t===topic+'/state'){newest=Math.max(newest,o.at||0);IFE.take(o);if(SCREEN)report();}
  else if(t===topic+'/seen'&&!SCREEN)mark(o);
+ else if(t===topic+'/music')heard(o);
  else if(t===topic+'/sim'&&window.IFESim)IFESim.take(o);
 }
 async function out(sub,o,retain){if(!key)return;const d=await seal(o);relays.forEach(r=>r.send(sub,d,retain));}
@@ -43,6 +44,10 @@ const wire='BroadcastChannel' in window?new BroadcastChannel('ajIfeSeen:'+IFE.ro
 let doing={};   // what the screen is showing, for the panel
 function report(more){if(!SCREEN)return;if(more)doing={...doing,...more};const o={at:IFE.state.at,...doing};out('/seen',o,false);if(wire)wire.postMessage(o);}
 if(wire)wire.onmessage=e=>{if(!SCREEN)mark(e.data);};
+const radio='BroadcastChannel' in window?new BroadcastChannel('ajIfeMusic:'+IFE.room):null;let music={when:0};
+function heard(o){music={...o,when:Date.now()};tell();}
+if(radio)radio.onmessage=e=>heard(e.data);
+function send(sub,o){out(sub,o,false);if(radio&&sub==='/music')radio.postMessage(o);}
 function mark(o){seen={...(typeof o==='object'?o:{at:o}),when:Date.now()};tell();}
 const tell=()=>listeners.forEach(f=>f());
 
@@ -55,5 +60,5 @@ async function join(r){
 join(IFE.room);
 IFE.on((s,mine)=>{if(mine)push();else if(SCREEN)report();});
 if(SCREEN)IFE.every(20000,()=>report());
-window.IFELink={push,report,get room(){return room;},get online(){return relays.some(r=>r.up);},get relays(){return relays.map(r=>r.up);},get seen(){return seen;},on(f){listeners.push(f);}};
+window.IFELink={push,send,get music(){return music;},report,get room(){return room;},get online(){return relays.some(r=>r.up);},get relays(){return relays.map(r=>r.up);},get seen(){return seen;},on(f){listeners.push(f);}};
 })();

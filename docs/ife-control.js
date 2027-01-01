@@ -2,7 +2,7 @@
 (()=>{'use strict';
 const $=id=>document.getElementById(id),{esc,span,level}=IFE,base=location.origin+location.pathname.replace(/[^/]*$/,'');
 let pilots=[],me=null,ok=false,ours=new Map(),rung={},audio=null;
-const address=k=>base+(k==='control'?'ife-control.html':'ife.html')+'#r='+IFELink.room;
+const address=k=>base+({control:'ife-control.html',music:'ife-music.html'}[k]||'ife.html')+'#r='+IFELink.room;
 const S=()=>IFE.state,mates=()=>S().team,change=(id,c)=>IFE.set({team:mates().map(m=>m.id===id?{...m,...c}:m)});
 
 /* ---------- chime: three soft notes ---------- */
@@ -35,20 +35,20 @@ function cues(){
  const n=IFELink.seen,on=alive()&&CUES[n.show]?n.show:'',waiting=sentCue&&Date.now()-sentCue.when<12000&&!(n.at>=sentCue.at);
  if(asking&&Date.now()-asked>8000)asking='';
  const k=[on,asking].join();if(k!==cueKey){cueKey=k;
-  $('cues').innerHTML=Object.entries(CUES).map(([c,[t,d]])=>'<div class="cue"><div><b>'+t+'</b>'+d+'</div>'+(on===c?'<button data-stop>'+(c==='safety'?'Stop':'Take it away')+'</button>':'<button data-cue="'+c+'">Start…</button>')+'</div>').join('');
+  $('cues').innerHTML=Object.entries(CUES).map(([c,[t,d]])=>on===c?'<button data-stop>'+(c==='safety'?'Stop the briefing':'Take away '+t.toLowerCase())+'</button>':'<button data-cue="'+c+'" title="'+d+'">'+t+'</button>').join('');
   $('sure').hidden=!asking;if(asking)$('sure').querySelector('b').textContent='Start "'+CUES[asking][0]+'" on your stream?'+(on?' It replaces "'+CUES[on][0]+'".':'');}
  const t=waiting?'Sending to OBS…':on?'"'+CUES[on][0]+'" is on your stream now.'+(n.note?' '+n.note:''):sentCue&&!(n.at>=sentCue.at)?'OBS has not answered. Is the Browser source open?':alive()?n.note||'':'The screen in OBS is not connected, so nothing would show yet.';
  if($('cueNote').textContent!==t)$('cueNote').textContent=t;
 }
 function cue(kind){IFE.set({cue:{at:Date.now(),kind}});sentCue={at:IFE.state.at,when:Date.now()};cues();}
-function held(){const s=S(),who=s.spot&&mates().find(m=>m.id===s.spot);$('pins').innerHTML='<button id="resume" aria-pressed="'+(!s.pin&&!who)+'">Take turns</button>'+IFE.SCREENS.map(([k,n])=>'<button data-pin="'+k+'" aria-pressed="'+(s.pin===k&&!who)+'">'+n+'</button>').join('');$('hold').textContent=who?who.name+' stays on screen until you press "Take turns".':s.pin?'This card stays until you press "Take turns".':'';}
+function held(){const s=S(),who=s.spot&&mates().find(m=>m.id===s.spot);const t=who?who.name+' stays on screen':s.pin?(IFE.SCREENS.find(x=>x[0]===s.pin)||['',''])[1]+' stays on screen':'';$('hold').hidden=!t;$('hold').firstChild.textContent=t;}
 
 /* ---------- is OBS listening? ---------- */
 function linked(){
  const e=$('link'),n=IFELink.seen,alive=Date.now()-n.when<50000;let t;
  if(alive)t=n.at>=S().at?'Connected. The screen shows your latest change.':'Connected. Sending your change…';else if(n.when)t='The screen has gone quiet. Is OBS open?';else t=IFELink.online?'Waiting for the screen in OBS.':'Connecting…';
  e.className=alive?'good':'';if(e.textContent!==t)e.textContent=t;
- line($('toObs'),alive,'OBS',alive?'Connected':'Not connected');
+ line($('toObs'),alive,'OBS',alive?'Connected':'Not connected');$('fObs').querySelector('small').textContent=alive?'Connected':'Not connected';
 }
 const put=(e,h)=>{if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;}},line=(e,good,t,x)=>{e.className=good?'ok':'';put(e,'<b>'+esc(t)+'</b>'+esc(x));};
 /* ---------- where the flight data comes from ---------- */
@@ -56,13 +56,43 @@ const pct=(d,s)=>String(Math.round(d)%360||360).padStart(3,'0')+'° at '+Math.ro
 function source(){
  const d=IFESim.data,x=IFESim.sim,app=IFESim.app,using=d&&!IFESim.far&&S().callsign!=='DEMO';
  line($('toSim'),!!using,using?'Simulator data':'VATSIM data',using?'Every second':d&&IFESim.far?'Simulator is somewhere else':app?(x?'Simulator has no flight loaded':'Waiting for the simulator'):'About every 15 seconds');
+ $('fSim').querySelector('small').textContent=d?'Connected':app?'Waiting for the simulator':'Not running';
  const e=$('simNow');e.className=using?'good':'';put(e,esc(d?(IFESim.far?'Your simulator and your VATSIM flight are far apart, so VATSIM data is used.':'Connected to '+x+'.'):app?(x?'Connected to '+x+'. Load a flight to begin.':'The app is running. Start your simulator.'):'Not running, so everything uses VATSIM data.'));
  const yes=(k,a,b)=>typeof d[k]==='boolean'?[d[k]?a:b]:[];
  $('simData').textContent=d?['Reading: '+[Math.round(d.alt).toLocaleString('en-US')+' ft',Math.round(d.gs)+' kts'].concat(yes('belts','seat belt sign on','seat belt sign off'),d.retract?yes('gear','gear down','gear up'):[],typeof d.flaps==='number'?['flaps '+d.flaps]:[],yes('brake','parking brake set','parking brake off'),typeof d.wind==='number'?['wind '+pct(d.windDir||0,d.wind)]:[],typeof d.temp==='number'?[d.temp+' °C outside']:[],typeof d.fuel==='number'?['fuel '+d.fuel.toLocaleString('en-US')+' kg']:[]).join(', ')+'.']:'';
 }
 IFESim.on(()=>{const f=IFESim.find(pilots,S().callsign);if(f)me=f;source();});setInterval(source,1000);
+/* ---------- what each folded part is set to ---------- */
+function sums(){
+ const s=S(),low=t=>t.toLowerCase(),on=['moments','landing','belts'].filter(k=>s[k]).length,T={fFlight:[s.callsign,s.captain].filter(Boolean).join(', ')||'Not filled in',fSay:s.message||'No message',
+  fLook:s.look==='overlay'?['Overlay','bar '+({top:'on top',bottom:'at the bottom',off:'off'})[s.bar],s.panel?{s:'small',m:'medium',l:'large'}[s.size]+' cards '+s.side:'no cards'].join(', '):s.look==='off'?'Off':'Full screen',
+  fAuto:on===3?'All on':on?on+' of 3 on':'All off',fVideo:'Volume '+s.volume+'%',fBlock:s.off?'Off blocks '+s.off:'Automatic',fChime:s.chime?'On':'Off',fMore:(s.music.follow==='dest'?'Destination':'Departure, then destination')+(s.music.shuffle?', shuffled':'')};
+ for(const k in T){const e=$(k).querySelector('summary small');if(e.textContent!==T[k])e.textContent=T[k];}
+}
+/* ---------- music ---------- */
+const MU=()=>S().music,music=c=>IFE.set({music:{...MU(),...c}});let placesReady=false,tuneKey='';
+IFEPlaces.ready().then(()=>{placesReady=true;tuneKey='';tunes();}).catch(()=>{});
+function radio(){
+ const r=IFELink.music,live=Date.now()-r.when<25000,m=MU(),e=$('radio');let t,x='';
+ if(!live){t='The music page is not open';x='Add it to OBS once: see "Put the music in OBS" below.';}
+ else if(!m.on){t='Music is off';}
+ else if(r.err){t=r.err;}
+ else if(r.playing){t=r.title||'Playing';x='Music for '+r.place;}
+ else t='Starting…';
+ e.className=live&&m.on&&r.playing?'good':'';if(e.firstChild.textContent!==t)e.firstChild.textContent=t;if(e.lastChild.textContent!==x)e.lastChild.textContent=x;
+ const b=m.on?'Pause music':'Play music';if($('mPlay').textContent!==b)$('mPlay').textContent=b;$('mNext').disabled=!(live&&m.on&&r.playing);
+ const f=live?'Connected':'Not connected',q=$('fRadio').querySelector('small');if(q.textContent!==f)q.textContent=f;tunes();
+}
+function tunes(){
+ const m=MU(),r=IFELink.music,on=m.on&&Date.now()-r.when<25000?r.id:'',k=JSON.stringify([m.list,m.pick,on,placesReady]),a=document.activeElement;
+ if(a!==$('mVol'))$('mVol').value=m.volume;$('mVolNow').textContent=m.volume+'%';$('mFollow').value=m.follow;$('mShuffle').checked=m.shuffle;
+ if(k===tuneKey||$('tunes').contains(a)&&a.tagName==='INPUT')return;tuneKey=k;
+ $('tunes').innerHTML=m.list.map(i=>{const w=placesReady?IFEPlaces.known(i.where):{good:[],bad:[]},t=w.bad.length?'I do not know "'+w.bad.join('", "')+'". Try a country, city or airport code.':!i.where?'Which place is this for?':'';
+  return'<div class="tune" data-tune="'+esc(i.id)+'"><input aria-label="Place" placeholder="Place" maxlength="80" value="'+esc(i.where)+'"><button data-tplay aria-pressed="'+(m.pick===i.id)+'">'+(m.pick===i.id?'Staying':on===i.id?'Playing':'Play')+'</button><button data-tdel aria-label="Remove '+esc(i.where||'playlist')+'">Remove</button>'+(t?'<p class="bad">'+esc(t)+'</p>':'')+'</div>';}).join('')||'<p>No playlists yet. Paste yours below.</p>';
+}
+IFELink.on(radio);setInterval(radio,1000);
 /* ---------- tabs ---------- */
-const TABS=['live','crew','look','setup'],lift=()=>$('head').style.setProperty('--up',-$('tabs').offsetTop+'px');   // in a short dock only the tabs stay in view
+const TABS=['live','crew','music','setup'],lift=()=>$('head').style.setProperty('--up',-$('tabs').offsetTop+'px');   // in a short dock only the tabs stay in view
 if(window.ResizeObserver)new ResizeObserver(lift).observe($('head'));
 function tab(k,focus){if(!TABS.includes(k))k='live';for(const t of TABS){const b=$('t-'+t);$(t).hidden=t!==k;b.setAttribute('aria-selected',t===k);b.tabIndex=t===k?0:-1;}if(focus)$('t-'+k).focus();try{sessionStorage.setItem('ajIfeTab',k);}catch(e){}scrollTo(0,0);now();}
 $('tabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();tab(TABS[(TABS.findIndex(t=>!$(t).hidden)+d+4)%4],true);}});
@@ -73,7 +103,7 @@ function now(){
  if(e.firstChild.textContent!==t)e.firstChild.textContent=t;if(b.textContent!==l)b.textContent=l;b.toggleAttribute('data-stop',!!on);b.toggleAttribute('data-back',!on);
 }
 setInterval(now,500);
-let first='live';try{first=sessionStorage.getItem('ajIfeTab');}catch(e){}tab(first);
+let first='live';try{first=sessionStorage.getItem('ajIfeTab');}catch(e){}tab(first);if(!S().callsign)$('fFlight').open=true;
 IFELink.on(linked);IFELink.on(cues);setInterval(linked,1000);setInterval(cues,500);
 
 /* ---------- lists ---------- */
@@ -85,10 +115,10 @@ function draw(){
  document.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed',s.look===b.dataset.look));document.querySelectorAll('[data-side]').forEach(b=>b.setAttribute('aria-pressed',(s.panel?s.side:'none')===b.dataset.side));
  $('sides').hidden=s.look!=='overlay';document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',s.size===b.dataset.size));document.querySelectorAll('[data-bar]').forEach(b=>b.setAttribute('aria-pressed',s.bar===b.dataset.bar));
  $('lookNote').textContent={off:'Nothing is on your stream. The chime still works.',overlay:'A flight bar and small cards over your own stream.',full:'Covers the whole picture, for when you are away.'}[s.look];
- $('screens').innerHTML=IFE.SCREENS.map(([k,n])=>'<label class="scr"><input type="checkbox" id="c-'+k+'" data-screen="'+k+'"'+(s.screens[k]?' checked':'')+'>'+n+'</label>').join('');
+ $('screens').innerHTML=IFE.SCREENS.map(([k,n])=>'<div class="card"><label class="scr"><input type="checkbox" id="c-'+k+'" data-screen="'+k+'"'+(s.screens[k]?' checked':'')+'>'+n+'</label><button data-pin="'+k+'" aria-label="Keep '+n+' on screen" aria-pressed="'+(s.pin===k&&!s.spot)+'">'+(s.pin===k&&!s.spot?'Staying':'Show')+'</button></div>').join('');
  if(!$('team').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')$('team').innerHTML=mates().map(m=>'<div class="mate" data-id="'+m.id+'"><div class="two"><input data-f="name" aria-label="Name" placeholder="Name" value="'+esc(m.name)+'"><input data-f="callsign" aria-label="Callsign" placeholder="Callsign (optional)" autocapitalize="characters" value="'+esc(m.callsign)+'"></div><input data-f="note" aria-label="Something to say about them" placeholder="Something to say about them (optional)" maxlength="90" value="'+esc(m.note)+'"><div class="row"><button data-spot aria-pressed="'+(s.spot===m.id)+'">'+(s.spot===m.id?'On screen now':'Show on screen')+'</button><button data-del>Remove</button></div></div>').join('')||'<p>Add the people flying with you. With a callsign, the screen also shows where they are.</p>';
  $('volumeNow').textContent=s.volume+'%';document.querySelectorAll('[data-pad]').forEach(b=>b.setAttribute('aria-pressed',s.pad===b.dataset.pad));held();cues();
- online();status();stayAwake();
+ sums();tunes();online();status();stayAwake();
 }
 function online(){
  const have=new Set(mates().map(m=>m.callsign.toUpperCase()).concat(S().callsign.toUpperCase())),l=pilots.filter(p=>ours.has(String(p.cid))&&!have.has(p.callsign.toUpperCase()));
@@ -113,7 +143,13 @@ document.addEventListener('click',e=>{
  else if(d.bar)IFE.set({bar:d.bar});
  else if(d.size)IFE.set({size:d.size});
  else if(d.tab)tab(d.tab);
- else if(d.go){tab(d.go);$(b.id==='toSim'?'simHead':'obsHead').scrollIntoView();}
+ else if(d.go){tab(d.go);const e=$(b.id==='toSim'?'fSim':'fObs');e.open=true;e.scrollIntoView();}
+ else if(b.id==='mPlay')music({on:!MU().on});
+ else if(b.id==='mNext')IFE.set({musicNext:{at:Date.now()}});
+ else if('tplay' in d){const i=b.closest('.tune').dataset.tune;music(MU().pick===i?{pick:''}:{pick:i,on:true});}
+ else if('tdel' in d){const i=b.closest('.tune').dataset.tune;music({list:MU().list.filter(x=>x.id!==i),pick:MU().pick===i?'':MU().pick});}
+ else if(b.id==='mAdd'){const f=IFEPlaces.paste($('mPaste').value),l=[...MU().list];let n=0;for(const x of f){const o=l.findIndex(y=>y.list===x.list);if(o>=0){if(x.where)l[o]={...l[o],where:x.where};}else if(l.length<100){l.push({id:id(),...x});n++;}}
+  if(f.length){$('mPaste').value='';music({list:l});}$('mNote').textContent=f.length?n+(n===1?' playlist added.':' playlists added.')+(f.length>n?' The others were already there.':''):'I found no playlist link. It should contain "list=".';}
  else if(d.sign)IFE.set({sign:{at:Date.now(),on:d.sign==='on'}});
  else if(b.id==='tryLanding')IFE.set({tryLanding:{at:Date.now()}});
  else if(b.id==='pair')navigator.clipboard.writeText(IFELink.room).then(()=>{$('pairNote').textContent='Copied.';},()=>{$('pairNote').innerHTML='Copy this: <code>'+esc(IFELink.room)+'</code>';});
@@ -131,12 +167,16 @@ document.addEventListener('click',e=>{
  else if(b.id==='try')chime();
  else if(b.id==='demo'){IFE.set({callsign:'DEMO'});load();}
  else if(b.id==='open')window.open(address('obs'),'ajIfeScreen'+IFE.room);
- else if(d.copy){const u=address(d.copy),note=$(d.copy==='control'?'note2':'note');navigator.clipboard.writeText(u).then(()=>{note.textContent=d.copy==='control'?'Copied. Open it on your phone, or send it to the pilot who will use this overlay. Anyone with this link can change it.':'Copied. Paste it as the URL of the Browser source in OBS.';},()=>{note.innerHTML='Copy this link: <code>'+esc(u)+'</code>';});}
+ else if(d.copy){const u=address(d.copy),note=$({control:'note2',music:'note3'}[d.copy]||'note');navigator.clipboard.writeText(u).then(()=>{note.textContent=d.copy==='control'?'Copied. Open it on your phone, or send it to the pilot who will use this overlay. Anyone with this link can change it.':'Copied. Paste it as the URL of the Browser source in OBS.';},()=>{note.innerHTML='Copy this link: <code>'+esc(u)+'</code>';});}
 });
 let wait=0,pending=null;const later=f=>{clearTimeout(wait);pending=()=>{wait=0;f();};wait=setTimeout(pending,500);};
 document.addEventListener('input',e=>{
  const t=e.target,m=t.closest('.mate');
  if(m){const i=m.dataset.id,f=t.dataset.f,v=f==='callsign'?t.value.trim().toUpperCase():t.value;later(()=>change(i,{[f]:v}));}
+ else if(t.closest('.tune')){const i=t.closest('.tune').dataset.tune,v=t.value;later(()=>music({list:MU().list.map(x=>x.id===i?{...x,where:v.trim()}:x)}));}
+ else if(t.id==='mVol'){$('mVolNow').textContent=t.value+'%';later(()=>music({volume:+t.value}));}
+ else if(t.id==='mFollow')music({follow:t.value});
+ else if(t.id==='mShuffle')music({shuffle:t.checked});
  else if(t.dataset.screen)IFE.set({screens:{...S().screens,[t.dataset.screen]:t.checked}});
  else if(t.dataset.flag)IFE.set({[t.dataset.flag]:t.checked});
  else if(t.id==='seconds')IFE.set({seconds:+t.value});
@@ -146,7 +186,7 @@ document.addEventListener('input',e=>{
  else if(t.id==='video')later(()=>IFE.set({video:t.value.trim()}));
  else if(t.id==='captain'||t.id==='message')later(()=>IFE.set({[t.id]:t.value.trimStart()}));
 });
-document.addEventListener('focusout',e=>{if(e.target.closest('.mate'))setTimeout(draw,600);});
+document.addEventListener('focusout',e=>{if(e.target.closest('.mate,.tune'))setTimeout(draw,600);});
 async function load(){try{pilots=await IFE.feed();ok=true;}catch(e){console.warn('[IFE]',e);}me=IFESim.find(pilots,S().callsign);online();status();source();}
 IFE.on(draw);draw();
 IFE.loadAirports().catch(()=>{}).then(load);setInterval(load,30000);setInterval(status,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)stayAwake();});

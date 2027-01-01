@@ -3,7 +3,7 @@
 (()=>{'use strict';
 const FEED='https://data.vatsim.net/v3/vatsim-data.json',RAD=Math.PI/180;
 const SCREENS=[['map','Moving map'],['info','Flight info'],['ticket','Ticket'],['dest','Destination'],['window','Out of the window'],['crew','Flying with us'],['support','SociaBuzz QR code']];
-const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:'top',panel:true,size:'m',moments:true,moment:null,cue:null,video:'https://www.youtube.com/watch?v=Z2S2mEMN1bw',volume:80,pad:'centre',off:'',landing:true,belts:true,tryLanding:null,sign:null};
+const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(SCREENS.map(s=>[s[0],true])),seconds:25,pin:'',spot:'',away:null,chime:true,message:'',look:'overlay',side:'right',bar:'top',panel:true,size:'m',moments:true,moment:null,cue:null,video:'https://www.youtube.com/watch?v=Z2S2mEMN1bw',volume:80,pad:'centre',off:'',landing:true,belts:true,tryLanding:null,sign:null,music:{on:false,list:[],follow:'trip',volume:40,shuffle:true,pick:''},musicNext:null};
 
 /* ---------- rooms: every pilot has their own code, and settings are stored per code, so pilots never mix ---------- */
 const OLD='ajIfe',ROOM='ajIfeRoom',ROOMS='ajIfeRooms',SCREEN=!!document.getElementById('stage');
@@ -22,12 +22,12 @@ if(room){
 window.addEventListener('hashchange',()=>location.reload());
 if(SCREEN&&!linkRoom)setInterval(()=>{const r=get(ROOM);if(r&&r!==room)location.reload();},1500);   // a screen without a code follows the panel
 function openRoom(r){put(ROOM,r);put(ROOM,r,sessionStorage);location.reload();}
-function addRoom(){const r=code(),{look,side,bar,panel,size,seconds,chime,moments,screens,video,volume,pad,landing,belts}=state;put(keyOf(r),JSON.stringify({look,side,bar,panel,size,seconds,chime,moments,screens,video,volume,pad,landing,belts,at:Date.now()}));put(ROOMS,JSON.stringify([...rooms(),r]));openRoom(r);}
+function addRoom(){const r=code(),{look,side,bar,panel,size,seconds,chime,moments,screens,video,volume,pad,landing,belts,music}=state;put(keyOf(r),JSON.stringify({look,side,bar,panel,size,seconds,chime,moments,screens,video,volume,pad,landing,belts,music:{...music,on:false},at:Date.now()}));put(ROOMS,JSON.stringify([...rooms(),r]));openRoom(r);}
 function dropRoom(){const l=rooms().filter(r=>r!==room);if(!l.length)return;try{localStorage.removeItem(KEY);}catch(e){}put(ROOMS,JSON.stringify(l));openRoom(l[0]);}
 const roomList=()=>rooms().map(r=>{let s={};try{s=r===room?state:JSON.parse(get(keyOf(r))||'{}');}catch(e){}return{room:r,captain:s.captain||'',callsign:s.callsign||''};});
 
 /* ---------- settings: localStorage + BroadcastChannel (an OBS dock and an OBS source share both), newest wins ---------- */
-const clean=s=>({...DEFAULTS,...s,screens:{...DEFAULTS.screens,...(s&&s.screens)},bar:s&&typeof s.bar==='string'?s.bar:s&&s.bar===false?'off':'top',team:Array.isArray(s&&s.team)?s.team.slice(0,24):[]});
+const clean=s=>({...DEFAULTS,...s,screens:{...DEFAULTS.screens,...(s&&s.screens)},music:{...DEFAULTS.music,...(s&&s.music),list:Array.isArray(s&&s.music&&s.music.list)?s.music.list.slice(0,100):[]},bar:s&&typeof s.bar==='string'?s.bar:s&&s.bar===false?'off':'top',team:Array.isArray(s&&s.team)?s.team.slice(0,24):[]});
 const encode=s=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(s)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const decode=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 let state=clean({}),listeners=[];
