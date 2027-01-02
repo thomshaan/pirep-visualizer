@@ -7,6 +7,8 @@ const DEFAULTS={at:0,callsign:'',captain:'',team:[],screens:Object.fromEntries(S
 
 /* ---------- rooms: every pilot has their own code, and settings are stored per code, so pilots never mix ---------- */
 const OLD='ajIfe',ROOM='ajIfeRoom',ROOMS='ajIfeRooms',SCREEN=!!document.getElementById('stage');
+// The small copy inside the control panel. It follows the panel it sits in, and never reports, stores or plays sound itself.
+const PREVIEW=(()=>{try{return SCREEN&&parent!==self&&location.search==='?preview'&&!!parent.IFE;}catch(e){return false;}})();
 const get=(k,o=localStorage)=>{try{return o.getItem(k)||'';}catch(e){return'';}},put=(k,v,o=localStorage)=>{try{o.setItem(k,v);}catch(e){}};
 const code=()=>[...crypto.getRandomValues(new Uint8Array(15))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 const rooms=()=>{try{const a=JSON.parse(get(ROOMS)||'[]');return Array.isArray(a)?a.filter(r=>/^[a-z0-9]{10,40}$/.test(r)):[];}catch(e){return[];}};
@@ -73,7 +75,8 @@ function flight(p){
  const minutes=!ground&&left!==null&&p.groundspeed>90?left/kmMin+(left>150?6:2):null;
  return{callsign:p.callsign,...here,alt:p.altitude,speed:p.groundspeed,heading:p.heading,hdg:p.hdg??p.heading,sim:p.sim||null,from,to,fromCode:f.departure||'',toCode:f.arrival||'',type:f.aircraft_short||'',reg:(String(f.remarks||'').match(/\bREG\/([A-Z0-9-]{3,9})/i)||[])[1]||'',deptime:/^\d{4}$/.test(f.deptime||'')?f.deptime.slice(0,2)+':'+f.deptime.slice(2):'',done,left,minutes,phase,ground,toDescent:phase==='cruise'&&left!==null&&kmMin?Math.max(0,(left-tod)/kmMin):null,logon:p.logon_time};
 }
-async function feed(){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(FEED,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return(await r.json()).pilots;}finally{clearTimeout(t);}}
+let lastFeed=null;
+async function feed(){if(PREVIEW){const l=parent.IFE.lastFeed;if(l&&Date.now()-l.at<45000)return l.pilots;}const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const r=await fetch(FEED,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);const pilots=(await r.json()).pilots;lastFeed={at:Date.now(),pilots};return pilots;}finally{clearTimeout(t);}}
 
 /* ---------- a clock that keeps going: browsers slow down normal timers, to once a minute, on a page they consider hidden. Workers are spared. ---------- */
 const beats=new Set();
@@ -91,5 +94,5 @@ const level=f=>f.alt>=18000?'FL'+String(Math.round(f.alt/100)).padStart(3,'0'):(
 let regions=null;try{regions=new Intl.DisplayNames(['en'],{type:'region'});}catch(e){}
 const country=c=>{try{return regions.of(c);}catch(e){return c;}};
 const localTime=(a,at=Date.now())=>{try{return new Date(at).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:tzlookup(a.lat,a.lon)});}catch(e){return'';}};
-window.IFE={every,after,get room(){return room;},openRoom,addRoom,dropRoom,roomList,code,SCREENS,get state(){return state;},set,take,on(f){listeners.push(f);},encode,vec,geo,dot,norm,angle,km,along,bearing,sun,loadAirports,airport,feed,find,flight,esc,span,level,country,localTime};
+window.IFE={preview:PREVIEW,get lastFeed(){return lastFeed;},every,after,get room(){return room;},openRoom,addRoom,dropRoom,roomList,code,SCREENS,get state(){return state;},set,take,on(f){listeners.push(f);},encode,vec,geo,dot,norm,angle,km,along,bearing,sun,loadAirports,airport,feed,find,flight,esc,span,level,country,localTime};
 })();

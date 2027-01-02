@@ -130,12 +130,12 @@ function clock(){const m=blockMinutes(),t=m===null?'–':Math.floor(m/60)+'h '+S
    VATSIM does not publish it, so it is timed here and remembered. A page opened mid-flight estimates it from the distance flown. */
 const BLOCK='ajIfeBlock:'+IFE.room;let block=null;try{block=JSON.parse(localStorage.getItem(BLOCK)||'null');}catch(e){}
 function timeBlock(){
- const f=me;if(!f)return;const key=f.callsign+f.fromCode+f.toCode,n=Date.now(),was=JSON.stringify(block);
+ const f=me;if(!f)return;if(IFE.preview){const l=IFELink.live;if(l&&l.block){block=l.block;return;}}const key=f.callsign+f.fromCode+f.toCode,n=Date.now(),was=JSON.stringify(block);
  if(!block||block.key!==key||n-(block.off||n)>20*36e5||f.phase==='boarding'&&block.on)block={key,off:0,on:0,guess:false};
  if(!block.off&&!f.ground){const t=f.done!==null?n-(f.done/(Math.max(420,f.speed)*1.852/60)+15)*6e4:0;block.off=Math.max(t,Date.parse(f.logon)||0)||n;block.guess=true;}
  else if(!block.off&&f.phase==='boarding'&&f.speed>=2)block.off=n;
  if(f.phase==='arrived'&&f.speed<1&&(!f.sim||f.sim.brake!==false||f.sim.eng===false)){if(block.off&&!block.on)block.on=n;}else block.on=0;
- if(JSON.stringify(block)!==was)try{localStorage.setItem(BLOCK,JSON.stringify(block));}catch(e){}
+ if(JSON.stringify(block)!==was&&!IFE.preview)try{localStorage.setItem(BLOCK,JSON.stringify(block));}catch(e){}
 }
 function blockMinutes(){
  if(!block||!me&&!block.off||me&&block.key!==me.callsign+me.fromCode+me.toCode)return null;let off=block.off;const m=/^(\d{1,2}):?(\d{2})$/.exec(IFE.state.off||'');
@@ -215,8 +215,9 @@ function waiting(){const c=IFE.state.callsign;$('wait').innerHTML='<h1>'+(c?'Boa
 function following(list){const o=['wait',...IFE.SCREENS.map(x=>x[0])],i=o.indexOf(on==='none'?turn:on);for(let j=1;j<=o.length;j++){const k=o[(i+j)%o.length];if(list.includes(k))return k;}return list[0];}
 let words_='';
 function tick(){
- const s=IFE.state,list=['wait',...IFE.SCREENS.map(x=>x[0])].filter(k=>(k==='wait'||s.screens[k])&&ready[k]()),want=s.spot&&mates.some(m=>m.id===s.spot)?'crew':s.pin&&ready[s.pin]&&ready[s.pin]()?s.pin:'';
- if(want){if(on!==want||want==='crew'&&s.spot&&s.spot!==spotted)show(want);}
+ const s=IFE.state,list=['wait',...IFE.SCREENS.map(x=>x[0])].filter(k=>(k==='wait'||s.screens[k])&&ready[k]()),want=s.spot&&mates.some(m=>m.id===s.spot)?'crew':s.pin&&ready[s.pin]&&ready[s.pin]()?s.pin:'',live=IFE.preview&&!starting&&IFELink.live;
+ if(live&&live.on&&(live.on==='none'||ready[live.on]&&ready[live.on]())){if(on!==live.on||on==='crew'&&s.spot!==spotted)show(live.on);}   // the preview shows the card that OBS shows
+ else if(want){if(on!==want||want==='crew'&&s.spot&&s.spot!==spotted)show(want);}
  else if(!starting&&!IFE.SCREENS.some(x=>s.screens[x[0]])){if(on!=='none')show('none');}
  else if(starting){if(on!=='wait')show('wait');}
  else if(!list.length){if(on!=='none')show('none');}
@@ -228,7 +229,7 @@ function tick(){
  const a=s.away,e=$('away');e.hidden=!a;if(a){const t=Math.ceil((a.until-Date.now())/1000);e.textContent=t>0?'Captain back in '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):'Captain is on the way back';}
  const m=s.message||(me&&me.toDescent!==null&&me.toDescent<5&&me.left>120?'We will begin our descent in about '+Math.max(1,Math.round(me.toDescent))+' min':'');$('message').hidden=!m;$('message').textContent=m;document.documentElement.classList.toggle('away',!!a);document.documentElement.classList.toggle('told',!$('message').hidden);
 }
-let tripKey='';function tripOut(){const v=me?{f:me.fromCode,t:me.toCode,half:me.phase!=='boarding'&&me.left!==null&&(me.done===null||me.done>=me.left)}:null,k=JSON.stringify(v);if(k!==tripKey){tripKey=k;IFELink.report({trip:v});}}   // for the music page
+let tripKey='';function tripOut(){const v=me?{f:me.fromCode,t:me.toCode,half:me.phase!=='boarding'&&me.left!==null&&(me.done===null||me.done>=me.left)}:null,k=JSON.stringify([v,block]);if(k!==tripKey){tripKey=k;IFELink.report({trip:v,block});}}   // for the music page and the preview
 function words(){mates=IFE.state.team.filter(m=>m.name).map(m=>({...m,f:IFE.find(pilots,m.callsign)}));head();look();info();outside();if(me)dest();ticket();crew();topBar();watch();tripOut();}
 
 /* ---------- moments: a short banner when something happens ---------- */
@@ -259,7 +260,7 @@ function signCard(now){
 }
 IFESim.on(o=>{
  const l=o.land;if(l&&Number.isFinite(l.fpm)&&!(lastLanding&&lastLanding.id===l.id)){
-  const c={id:l.id,fpm:l.fpm,g:+l.g||1,kts:+l.kts||0,bank:+l.bank||0,bounces:+l.bounces||0,at:Date.now()-(+l.age||0),callsign:IFE.state.callsign};lastLanding=c;try{localStorage.setItem(LANDED,JSON.stringify(c));}catch(e){}
+  const c={id:l.id,fpm:l.fpm,g:+l.g||1,kts:+l.kts||0,bank:+l.bank||0,bounces:+l.bounces||0,at:Date.now()-(+l.age||0),callsign:IFE.state.callsign};lastLanding=c;if(!IFE.preview)try{localStorage.setItem(LANDED,JSON.stringify(c));}catch(e){}
   if(IFE.state.landing&&IFE.state.look!=='off'&&(+l.age||0)<20000)landed(c);}
  const d=IFESim.data;if(!d)return;
  sign(d.belts);

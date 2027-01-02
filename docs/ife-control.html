@@ -42,6 +42,9 @@ button:hover{border-color:#f5c624}button[aria-pressed=true]{background:#f5c624;b
 #hold{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;padding:6px 6px 6px 14px;border-radius:9px;background:#3a1830}#hold button{flex:none}
 .pair{display:grid;grid-template-columns:auto 1fr;gap:0 28px}.pair .row{gap:6px;margin-top:4px}.pair button{padding:0 12px}@media(max-width:520px){.pair{display:block}}
 .folds{margin-top:26px;border-bottom:1px solid #ffffff1f}.tab>.folds:first-child{margin-top:10px;border-top:0}.tab>.folds:first-child details:first-child{border-top:0}
+.tab>#fView{border:0}#fView{z-index:4;margin:0 -14px;padding:0 14px;background:#1a0a15;border-bottom:1px solid #ffffff1f}#fView[open]{padding-bottom:12px}#fView summary{min-height:40px}#fView+.folds{margin-top:0;border-top:0}#fView+.folds details{border-top:0}
+#view{position:relative;width:min(100%,480px);aspect-ratio:16/9;margin:0 auto;border-radius:9px;overflow:hidden;background:linear-gradient(#4f86b8,#b4cfe0 60%,#6d7d60 60%,#525f49)}#view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none;color-scheme:light}
+@media(min-height:700px){#fView[open]{position:sticky;top:var(--under,0)}#head:has(~#live:not([hidden])>#fView[open]){top:var(--up,0)}}
 textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid #7a4565;border-radius:9px;background:#0f050c;color:#fff;font:500 15px/1.5 "Plus Jakarta Sans",sans-serif;resize:vertical}
 #radio{margin-top:16px;padding:10px 14px;border-radius:9px;background:#3a1830}#radio.good{background:#0f3b2e}#radio b,#radio span{display:block}#radio b{color:#fff}
 .tune{display:grid;grid-template-columns:1fr auto auto;gap:0 8px;align-items:center;padding:8px 0;border-top:1px solid #ffffff1f}.tune input{margin:0}.tune p{grid-column:1/4;font-size:14px}.tune .bad{color:#ffb38a}
@@ -68,6 +71,7 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 </div>
 
 <section class="tab" id="live" role="tabpanel" aria-labelledby="t-live" hidden>
+<details id="fView"><summary><span>Preview</span><small></small></summary><div id="view"></div></details>
 <div class="folds">
 <details id="fFlight"><summary><span>Callsign and name</span><small></small></summary>
 <div class="two">
@@ -190,10 +194,10 @@ code{font:600 14px monospace;color:#fff;overflow-wrap:anywhere}
 </main>
 <script src="./vendor/tz-lookup.js?v=1"></script>
 <script src="./ticket.js?v=2"></script>
-<script src="./ife-core.js?v=10"></script>
-<script src="./ife-link.js?v=5"></script>
+<script src="./ife-core.js?v=11"></script>
+<script src="./ife-link.js?v=6"></script>
 <script src="./ife-sim.js?v=1"></script>
 <script src="./ife-music-places.js?v=1"></script>
-<script src="./ife-control.js?v=12"></script>
+<script src="./ife-control.js?v=13"></script>
 </body>
 </html>

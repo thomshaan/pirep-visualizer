@@ -38,6 +38,7 @@ function putAway(note){pad.classList.remove('in','ready');document.documentEleme
 function safety(){
  const url=IFE.state.video,id=youtube(url),direct=/^https:\/\/\S+\.(mp4|webm)(\?\S*)?$/i.test(url),mine=run;kill();
  pad.classList.remove('ready');pad.classList.toggle('corner',IFE.state.pad==='corner');document.documentElement.classList.add('padded');pad.offsetWidth;pad.classList.add('in');
+ if(IFE.preview){if(!IFELink.live)at(6000,()=>putAway(''));return;}   // the video itself plays in OBS only
  let started=false;const here=()=>mine===run,on=()=>{if(!here()||started)return;started=true;IFE.after(500,()=>{if(here())pad.classList.add('ready');});tell('');},end=()=>{if(here())putAway('');},fail=t=>{if(here()&&kind)putAway(t);};
  at(60000,()=>{if(!started)fail('The video did not start.');});
  if(direct){
@@ -72,7 +73,8 @@ function start(k){
 let volume=IFE.state.volume;
 IFE.on(s=>{
  if(s.volume!==volume){volume=s.volume;if(player)player.volume(volume);}
- const c=s.cue;if(!c||c.at===cue)return;cue=c.at;if(Math.abs(Date.now()-c.at)<90000&&['','opening','safety','closing'].includes(c.kind))start(c.kind);   // an old cue must not go off when OBS starts
+ if(IFE.preview&&IFELink.live)return;const c=s.cue;if(!c||c.at===cue)return;cue=c.at;if(Math.abs(Date.now()-c.at)<90000&&['','opening','safety','closing'].includes(c.kind))start(c.kind);   // an old cue must not go off when OBS starts
 });
+if(IFE.preview){let was='';IFE.every(300,()=>{const l=IFELink.live;if(!l)return;const k=l.show||'';if(k!==was){was=k;start(k);}});}   // the preview follows OBS
 window.IfeShow={get kind(){return kind;}};
 })();

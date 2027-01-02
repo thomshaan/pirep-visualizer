@@ -91,8 +91,18 @@ function tunes(){
   return'<div class="tune" data-tune="'+esc(i.id)+'"><input aria-label="Place" placeholder="Place" maxlength="80" value="'+esc(i.where)+'"><button data-tplay aria-pressed="'+(m.pick===i.id)+'">'+(m.pick===i.id?'Staying':on===i.id?'Playing':'Play')+'</button><button data-tdel aria-label="Remove '+esc(i.where||'playlist')+'">Remove</button>'+(t?'<p class="bad">'+esc(t)+'</p>':'')+'</div>';}).join('')||'<p>No playlists yet. Paste yours below.</p>';
 }
 IFELink.on(radio);setInterval(radio,1000);
+/* ---------- preview: the real screen, small. Only loaded while it is open and this page can be seen ---------- */
+const VIEW='ajIfePreview';let viewOff=0;try{$('fView').open=localStorage.getItem(VIEW)!=='off';}catch(e){$('fView').open=true;}
+function view(){
+ const want=$('fView').open&&!document.hidden,f=$('view').firstChild;clearTimeout(viewOff);
+ if(want&&!f){const i=document.createElement('iframe');i.src='./ife.html?preview#r='+IFE.room;i.title='Preview of your overlay';i.tabIndex=-1;$('view').append(i);}
+ else if(!want&&f)viewOff=setTimeout(()=>$('view').replaceChildren(),$('fView').open?30000:0);
+}
+function viewNote(){const n=IFELink.seen,t=!alive()?'OBS is not connected, this is your setup':n.at<S().at?'Sending to OBS…':S().look==='off'?'The look is off':'Same as OBS',e=$('fView').querySelector('small');if(e.textContent!==t)e.textContent=t;}
+$('fView').addEventListener('toggle',()=>{try{localStorage.setItem(VIEW,$('fView').open?'on':'off');}catch(e){}view();});document.addEventListener('visibilitychange',view);
+view();viewNote();setInterval(viewNote,500);
 /* ---------- tabs ---------- */
-const TABS=['live','crew','music','setup'],lift=()=>$('head').style.setProperty('--up',-$('tabs').offsetTop+'px');   // in a short dock only the tabs stay in view
+const TABS=['live','crew','music','setup'],lift=()=>{const u=$('tabs').offsetTop,r=document.documentElement.style;r.setProperty('--up',-u+'px');r.setProperty('--under',$('head').offsetHeight-u+'px');};   // in a short dock only the tabs stay in view
 if(window.ResizeObserver)new ResizeObserver(lift).observe($('head'));
 function tab(k,focus){if(!TABS.includes(k))k='live';for(const t of TABS){const b=$('t-'+t);$(t).hidden=t!==k;b.setAttribute('aria-selected',t===k);b.tabIndex=t===k?0:-1;}if(focus)$('t-'+k).focus();try{sessionStorage.setItem('ajIfeTab',k);}catch(e){}scrollTo(0,0);now();}
 $('tabs').addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();tab(TABS[(TABS.findIndex(t=>!$(t).hidden)+d+4)%4],true);}});

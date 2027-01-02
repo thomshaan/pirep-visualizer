@@ -36,13 +36,13 @@ async function receive(t,b){
  if(t===topic+'/state'){newest=Math.max(newest,o.at||0);IFE.take(o);if(SCREEN)report();}
  else if(t===topic+'/seen'&&!SCREEN)mark(o);
  else if(t===topic+'/music')heard(o);
- else if(t===topic+'/sim'&&window.IFESim)IFESim.take(o);
+ else if(t===topic+'/sim'&&window.IFESim){IFESim.take(o);const f=document.querySelector('#view iframe');if(f&&f.contentWindow.IFESim)f.contentWindow.IFESim.take(o);}   // the preview has no connection of its own
 }
 async function out(sub,o,retain){if(!key)return;const d=await seal(o);relays.forEach(r=>r.send(sub,d,retain));}
 function push(){clearTimeout(timer);timer=setTimeout(()=>{newest=Math.max(newest,IFE.state.at);sent=IFE.state.at;out('/state',IFE.state,true);},250);}
 const wire='BroadcastChannel' in window?new BroadcastChannel('ajIfeSeen:'+IFE.room):null;
 let doing={};   // what the screen is showing, for the panel
-function report(more){if(!SCREEN)return;if(more)doing={...doing,...more};const o={at:IFE.state.at,...doing};out('/seen',o,false);if(wire)wire.postMessage(o);}
+function report(more){if(!SCREEN||IFE.preview)return;if(more)doing={...doing,...more};const o={at:IFE.state.at,...doing};out('/seen',o,false);if(wire)wire.postMessage(o);}
 if(wire)wire.onmessage=e=>{if(!SCREEN)mark(e.data);};
 const radio='BroadcastChannel' in window?new BroadcastChannel('ajIfeMusic:'+IFE.room):null;let music={when:0};
 function heard(o){music={...o,when:Date.now()};tell();}
@@ -57,8 +57,8 @@ async function join(r){
  key=await crypto.subtle.importKey('raw',k,'AES-GCM',false,['encrypt','decrypt']);topic='abeljets/ife/'+[...new Uint8Array(t)].slice(0,16).map(b=>b.toString(16).padStart(2,'0')).join('');
  relays=RELAYS.map(relay);tell();
 }
-join(IFE.room);
-IFE.on((s,mine)=>{if(mine)push();else if(SCREEN)report();});
+if(!IFE.preview)join(IFE.room);
+IFE.on((s,mine)=>{if(IFE.preview)return;if(mine)push();else if(SCREEN)report();});
 if(SCREEN)IFE.every(20000,()=>report());
-window.IFELink={push,send,get music(){return music;},report,get room(){return room;},get online(){return relays.some(r=>r.up);},get relays(){return relays.map(r=>r.up);},get seen(){return seen;},on(f){listeners.push(f);}};
+window.IFELink={push,send,get music(){return music;},report,get room(){return room;},get online(){return relays.some(r=>r.up);},get relays(){return relays.map(r=>r.up);},get seen(){return seen;},get live(){const n=IFE.preview?parent.IFELink.seen:seen;return Date.now()-n.when<50000?n:null;},on(f){listeners.push(f);}};
 })();
